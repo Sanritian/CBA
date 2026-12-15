@@ -75,13 +75,17 @@
   }
 
 
-  // 发现页关闭按钮：从站内进入则返回上一页，直接打开则回落首页
-  var discoverCloseBtn = $('.discover-close');
-  if (discoverCloseBtn) {
-    discoverCloseBtn.addEventListener('click', function () {
+  // 发现页：指南针按钮变为关闭按钮；从站内进入则返回上一页，直接打开时按 href="/" 回落首页
+  var discoverBtn = $('.discover-btn');
+  if (discoverBtn) {
+    discoverBtn.addEventListener('click', function (e) {
+      if (discoverBtn.getAttribute('aria-current') !== 'page') return;
       var state = history.state;
-      if (state && typeof state.index === 'number' && state.index > 0) history.back();
-      else location.href = '/';
+      if (state && typeof state.index === 'number' && state.index > 0) {
+        e.preventDefault();
+        e.stopPropagation();
+        history.back();
+      }
     });
   }
 
@@ -1721,11 +1725,18 @@
     var isDisc = location.pathname === '/discover' || location.pathname.startsWith('/discover/');
     var disc = $('.discover-btn');
     if (disc) {
-      if (isDisc) disc.setAttribute('aria-current', 'page');
-      else disc.removeAttribute('aria-current');
+      if (isDisc) {
+        disc.setAttribute('aria-current', 'page');
+        disc.setAttribute('aria-label', '关闭发现');
+        disc.setAttribute('title', '关闭发现');
+        disc.setAttribute('href', '/');
+      } else {
+        disc.removeAttribute('aria-current');
+        disc.setAttribute('aria-label', '发现');
+        disc.setAttribute('title', '发现');
+        disc.setAttribute('href', '/discover');
+      }
     }
-    var close = $('.discover-close');
-    if (close) close.hidden = !isDisc;
     if (nextHeader) {
       var bar = $('body > header.bar');
       if (bar) {
@@ -1742,8 +1753,6 @@
       }
       nextHeader = null;
     }
-    var barNow = $('body > header.bar');
-    if (barNow) barNow.classList.toggle('has-close', isDisc);
   }
   function restoreRoot() {
     var t = '';
