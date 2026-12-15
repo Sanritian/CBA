@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { allPosts, allTags } from '../lib/posts';
+import { allPosts, allTags, CATEGORIES } from '../lib/posts';
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) =>
@@ -16,6 +16,7 @@ export const GET: APIRoute = async ({ site }) => {
     { path: '/posts' },
     ...posts.map((p) => ({ path: `/posts/${p.id}`, lastmod: p.data.date.toISOString() })),
     ...tags.map(([tag]) => ({ path: `/tags/${tag}` })),
+    ...CATEGORIES.map((category) => ({ path: `/categories/${category}` })),
   ];
 
   const urls = entries

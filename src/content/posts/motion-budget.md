@@ -2,7 +2,7 @@
 title: 动效预算
 description: 一个页面能承受的动效是有上限的。超过之后，用户不会觉得「精致」，只会觉得慢。
 date: 2026-09-21
-category: 设计
+category: 笔记
 tags: [动效, 性能, 克制]
 featured: false
 lead: 动效不是免费的。它花掉的是注意力，不是显卡。

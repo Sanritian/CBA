@@ -51,7 +51,7 @@ const path = Astro.url.pathname;
 
 <nav id="menu" class="menu" aria-label="主导航" transition:persist="site-menu">
   <a href="/posts" style="--i:0" aria-current={path.startsWith('/posts') ? 'page' : undefined}><b>01</b>文章</a>
-  <a href="/#topics" style="--i:1"><b>02</b>栏目</a>
+  <a href="/#topics" style="--i:1"><b>02</b>分类</a>
   <a href="/#about" style="--i:2"><b>03</b>关于</a>
   <a href="/#subscribe" style="--i:3"><b>04</b>订阅</a>
   <p class="menu-foot mono">/ 搜索 · ← → 翻文章 · Esc 关闭</p>

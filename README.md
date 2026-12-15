@@ -31,7 +31,7 @@ npm run preview  # 本地预览构建产物
 title: 标题
 description: 一句话摘要，用于列表、搜索和 RSS
 date: 2026-11-28
-category: 设计        # 设计 | 工程 | 产品 | 笔记
+category: 笔记        # 笔记 | 资源 | 作品
 tags: [网格, 排版]
 featured: true        # 进入首页精选轮播（可选）
 draft: false          # true 则不出现在任何列表（可选）
@@ -45,10 +45,10 @@ lead: 首页摘录与轮播摘要用的短引言（可选）
 
 约定：
 
-- `category` 决定预览卡和标签的色调，色值在 `src/lib/posts.ts` 的 `CAT` 里改
+- `category` 决定预览卡和分类筛选的色调，固定为「笔记 / 资源 / 作品」三类，色值在 `src/lib/posts.ts` 的 `CAT` 里改
 - 阅读时长按中文 380 字 / 分钟估算，代码块不计入
 - 正文的 `##` / `###` 会自动生成右侧目录锚点
-- 归档页按年份分组，标签页按 `tags` 聚合
+- 归档页按年份分组、用分类筛选（`/categories/笔记|资源|作品`）；标签页按 `tags` 聚合
 - 正文里的图片会自动加 `loading="lazy"`；单独成段的图片会变成 `<figure>`，
   图片 `title` 作为图注，点击打开灯箱，`Esc` 关闭
 - 代码块带半格标题栏（语言标签 + 复制图标）、行号槽和 1px 分隔线，语法配色跟随明暗主题的语义 token（Shiki `css-variables`）；超过 12 行的长代码默认折叠为 4 格高并带渐隐与「展开全部 N 行 / 收起代码」底栏（示例见 `astro-content-layer` 的 16 行 TS 配置）；代码不进入搜索索引，避免摘要被语法高亮片段污染
@@ -68,7 +68,7 @@ lead: 首页摘录与轮播摘要用的短引言（可选）
 
 ## SEO / 分享图
 
-- `sitemap.xml`：`src/pages/sitemap.xml.ts` 构建时列首页、归档、文章和标签页
+- `sitemap.xml`：`src/pages/sitemap.xml.ts` 构建时列首页、归档、文章、分类页和标签页
 - `robots.txt`：`public/robots.txt`，记得把 sitemap 域名换成自己的
 - OG 图：`src/pages/og/[...slug].png.ts` 用 `sharp` + SVG 在构建时生成 1200×630 PNG
   （`/og/[slug].png`），首页用 `/og-default.png`

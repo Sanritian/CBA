@@ -2,11 +2,11 @@
 import Base from '../../layouts/Base.astro';
 import '../../styles/post.css';
 import { ArrowRight } from '@lucide/astro';
-import { allPosts, groupByYear, allTags, fmtDate, readingTime, chipWeight } from '../../lib/posts';
+import { allPosts, groupByYear, fmtDate, readingTime, categoryCounts } from '../../lib/posts';
 
 const posts = await allPosts();
 const groups = groupByYear(posts);
-const tags = allTags(posts);
+const categories = categoryCounts(posts);
 const total = posts.length;
 ---
 
@@ -34,8 +34,8 @@ const total = posts.length;
         </p>
         <div class="filters" style="grid-column:1 / -1">
           <a class="b chip on" href="/posts">全部 {total}</a>
-          {tags.slice(0, 8).map(([t, n]) => (
-            <a class:list={['b', 'chip', chipWeight(`${t} ${n}`) > 8 && 'w2']} href={`/tags/${encodeURIComponent(t)}`}>{t} {n}</a>
+          {categories.map(([c, n]) => (
+            <a class="b chip" href={`/categories/${encodeURIComponent(c)}`}>{c} {n}</a>
           ))}
         </div>
       </div>

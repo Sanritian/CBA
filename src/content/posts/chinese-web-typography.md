@@ -2,7 +2,7 @@
 title: 中文网页排版的十二个细节
 description: 拉丁字体是设计好的，中文字体是「能用就行」的。要让中文页面看起来体面，只能靠手调这十二处。
 date: 2026-10-08
-category: 设计
+category: 资源
 tags: [排版, 中文, CSS]
 featured: true
 lead: 英文排版靠字体本身，中文排版靠你写的每一条 CSS。

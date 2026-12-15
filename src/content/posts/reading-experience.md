@@ -2,7 +2,7 @@
 title: 阅读体验是可以测量的
 description: 「读起来舒服」听起来主观，其实可以拆成进度、目录、字号、对比度、加载这五个可量化的指标。
 date: 2026-09-02
-category: 产品
+category: 笔记
 tags: [阅读, 指标, 体验]
 featured: false
 lead: 别用「高级感」解释设计决策。能用数字说的，就别用形容词。

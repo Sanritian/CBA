@@ -7,7 +7,7 @@ const posts = defineCollection({
     title: z.string(),
     description: z.string(),
     date: z.coerce.date(),
-    category: z.enum(['设计', '工程', '产品', '笔记']),
+    category: z.enum(['笔记', '资源', '作品']),
     tags: z.array(z.string()).default([]),
     /** 首页精选轮播 */
     featured: z.boolean().default(false),

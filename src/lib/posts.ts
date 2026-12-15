@@ -2,12 +2,14 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type Post = CollectionEntry<'posts'>;
 
-/** 分类对应的色调：用于预览卡、标签和粒子球 */
+/** 全站文章分类 */
+export const CATEGORIES = ['笔记', '资源', '作品'] as const;
+
+/** 分类对应的色调：用于预览卡、列表和粒子球 */
 export const CAT: Record<string, { tint: string; bg: string }> = {
-  设计: { tint: '#43cabc', bg: '#10201d' },
-  工程: { tint: '#d9a441', bg: '#1e1a12' },
-  产品: { tint: '#e08a7c', bg: '#201614' },
   笔记: { tint: '#b0b0b7', bg: '#1a1a1c' },
+  资源: { tint: '#d9a441', bg: '#1e1a12' },
+  作品: { tint: '#43cabc', bg: '#10201d' },
 };
 
 export function tint(cat: string) {
@@ -52,6 +54,11 @@ export function chipWeight(s: string): number {
     (n, ch) => n + (/[\u2e80-\u9fff\uff00-\uffef]/.test(ch) ? 2 : 1),
     0
   );
+}
+
+/** 分类及计数（固定顺序） */
+export function categoryCounts(posts: Post[]): Array<[string, number]> {
+  return CATEGORIES.map((c) => [c, posts.filter((p) => p.data.category === c).length]);
 }
 
 /** 所有标签及计数 */

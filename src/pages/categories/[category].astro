@@ -1,0 +1,85 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/post.css';
+import { ArrowLeft, ArrowRight } from '@lucide/astro';
+import {
+  allPosts,
+  groupByYear,
+  fmtDate,
+  readingTime,
+  categoryCounts,
+  CATEGORIES,
+} from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await allPosts();
+  const counts = categoryCounts(posts);
+  return CATEGORIES.map((category) => ({
+    params: { category },
+    props: {
+      category,
+      list: posts.filter((p) => p.data.category === category),
+      counts,
+    },
+  }));
+}
+
+const { category, list, counts } = Astro.props as {
+  category: string;
+  list: Awaited<ReturnType<typeof allPosts>>;
+  counts: [string, number][];
+};
+const groups = groupByYear(list);
+---
+
+<Base
+  title={`分类：${category}`}
+  description={`「${category}」分类下的 ${list.length} 篇文章。`}
+  back={{ href: '/posts', label: '全部文章' }}
+  bodyClass="page-archive"
+  skipIndex={true}
+>
+  <main id="main" data-pagefind-ignore>
+    <header class="archive-head">
+      <div class="g12">
+        <p class="label" style="grid-column:1 / span 3"><b>CATEGORY</b> {list.length} 篇</p>
+        <p class="a-crumb" style="grid-column:-4 / -1">
+          <a href="/posts"><ArrowLeft size={16} stroke-width={1.5} />全部文章</a>
+        </p>
+        <h1 class="archive-title" style="grid-column:1 / span var(--head)">{category}</h1>
+        <p class="archive-sub" style="grid-column:1 / span var(--read)">
+          「{category}」分类下的文章，按时间倒序排列。
+        </p>
+        <div class="filters" style="grid-column:1 / -1">
+          <a class="b chip" href="/posts">全部</a>
+          {counts.map(([c, n]) => (
+            <a
+              class:list={['b', 'chip', { on: c === category }]}
+              href={`/categories/${encodeURIComponent(c)}`}
+            >{c} {n}</a>
+          ))}
+        </div>
+      </div>
+    </header>
+
+    <div class="g12" style="padding-bottom: calc(var(--u) * 2)">
+      {groups.map(([year, items]) => (
+        <>
+          <div class="year" style="grid-column:1 / -1">
+            <b>{year}</b>
+            <span>{items.length} 篇</span>
+          </div>
+          {items.map((p) => (
+            <a class="b row" href={`/posts/${p.id}`} style="grid-column:1 / -1">
+              <span class="r-date">{fmtDate(p.data.date)}</span>
+              <span class="r-title">{p.data.title}</span>
+              <span class="r-cat">{p.data.category}</span>
+              <span class="r-time">{readingTime(p.body)} 分钟</span>
+              <span class="r-arrow" aria-hidden="true"><ArrowRight size={16} stroke-width={1.5} /></span>
+            </a>
+          ))}
+        </>
+      ))}
+    </div>
+  </main>
+</Base>
