@@ -104,6 +104,7 @@
   var hero = null, about = null, wl = null, wr = null, labels = [], prog = null, progTick = null;
   var prose = null, tocLinks = [], tocBox = null, tocBtn = null, tocBackdrop = null;
   var revealIO = null, tocIO = null, counters = [];
+  var discLinks = [], discSections = [], discLock = null;
 
   /* ---------------- 网格 ---------------- */
   function layout() {
@@ -254,44 +255,35 @@
     }
   }
 
-  // 发现页 Bento 九宫格：按当前整站列数计算卡片跨格，保证每张卡的宽度和高度都是格子的整数倍
+  // 发现页：左侧目录 + 右侧内容，按当前整站列数做 1:2 分栏并保证每列压线
   function layoutDiscover() {
-    var bento = $('.disc-bento');
-    if (!bento) return;
+    var wrap = $('.disc-wrap');
+    if (!wrap) return;
     var u = G.u, C = G.C, flow = G.flow;
-    var cards = $$('.disc-card', bento);
+    var nav = $('.disc-nav', wrap), main = $('.disc-main', wrap);
     var D, third;
     if (flow) {
       D = C;
-      bento.style.gridTemplateColumns = 'repeat(' + D + ', var(--u))';
-      bento.style.width = (D * u) + 'px';
-      bento.style.marginLeft = 'var(--gut)';
+      wrap.style.gridTemplateColumns = 'repeat(' + D + ', var(--u))';
+      wrap.style.width = (D * u) + 'px';
+      wrap.style.marginLeft = 'var(--gut)';
+      if (nav) nav.style.gridColumn = 'span ' + D;
+      if (main) main.style.gridColumn = 'span ' + D;
     } else {
       D = Math.max(3, C - (C % 3));
       third = D / 3;
-      bento.style.gridTemplateColumns = 'repeat(' + D + ', var(--u))';
-      bento.style.width = (D * u) + 'px';
-      bento.style.marginLeft = 'var(--gut)';
-    }
-    cards.forEach(function (card) {
-      var type = card.dataset.disc;
-      if (flow) {
-        card.style.gridColumn = 'span ' + D;
-        card.style.gridRow = 'span ' + (type === 'cat' || type === 'sites' ? 2 : 4);
-      } else if (type === 'cat') {
-        card.style.gridColumn = 'span ' + third;
-        card.style.gridRow = 'span 3';
-      } else if (type === 'recent') {
-        card.style.gridColumn = 'span ' + (third * 2);
-        card.style.gridRow = 'span 4';
-      } else if (type === 'tags') {
-        card.style.gridColumn = 'span ' + third;
-        card.style.gridRow = 'span 4';
-      } else {
-        card.style.gridColumn = 'span ' + D;
-        card.style.gridRow = 'span 2';
+      wrap.style.gridTemplateColumns = 'repeat(' + D + ', var(--u))';
+      wrap.style.width = (D * u) + 'px';
+      wrap.style.marginLeft = 'var(--gut)';
+      if (nav) {
+        nav.style.gridColumn = 'span ' + third;
+        nav.style.gridRow = '1';
       }
-    });
+      if (main) {
+        main.style.gridColumn = 'span ' + (third * 2);
+        main.style.gridRow = '1';
+      }
+    }
   }
 
   function placeMock(S, P) {
@@ -667,9 +659,17 @@
       topBtn.classList.toggle('on', showTop);
       root.classList.toggle('top-on', showTop);
     }
+
+    updateDiscover();
   }
   function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
   addEventListener('scroll', queue, { passive: true });
+  ['wheel', 'touchstart', 'pointerdown'].forEach(function (ev) {
+    addEventListener(ev, function () { discLock = null; }, { passive: true });
+  });
+  addEventListener('keydown', function (e) {
+    if (/^(ArrowDown|ArrowUp|PageDown|PageUp|Home|End| )$/.test(e.key)) discLock = null;
+  });
 
   var lastW = root.clientWidth, lastH = innerHeight;
   addEventListener('resize', function () {
@@ -739,6 +739,59 @@
     } else {
       tocBox.style.height = '';
     }
+  }
+
+  /* ---------------- 发现页：目录高亮与锚点跳转 ---------------- */
+  function updateDiscover() {
+    if (!discSections.length) return;
+    var id = '';
+    if (discLock) {
+      id = discLock.slice(1);
+    } else {
+      var atBottom = scrollY + innerHeight >= root.scrollHeight - 2;
+      if (atBottom) {
+        id = discSections[discSections.length - 1].id;
+      } else {
+        // 以视口 55% 处为阅读线，取阅读线上方最近的一个分区
+        var line = scrollY + innerHeight * (G.flow ? 0.35 : 0.55);
+        id = discSections[0].id;
+        for (var i = 0; i < discSections.length; i++) {
+          var top = discSections[i].getBoundingClientRect().top + scrollY;
+          if (top <= line + 1) id = discSections[i].id;
+          else break;
+        }
+      }
+    }
+    discLinks.forEach(function (a) {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+    });
+  }
+
+  function initDiscover() {
+    discLinks = [];
+    discSections = [];
+    discLock = null;
+    var nav = $('.disc-nav');
+    if (!nav) return;
+    discLinks = $$('a[href^="#"]', nav);
+    discSections = $$('.disc-sec');
+    if (!discLinks.length || !discSections.length) return;
+
+    discLinks.forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        var id = a.getAttribute('href').slice(1);
+        var target = document.getElementById(id);
+        if (!target) return;
+        e.preventDefault();
+        // 点击后锁定高亮到目标分区，用户再次主动滚动时再恢复自动跟随
+        discLock = '#' + id;
+        discLinks.forEach(function (l) { l.classList.toggle('active', l === a); });
+        target.scrollIntoView({ behavior: RM ? 'auto' : 'smooth' });
+        history.replaceState(history.state, '', '#' + id);
+      });
+    });
+
+    updateDiscover();
   }
 
   /* ---------------- 返回顶部 ---------------- */
@@ -1433,6 +1486,7 @@
     if (drawIO) { drawIO.disconnect(); drawIO = null; }
     if (revealIO) { revealIO.disconnect(); revealIO = null; }
     if (tocIO) { tocIO.disconnect(); tocIO = null; }
+    discLinks = []; discSections = []; discLock = null;
     clearInterval(rotTimer); rotTimer = null;
     clearInterval(qTimer); qTimer = null;
     window.__qGo = null;
@@ -1468,6 +1522,7 @@
       initImages();
       initGiscus();
     }
+    if ($('.disc-wrap')) initDiscover();
     $$('.prose .code').forEach(fitCode);
     initDraw();
     update();
