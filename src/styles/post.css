@@ -109,7 +109,6 @@
   grid-column: -5 / -1;
   position: sticky;
   top: var(--u);
-  padding-left: 20px;
 }
 /* 移动端目录按钮 / 面板：桌面隐藏 */
 .toc-btn,
