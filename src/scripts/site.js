@@ -75,6 +75,16 @@
   }
 
 
+  // 发现页关闭按钮：从站内进入则返回上一页，直接打开则回落首页
+  var discoverCloseBtn = $('.discover-close');
+  if (discoverCloseBtn) {
+    discoverCloseBtn.addEventListener('click', function () {
+      var state = history.state;
+      if (state && typeof state.index === 'number' && state.index > 0) history.back();
+      else location.href = '/';
+    });
+  }
+
   var G = {};
   var K = {};
   function refreshK() {
@@ -1708,11 +1718,14 @@
     } : null;
   });
   function applyHeaderState() {
+    var isDisc = location.pathname === '/discover' || location.pathname.startsWith('/discover/');
     var disc = $('.discover-btn');
     if (disc) {
-      if (location.pathname === '/discover' || location.pathname.startsWith('/discover/')) disc.setAttribute('aria-current', 'page');
+      if (isDisc) disc.setAttribute('aria-current', 'page');
       else disc.removeAttribute('aria-current');
     }
+    var close = $('.discover-close');
+    if (close) close.hidden = !isDisc;
     if (nextHeader) {
       var bar = $('body > header.bar');
       if (bar) {
@@ -1729,6 +1742,8 @@
       }
       nextHeader = null;
     }
+    var barNow = $('body > header.bar');
+    if (barNow) barNow.classList.toggle('has-close', isDisc);
   }
   function restoreRoot() {
     var t = '';

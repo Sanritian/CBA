@@ -63,7 +63,8 @@
 }
 .disc-row:hover .dr-name,
 .disc-row:hover .dr-title,
-.disc-cat-row:hover .dr-index b {
+.disc-cat-row:hover .dr-index b,
+.disc-proj-row:hover .dr-index b {
   color: var(--accent);
 }
 .dr-index {
@@ -104,6 +105,9 @@
   letter-spacing: 0.04em;
   color: var(--dim);
   text-align: right;
+}
+.disc-proj-row .dr-name {
+  width: 4.5em;
 }
 .dr-count {
   width: 3.2em;
@@ -166,6 +170,9 @@
   .dr-name {
     width: 3.4em;
     font-size: 18px;
+  }
+  .disc-proj-row .dr-name {
+    width: auto;
   }
   .dr-count {
     margin-left: auto;

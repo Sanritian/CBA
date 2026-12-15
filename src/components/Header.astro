@@ -6,9 +6,10 @@ interface Props {
 }
 const { back } = Astro.props;
 const path = Astro.url.pathname;
+const isDiscover = path === '/discover' || path.startsWith('/discover/');
 ---
 
-<header class:list={['bar', { 'has-back': back }]} transition:persist="site-header">
+<header class:list={['bar', { 'has-back': back && !isDiscover, 'has-close': isDiscover }]} transition:persist="site-header">
   <a class="b logo" href="/" aria-label="CBA.LI 首页">
     <span class="logo-mark-wrap">
       <img class="logo-mark logo-mark-dark" src="/logo-dark.png" width="120" height="52" alt="" aria-hidden="true" />
@@ -21,10 +22,20 @@ const path = Astro.url.pathname;
     href="/discover"
     aria-label="发现"
     title="发现"
-    aria-current={path === '/discover' ? 'page' : undefined}
+    aria-current={isDiscover ? 'page' : undefined}
   >
     <Compass size={16} stroke-width={1.5} />
   </a>
+  <button
+    class="b discover-close"
+    type="button"
+    data-discover-close
+    aria-label="关闭发现"
+    title="关闭发现"
+    hidden={!isDiscover}
+  >
+    <X size={16} stroke-width={1.5} />
+  </button>
   <a
     class="b back"
     href={back?.href ?? '/'}

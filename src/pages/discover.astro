@@ -18,6 +18,15 @@ const posts = await allPosts();
 const tags = allTags(posts);
 const categories = categoryCounts(posts);
 
+const projects = [
+  {
+    name: 'BiliURL',
+    desc: 'B 站视频直链解析服务：一个 GET 请求，返回 302 直链。',
+    href: '/apps/biliurl',
+    kind: '应用',
+  },
+];
+
 const CAT_DESC: Record<string, string> = {
   笔记: '把写代码、做设计和阅读时反复试错的过程记下来，先写清楚，再谈结论。',
   资源: '排版、字体、网格和前端实践里真正用得上的资料、方法与参考。',
@@ -27,8 +36,7 @@ const CAT_DESC: Record<string, string> = {
 
 <Base
   title="发现"
-  description="站点导航：按分类、标签和站点入口浏览 CBA.LI。"
-  back={{ href: '/', label: '首页' }}
+  description="站点导航：按分类、我的项目、标签和站点入口浏览 CBA.LI。"
   bodyClass="page-archive page-discover"
   skipIndex={true}
 >
@@ -51,19 +59,20 @@ const CAT_DESC: Record<string, string> = {
         <p class="a-crumb" style="grid-column:-4 / -1">{posts.length} 篇文章 · {tags.length} 个标签</p>
         <h1 class="archive-title" style="grid-column:1 / span var(--head)">发现</h1>
         <p class="archive-sub" style="grid-column:1 / span var(--read)">
-          左侧是目录，右侧按分类、最近文章、标签和站点入口逐项展开。
+          左侧是目录，右侧按分类、我的项目、最近文章、标签和站点入口逐项展开。
         </p>
       </div>
     </header>
 
     <div class="disc-wrap">
       <aside class="disc-nav toc" id="disc-toc" aria-label="发现页目录">
-        <p class="toc-h">目录 / 4</p>
+        <p class="toc-h">目录 / 5</p>
         <ol>
           <li><a class="active" href="#categories"><b>01</b><span>分类</span></a></li>
-          <li><a href="#recent"><b>02</b><span>最近文章</span></a></li>
-          <li><a href="#tags"><b>03</b><span>标签</span></a></li>
-          <li><a href="#sites"><b>04</b><span>站点入口</span></a></li>
+          <li><a href="#projects"><b>02</b><span>我的项目</span></a></li>
+          <li><a href="#recent"><b>03</b><span>最近文章</span></a></li>
+          <li><a href="#tags"><b>04</b><span>标签</span></a></li>
+          <li><a href="#sites"><b>05</b><span>站点入口</span></a></li>
         </ol>
       </aside>
 
@@ -90,9 +99,27 @@ const CAT_DESC: Record<string, string> = {
           </div>
         </section>
 
+        <section class="disc-sec" id="projects" aria-labelledby="disc-proj-h">
+          <div class="disc-sec-h">
+            <p class="label" id="disc-proj-h"><b>02</b>我的项目</p>
+            <span class="mono">{projects.length}</span>
+          </div>
+          <div class="disc-list">
+            {projects.map((pr, i) => (
+              <a class="b disc-row disc-proj-row" href={pr.href}>
+                <span class="dr-index"><b>{String(i + 1).padStart(2, '0')}</b></span>
+                <span class="dr-name">{pr.name}</span>
+                <span class="dr-desc">{pr.desc}</span>
+                <span class="dr-count">{pr.kind}</span>
+                <span class="dr-arrow" aria-hidden="true"><ArrowRight size={16} stroke-width={1.5} /></span>
+              </a>
+            ))}
+          </div>
+        </section>
+
         <section class="disc-sec" id="recent" aria-labelledby="disc-recent-h">
           <div class="disc-sec-h">
-            <p class="label" id="disc-recent-h"><b>02</b>最近文章</p>
+            <p class="label" id="disc-recent-h"><b>03</b>最近文章</p>
             <a class="disc-more" href="/posts">
               全部 {posts.length} 篇
               <ArrowRight size={16} stroke-width={1.5} />
@@ -113,7 +140,7 @@ const CAT_DESC: Record<string, string> = {
 
         <section class="disc-sec" id="tags" aria-labelledby="disc-tags-h">
           <div class="disc-sec-h">
-            <p class="label" id="disc-tags-h"><b>03</b>标签</p>
+            <p class="label" id="disc-tags-h"><b>04</b>标签</p>
             <span class="mono">{tags.length}</span>
           </div>
           <div class="filters">
@@ -127,11 +154,10 @@ const CAT_DESC: Record<string, string> = {
 
         <section class="disc-sec" id="sites" aria-labelledby="disc-sites-h">
           <div class="disc-sec-h">
-            <p class="label" id="disc-sites-h"><b>04</b>站点入口</p>
+            <p class="label" id="disc-sites-h"><b>05</b>站点入口</p>
           </div>
           <div class="filters">
             <a class="b chip" href="/posts">全部文章</a>
-            <a class="b chip" href="/apps/biliurl">BiliURL</a>
             <a class="b chip" href="/">首页</a>
             <a class="b chip" href="/#about">关于</a>
             <a class="b chip" href="/#subscribe">订阅</a>
