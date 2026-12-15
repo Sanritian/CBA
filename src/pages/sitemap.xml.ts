@@ -15,6 +15,7 @@ export const GET: APIRoute = async ({ site }) => {
     { path: '/' },
     { path: '/posts' },
     { path: '/discover' },
+    { path: '/apps/biliurl' },
     ...posts.map((p) => ({ path: `/posts/${p.id}`, lastmod: p.data.date.toISOString() })),
     ...tags.map(([tag]) => ({ path: `/tags/${tag}` })),
     ...CATEGORIES.map((category) => ({ path: `/categories/${category}` })),

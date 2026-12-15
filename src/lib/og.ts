@@ -10,6 +10,8 @@ export interface OgInput {
   meta?: string;
   /** 右上角/色块使用的分类色 */
   tint?: string;
+  /** 右上角标签，默认根据 tint 输出 ARTICLE / BLOG */
+  label?: string;
 }
 
 const CJK = /[\u2e80-\u9fff\uf900-\ufaff\u3000-\u303f\uff00-\uffef]/;
@@ -65,6 +67,7 @@ export async function renderOg(input: OgInput): Promise<Buffer> {
     kicker = SITE.label,
     meta = SITE.title,
     tint = '#43cabc',
+    label,
   } = input;
 
   const size = titleSize(title);
@@ -98,7 +101,7 @@ export async function renderOg(input: OgInput): Promise<Buffer> {
   <g stroke="#ffffff" stroke-opacity="0.045" stroke-width="1">${grid.join('')}</g>
   <rect x="60.5" y="60.5" width="1080" height="510" fill="none" stroke="#404040"/>
   <text x="90" y="112" font-family="IBM Plex Mono, monospace" font-size="19" letter-spacing="2" fill="#909094">${esc(kicker)}</text>
-  <text x="1110" y="112" text-anchor="end" font-family="Noto Sans CJK SC, Noto Sans CJK JP, sans-serif" font-size="19" letter-spacing="1" fill="${esc(tint)}">${esc(input.tint ? 'ARTICLE' : 'BLOG')}</text>
+  <text x="1110" y="112" text-anchor="end" font-family="Noto Sans CJK SC, Noto Sans CJK JP, sans-serif" font-size="19" letter-spacing="1" fill="${esc(tint)}">${esc(label ?? (input.tint ? 'ARTICLE' : 'BLOG'))}</text>
   ${titleTspans}
   ${descTspans}
   <rect x="90" y="520" width="16" height="16" fill="${esc(tint)}"/>

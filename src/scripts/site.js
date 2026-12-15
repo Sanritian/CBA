@@ -105,6 +105,7 @@
   var prose = null, tocLinks = [], tocBox = null, tocBtn = null, tocBackdrop = null;
   var revealIO = null, tocIO = null, counters = [];
   var discLinks = [], discSections = [], discLock = null;
+  var appAbort = null, appSeq = 0;
 
   /* ---------------- 网格 ---------------- */
   function layout() {
@@ -151,6 +152,7 @@
 
     if (!home) {
       layoutDiscover();
+      layoutApp();
       return;
     }
 
@@ -284,6 +286,32 @@
         main.style.gridRow = '1';
       }
     }
+  }
+
+  // 应用宣传页：Hero / 接口文档按当前列数左右分栏，能力卡片按 3 列或 2 列排布
+  function layoutApp() {
+    var page = $('.app-page');
+    if (!page) return;
+    var C = G.C, flow = G.flow;
+    var heroL = flow ? C : Math.min(C - 4, Math.max(6, Math.round(C * 0.58)));
+    var heroR = flow ? C : Math.max(1, C - heroL);
+    var docsL = flow ? C : Math.min(C - 5, Math.max(6, Math.round(C * 0.58)));
+    var docsR = flow ? C : Math.max(1, C - docsL);
+    var featCols = flow ? C : C >= 12 ? Math.floor(C / 3) : Math.floor(C / 2);
+    var trioCols = flow || C < 12 ? C : Math.floor(C / 3);
+    $$('[data-app-span]', page).forEach(function (el) {
+      var kind = el.dataset.appSpan;
+      var span = C;
+      if (kind === 'hero-l') span = heroL;
+      else if (kind === 'hero-r') span = heroR;
+      else if (kind === 'docs-l') span = docsL;
+      else if (kind === 'docs-r') span = docsR;
+      else if (kind === 'feat') span = featCols;
+      else if (kind === 'trio') span = trioCols;
+      else if (kind === 'foot-copy') span = flow ? C : 3;
+      else if (kind === 'foot-link') span = flow ? Math.max(2, Math.floor(C / 2)) : 2;
+      el.style.gridColumn = 'span ' + span;
+    });
   }
 
   function placeMock(S, P) {
@@ -792,6 +820,114 @@
     });
 
     updateDiscover();
+  }
+
+  /* ---------------- 应用宣传页：在线解析 / 健康检查 / 复制 ---------------- */
+  function initApp() {
+    var page = $('.app-page');
+    if (!page) return;
+    var base = (page.dataset.apiBase || '').replace(/\/+$/, '');
+    var form = $('[data-bili-form]', page);
+    var input = $('[data-bili-input]', page);
+    var errEl = $('[data-bili-error]', page);
+    var endpoint = $('[data-bili-endpoint]', page);
+    var statusEl = $('[data-bili-status]', page);
+    var dotEl = $('[data-bili-dot]', page);
+
+    function absUrl(path) {
+      if (/^https?:\/\//i.test(path)) return path;
+      return location.origin + (path.charAt(0) === '/' ? path : '/' + path);
+    }
+    function endpointFor(raw) {
+      return absUrl(base + '/biliapi?url=' + encodeURIComponent(raw));
+    }
+    function syncEndpoint() {
+      if (!endpoint || !input) return;
+      var raw = input.value.trim() || 'https://www.bilibili.com/video/BV1xx411c7mD';
+      endpoint.textContent = endpointFor(raw);
+    }
+    function setError(msg) {
+      if (!errEl) return;
+      errEl.hidden = !msg;
+      errEl.textContent = msg || '';
+      if (input) {
+        if (msg) input.setAttribute('aria-invalid', 'true');
+        else input.removeAttribute('aria-invalid');
+      }
+    }
+    function setStatus(state, text) {
+      if (dotEl) dotEl.dataset.state = state;
+      if (statusEl) statusEl.textContent = text;
+    }
+
+    function checkStatus() {
+      if (!statusEl) return;
+      if (appAbort) appAbort.abort();
+      var seq = ++appSeq;
+      var ctrl = new AbortController();
+      appAbort = ctrl;
+      setStatus('checking', '正在检测服务状态…');
+      var timer = setTimeout(function () { ctrl.abort(); }, 5000);
+      fetch(base + '/bilihp', { cache: 'no-store', signal: ctrl.signal })
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function (data) {
+          if (seq !== appSeq) return;
+          if (!data || data.status !== 'ok') throw new Error('bad status');
+          var cookies = typeof data.cookies === 'number' ? data.cookies : 0;
+          setStatus('ok', '服务在线 · ' + cookies + ' 个 Cookie · 端口 ' + (data.port ?? '—'));
+        })
+        .catch(function () {
+          if (seq !== appSeq) return;
+          setStatus('err', '未检测到服务 · 请配置 PUBLIC_BILIURL_API 或同源反代 /biliapi、/bilihp');
+        })
+        .finally(function () {
+          clearTimeout(timer);
+          if (seq === appSeq) appAbort = null;
+        });
+    }
+
+    if (form && input) {
+      input.addEventListener('input', function () {
+        setError('');
+        syncEndpoint();
+      });
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var raw = input.value.trim();
+        if (!/BV[0-9A-Za-z]+/.test(raw)) {
+          setError('请输入包含 BV 号的完整 B 站视频链接');
+          input.focus();
+          return;
+        }
+        setError('');
+        var target = endpointFor(raw);
+        if (endpoint) endpoint.textContent = target;
+        window.open(target, '_blank', 'noopener');
+      });
+    }
+    syncEndpoint();
+
+    var checkBtn = $('[data-bili-check]', page);
+    if (checkBtn) checkBtn.addEventListener('click', checkStatus);
+
+    $$('[data-copy-target]', page).forEach(function (btn) {
+      var timer = null;
+      btn.addEventListener('click', function () {
+        var el = $(btn.dataset.copyTarget, page);
+        if (!el) return;
+        copyText((el.textContent || '').trim(), function () {
+          btn.classList.add('copied');
+          clearTimeout(timer);
+          timer = setTimeout(function () { btn.classList.remove('copied'); }, 1500);
+        });
+      });
+    });
+
+    if (base) checkStatus();
+    else setStatus('', '同源接口 · 点击「检测服务」确认连接');
   }
 
   /* ---------------- 返回顶部 ---------------- */
@@ -1484,6 +1620,8 @@
 
   function cleanupPage() {
     if (drawIO) { drawIO.disconnect(); drawIO = null; }
+    appSeq++;
+    if (appAbort) { appAbort.abort(); appAbort = null; }
     if (revealIO) { revealIO.disconnect(); revealIO = null; }
     if (tocIO) { tocIO.disconnect(); tocIO = null; }
     discLinks = []; discSections = []; discLock = null;
@@ -1526,6 +1664,7 @@
       initToc();
       initDiscover();
     }
+    if ($('.app-page')) initApp();
     $$('.prose .code').forEach(fitCode);
     initDraw();
     update();

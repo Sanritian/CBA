@@ -7,6 +7,7 @@ Astro + Markdown 内容集合，零客户端框架，构建产物是纯静态页
 - 文章页 / 归档页回到正常文档流，只保留网格与描边，优先保证长文阅读
 - 断点 860px：宽屏钉屏，窄屏自动切成流式单列
 - 暗色 / 浅色双主题，跟随系统或手动切换，首帧不闪
+- 应用宣传页：`/apps/biliurl` 展示 BiliURL（B 站视频直链解析服务），支持在线解析跳转、服务状态检测、能力卡片、接口说明与部署命令（`src/pages/apps/biliurl.astro` / `src/styles/app.css`）
 - 顶栏 Logo 旁的指南针按钮进入「发现」页（`/discover`），PC 端左侧 4 格粘性目录 + 空 2 格 + 右侧分类、最近文章、标签和站点入口；窄屏目录收进右下角抽屉，与文章目录共用 `.toc` 交互与样式（`src/styles/discover.css`）
 - 搜索、RSS、sitemap、每篇文章的 OG 分享图都在构建时生成，没有服务端
 - 全站页面切换使用 Astro 官方 `<ClientRouter />`（View Transitions）：顶栏 / 发现入口 / 搜索浮层 / 粒子画布 / 灯箱通过 `transition:persist` 常驻，`site.js` 监听 `astro:before-swap` / `astro:after-swap` / `astro:page-load` 同步主题、顶栏返回状态并重新初始化 `#page` 内容
@@ -145,6 +146,19 @@ export const GISCUS = {
 1. 在 `src/pages/index.astro` 里把 `access_key` 的 `fk_替换成你的_key` 换成自己的 key
 2. 删掉 `<form>` 上的 `data-demo="1"`，本地模拟成功会失效，改为真实请求
 3. 需要人机验证时，给 `data-sitekey` 填 Turnstile site key
+
+## 应用宣传页（BiliURL）
+
+`/apps/biliurl` 是 BiliURL 的独立宣传页，包含在线解析、`/bilihp` 服务状态检测、能力介绍、接口参考和部署命令。入口已加入发现页「站点入口」、sitemap 和 OG 图 `/og/biliurl.png`。
+
+对接 BiliURL 有两种方式（二选一）：
+
+1. 构建时配置 API 地址：`PUBLIC_BILIURL_API=https://bili.example.com npm run build`，或在 `.env` 里填写 `PUBLIC_BILIURL_API`（模板见 `.env.example`）
+2. 留空走同源：在部署层把 `/biliapi` 与 `/bilihp` 反代到 BiliURL 服务
+
+在线解析会在新标签页打开 `<API>/biliapi?url=...`，由 BiliURL 返回 302 跳转到视频直链；页面加载时会请求 `<API>/bilihp` 显示服务状态、Cookie 数量与端口。BiliURL 已支持 `Access-Control-Allow-Origin: *`，可以直接跨域检测；如果使用旧版本，请同步更新 BiliURL 或改用同源反代。
+
+宣传页的布局由 `site.js` 的 `layoutApp()` 按整站列数分配，交互由 `initApp()` 在 `astro:page-load` 后初始化并跟随 `<ClientRouter />` 清理。
 
 ## 部署
 

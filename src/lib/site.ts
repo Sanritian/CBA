@@ -31,3 +31,25 @@ export const GISCUS = {
   inputPosition: 'top',
   lang: 'zh-CN',
 };
+
+/**
+ * 应用宣传页配置。
+ * BiliURL 的在线解析 / 健康检查地址：
+ * - 构建时设置环境变量 PUBLIC_BILIURL_API=https://bili.example.com
+ * - 或留空，默认走同源 /biliapi 与 /bilihp（需要在部署层反代到 BiliURL）
+ */
+function apiBase() {
+  const raw = (import.meta.env.PUBLIC_BILIURL_API || '').trim();
+  return raw.replace(/\/+$/, '');
+}
+
+export const BILIURL = {
+  name: 'BiliURL',
+  slug: 'biliurl',
+  version: '1.0.0',
+  repo: 'https://github.com/Sanritian/BiliURL',
+  apiBase: apiBase(),
+  tagline: '把 B 站视频链接，变成一条直链。',
+  description:
+    '面向自部署场景的 B 站视频直链解析服务。接收完整视频链接，解析可用直链并通过 302 跳转返回，适合接入自己的站点、播放器或自动化流程。',
+};

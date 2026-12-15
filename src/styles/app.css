@@ -1,0 +1,597 @@
+/* ============================================================
+   应用宣传页 — 首页式 Hero + 在线解析 / 能力 / 接口 / 部署
+   列宽由 site.js 的 layoutApp 按整站 --cols 分配
+   ============================================================ */
+.app-hero {
+  padding-top: var(--u);
+}
+.app-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--u);
+  margin-left: var(--gut);
+  width: calc(var(--cols) * var(--u));
+}
+.app-top .a-crumb {
+  padding: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.app-hero-grid {
+  align-items: start;
+}
+.app-hero-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.app-title {
+  display: flex;
+  align-items: center;
+  height: var(--u);
+  margin: 0;
+  font-size: clamp(38px, 4.5vw, 66px);
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--text);
+}
+.app-tagline {
+  display: flex;
+  align-items: center;
+  min-height: var(--u);
+  margin: 0;
+  padding-right: 20px;
+  font-size: clamp(16px, 1.45vw, 20px);
+  font-weight: 300;
+  line-height: 1.35;
+  color: var(--text);
+}
+.app-lead {
+  display: flex;
+  align-items: center;
+  min-height: var(--u);
+  max-width: 64ch;
+  margin: 0;
+  padding-right: 24px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.app-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  min-height: var(--u);
+}
+.app-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: calc(var(--u) * 2 + 1px);
+  height: calc(var(--u) + 1px);
+  font: 11px/1 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--soft);
+  white-space: nowrap;
+  transition: color 0.25s;
+}
+.app-btn:hover {
+  color: var(--accent);
+}
+
+/* Hero 右侧接口示例：与代码块共用配色 */
+.app-hero-card,
+.app-doc-code {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--code-bg);
+}
+.app-hero-card {
+  height: calc(var(--u) * 4 + 1px);
+}
+.app-card-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: var(--u);
+  padding: 0 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--code-head);
+  color: var(--code-lang);
+}
+.app-card-bar .mono {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: inherit;
+}
+.app-hero-code {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 18px;
+  overflow: hidden;
+  font: 11.5px/1.65 var(--mono);
+  color: var(--muted);
+}
+.app-hero-code p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.app-code-gap {
+  margin-top: 8px !important;
+}
+.tok-dim {
+  color: var(--code-ln);
+}
+.tok-teal {
+  color: var(--accent);
+}
+.tok-amber {
+  color: var(--amber);
+}
+.tok-rose {
+  color: var(--rose);
+}
+.tok-soft {
+  color: var(--soft);
+}
+
+/* ---------- 主体区块 ---------- */
+.app-body {
+  padding-top: var(--u);
+}
+.app-sec + .app-sec {
+  margin-top: var(--u);
+}
+.app-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--u);
+  margin-left: var(--gut);
+  width: calc(var(--cols) * var(--u));
+}
+.app-sec-head .label {
+  align-items: center;
+}
+.app-sec-meta {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ---------- 01 在线解析 ---------- */
+.app-demo {
+  display: flex;
+  flex-direction: column;
+  height: calc(var(--u) * 5 + 1px);
+  padding: 0;
+}
+.bili-form {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  height: calc(var(--u) * 2);
+  padding: 0 24px;
+}
+.bili-label {
+  font: 10.5px/1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.bili-row {
+  display: flex;
+  align-items: stretch;
+}
+.bili-field {
+  flex: 1;
+  min-width: 0;
+  height: calc(var(--u) + 1px);
+}
+.bili-field:focus-within {
+  --lc: var(--focus-line);
+  z-index: 1;
+}
+.bili-field input {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0 18px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: 13px/1.4 var(--mono);
+  letter-spacing: 0.01em;
+}
+.bili-field input::placeholder {
+  color: var(--placeholder);
+}
+.bili-submit {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: calc(var(--u) * 4 + 1px);
+  height: calc(var(--u) + 1px);
+  padding: 0 16px;
+  border-radius: 0;
+  background: transparent;
+  font: 11.5px/1 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--soft);
+  cursor: pointer;
+  transition: color 0.25s;
+}
+.bili-submit:hover {
+  color: var(--accent);
+}
+.bili-error {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--error);
+}
+.bili-meta {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--u);
+  padding: 0 24px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.bili-status-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.bili-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--dim);
+}
+.bili-dot[data-state="ok"] {
+  background: var(--accent);
+}
+.bili-dot[data-state="err"] {
+  background: var(--error);
+}
+.bili-dot[data-state="checking"] {
+  background: var(--amber);
+  animation: bili-pulse 1s ease-in-out infinite;
+}
+@keyframes bili-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+.bili-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: 10.5px/1 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--dim);
+  cursor: pointer;
+  transition: color 0.25s;
+}
+.bili-check:hover {
+  color: var(--accent);
+}
+.bili-endpoint {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--u);
+  padding: 0 24px;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.bili-end-label {
+  flex: none;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--dim);
+}
+.bili-endpoint code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 11.5px/1.6 var(--mono);
+  color: var(--soft);
+}
+.bili-copy {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  cursor: pointer;
+  transition: color 0.25s;
+}
+.bili-copy:hover,
+.bili-copy.copied {
+  color: var(--accent);
+}
+.bili-copy > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bili-copy .copy-done {
+  display: none;
+}
+.bili-copy.copied .copy-idle {
+  display: none;
+}
+.bili-copy.copied .copy-done {
+  display: flex;
+}
+.bili-note {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0 24px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.75;
+  color: var(--dim);
+}
+
+/* ---------- 02 能力 ---------- */
+.app-feat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: calc(var(--u) * 3 + 1px);
+  padding: 16px 18px;
+}
+.feat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--dim);
+}
+.feat-top .mono {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+.feat-title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 1.3;
+  color: var(--soft);
+}
+.feat-desc {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+/* ---------- 03 接口 ---------- */
+.app-doc-code,
+.app-doc-info {
+  height: calc(var(--u) * 5 + 1px);
+}
+.app-doc-code pre {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 14px 18px;
+  overflow: hidden;
+  font: 11px/1.75 var(--mono);
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.app-doc-code code {
+  font: inherit;
+}
+.app-doc-info {
+  display: flex;
+  flex-direction: column;
+}
+.app-doc-row {
+  flex: none;
+  height: calc(var(--u) * 2);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 18px;
+}
+.app-doc-row + .app-doc-row {
+  border-top: 1px solid var(--line);
+}
+.app-doc-path {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font: 15px/1.3 var(--mono);
+}
+.app-doc-path b {
+  font-weight: 400;
+  color: var(--accent);
+}
+.app-doc-path .mono {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+.app-doc-row p:last-child {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.app-doc-row code {
+  padding: 1px 4px;
+  background: var(--inline-code);
+  color: var(--inline-text);
+  font: 11px/1.4 var(--mono);
+}
+
+.app-body > .foot {
+  margin-top: var(--u);
+}
+
+/* ---------- 04 部署 ---------- */
+.app-step {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  height: calc(var(--u) * 2 + 1px);
+  padding: 14px 18px;
+}
+.step-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.step-head .mono {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+.step-title {
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.3;
+  color: var(--soft);
+}
+.app-step code {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 11px/1.5 var(--mono);
+  color: var(--muted);
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 860px) {
+  .app-top .a-crumb {
+    font-size: 10px;
+  }
+  .app-title {
+    font-size: 40px;
+  }
+  .app-tagline {
+    padding-right: 0;
+    font-size: 17px;
+  }
+  .app-lead {
+    min-height: calc(var(--u) * 2);
+    padding-right: 0;
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+  .app-hero-card {
+    margin-top: var(--u);
+  }
+  .app-hero-code {
+    font-size: 11px;
+    padding: 10px 14px;
+  }
+  .app-card-bar {
+    padding: 0 14px;
+  }
+  .app-btn {
+    font-size: 10.5px;
+    gap: 6px;
+  }
+  .app-demo {
+    height: calc(var(--u) * 8 + 1px);
+  }
+  .bili-form {
+    height: calc(var(--u) * 3);
+    gap: 8px;
+    padding: 0 16px;
+  }
+  .bili-row {
+    flex-direction: column;
+  }
+  .bili-submit {
+    width: 100%;
+  }
+  .bili-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 4px;
+    height: calc(var(--u) * 2);
+    padding: 0 16px;
+  }
+  .bili-endpoint {
+    padding: 0 16px;
+  }
+  .bili-note {
+    padding: 0 16px;
+    font-size: 11.5px;
+    line-height: 1.7;
+  }
+  .app-feat {
+    padding: 14px 16px;
+  }
+  .app-doc-code {
+    height: calc(var(--u) * 6 + 1px);
+  }
+  .app-doc-info {
+    height: calc(var(--u) * 6 + 1px);
+  }
+  .app-doc-code pre {
+    padding: 12px 14px;
+    font-size: 10.5px;
+  }
+  .app-doc-row {
+    height: calc(var(--u) * 2);
+    padding: 10px 14px;
+  }
+  .app-doc-row:last-child {
+    height: calc(var(--u) * 3 - 1px);
+  }
+  .app-step {
+    padding: 12px 16px;
+  }
+}

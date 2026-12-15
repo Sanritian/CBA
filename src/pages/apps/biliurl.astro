@@ -1,0 +1,308 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/post.css';
+import '../../styles/app.css';
+import {
+  CirclePlay,
+  Code,
+  Terminal,
+  Copy,
+  Check,
+  RefreshCw,
+  Link,
+  Layers,
+  Shield,
+  Activity,
+  Server,
+  Zap,
+} from '@lucide/astro';
+import { BILIURL } from '../../lib/site';
+
+const siteUrl = Astro.site ?? new URL('https://cba.blog');
+const appUrl = new URL(`/apps/${BILIURL.slug}`, siteUrl).href;
+
+const steps = [
+  { n: '01', title: '源码运行', cmd: 'npm install && npm start' },
+  { n: '02', title: 'Docker 镜像', cmd: 'docker build -t biliurl .' },
+  { n: '03', title: 'Docker Compose', cmd: 'docker compose up -d --build' },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: BILIURL.name,
+  description: BILIURL.description,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Node.js, Docker',
+  softwareVersion: BILIURL.version,
+  url: appUrl,
+  sameAs: [BILIURL.repo],
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'CNY' },
+};
+---
+
+<Base
+  title="BiliURL"
+  description={BILIURL.description}
+  back={{ href: '/discover', label: '发现' }}
+  bodyClass="page-archive page-app"
+  image="/og/biliurl.png"
+  jsonLd={jsonLd}
+  skipIndex={true}
+>
+  <main id="main" data-pagefind-ignore>
+    <div class="app-page" data-api-base={BILIURL.apiBase}>
+      <header class="app-hero">
+        <div class="app-top">
+          <p class="label"><b>APP</b> 作品 / BILIURL</p>
+          <p class="a-crumb">v{BILIURL.version} · 302 直链</p>
+        </div>
+        <div class="g12 app-hero-grid">
+          <div class="app-hero-copy" data-app-span="hero-l">
+            <h1 class="app-title">BiliURL</h1>
+            <p class="app-tagline">{BILIURL.tagline}</p>
+            <p class="app-lead">{BILIURL.description}</p>
+            <div class="app-actions">
+              <a class="b app-btn" href="#demo">
+                <CirclePlay size={16} stroke-width={1.5} />
+                <span>在线解析</span>
+              </a>
+              <a class="b app-btn" href={BILIURL.repo} target="_blank" rel="noopener noreferrer">
+                <Code size={16} stroke-width={1.5} />
+                <span>GitHub</span>
+              </a>
+              <a class="b app-btn" href="#api">
+                <Terminal size={16} stroke-width={1.5} />
+                <span>接口文档</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="b app-hero-card" data-app-span="hero-r" aria-label="接口响应示例">
+            <div class="app-card-bar">
+              <span class="mono">REQUEST / RESPONSE</span>
+              <span class="mono">HTTP</span>
+            </div>
+            <div class="app-hero-code">
+              <p>
+                <span class="tok-dim">GET</span>
+                <span class="tok-teal">/biliapi</span>?url=<span class="tok-amber"
+                  >https://www.bilibili.com/video/BV1xx411c7mD</span
+                >
+              </p>
+              <p><span class="tok-rose">→ 302 Found</span></p>
+              <p>
+                <span class="tok-dim">Location:</span>
+                <span class="tok-soft">https://…/video.mp4</span>
+              </p>
+              <p class="app-code-gap">
+                <span class="tok-dim">GET</span>
+                <span class="tok-teal">/bilihp</span>
+              </p>
+              <p class="tok-soft">{'{"status":"ok","cookies":6,"port":23233}'}</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="app-body">
+        <!-- 01 在线解析 -->
+        <section class="app-sec" id="demo" aria-labelledby="demo-h">
+          <div class="app-sec-head">
+            <p class="label" id="demo-h"><b>01</b>在线解析</p>
+            <p class="mono app-sec-meta">LIVE DEMO</p>
+          </div>
+          <div class="g12">
+            <div class="b app-demo" data-app-span="full">
+              <form class="bili-form" data-bili-form novalidate>
+                <label class="bili-label" for="bili-url">粘贴 B 站视频链接</label>
+                <div class="bili-row">
+                  <div class="b bili-field">
+                    <input
+                      id="bili-url"
+                      data-bili-input
+                      name="url"
+                      type="text"
+                      inputmode="url"
+                      autocomplete="off"
+                      spellcheck="false"
+                      placeholder="https://www.bilibili.com/video/BV1xx411c7mD"
+                      aria-describedby="bili-error"
+                    />
+                  </div>
+                  <button class="b bili-submit" type="submit">
+                    <CirclePlay size={16} stroke-width={1.5} />
+                    <span>解析并播放</span>
+                  </button>
+                </div>
+                <p class="bili-error" id="bili-error" data-bili-error role="alert" hidden></p>
+              </form>
+
+              <div class="bili-meta">
+                <div class="bili-status-wrap">
+                  <span class="bili-dot" data-bili-dot aria-hidden="true"></span>
+                  <span class="bili-status" data-bili-status role="status">正在检测服务状态…</span>
+                </div>
+                <button class="bili-check" type="button" data-bili-check>
+                  <RefreshCw size={16} stroke-width={1.5} />
+                  <span>检测服务</span>
+                </button>
+              </div>
+
+              <div class="bili-endpoint">
+                <span class="mono bili-end-label">ENDPOINT</span>
+                <code data-bili-endpoint>/biliapi?url=…</code>
+                <button
+                  class="bili-copy"
+                  type="button"
+                  data-copy-target="[data-bili-endpoint]"
+                  aria-label="复制解析地址"
+                  title="复制解析地址"
+                >
+                  <span class="copy-idle"><Copy size={16} stroke-width={1.5} /></span>
+                  <span class="copy-done"><Check size={16} stroke-width={1.5} /></span>
+                </button>
+              </div>
+
+              <p class="bili-note">
+                解析成功时服务返回 302，浏览器会跟随 Location 跳转到视频直链。直链存在时效性，不建议长期缓存；需要指定分 P 时在链接里保留 p 参数。
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 02 能力 -->
+        <section class="app-sec" id="features" aria-labelledby="feat-h">
+          <div class="app-sec-head">
+            <p class="label" id="feat-h"><b>02</b>能力</p>
+            <p class="mono app-sec-meta">WHAT IT DOES</p>
+          </div>
+          <div class="g12">
+            <article class="b app-feat" data-app-span="feat">
+              <div class="feat-top">
+                <span class="mono">01</span>
+                <Link size={16} stroke-width={1.5} />
+              </div>
+              <h2 class="feat-title">直链解析</h2>
+              <p class="feat-desc">接收完整 B 站视频链接，解析成功后返回 302，Location 即视频直链。</p>
+            </article>
+            <article class="b app-feat" data-app-span="feat">
+              <div class="feat-top">
+                <span class="mono">02</span>
+                <Layers size={16} stroke-width={1.5} />
+              </div>
+              <h2 class="feat-title">分 P 定位</h2>
+              <p class="feat-desc">自动读取链接里的 p 参数并定位对应分 P；没有参数时默认第 1 P。</p>
+            </article>
+            <article class="b app-feat" data-app-span="feat">
+              <div class="feat-top">
+                <span class="mono">03</span>
+                <Shield size={16} stroke-width={1.5} />
+              </div>
+              <h2 class="feat-title">多 Cookie 轮换</h2>
+              <p class="feat-desc">支持 COOKIE1 到 COOKIE6 随机抽取；未配置 Cookie 时退回基础清晰度。</p>
+            </article>
+            <article class="b app-feat" data-app-span="feat">
+              <div class="feat-top">
+                <span class="mono">04</span>
+                <Activity size={16} stroke-width={1.5} />
+              </div>
+              <h2 class="feat-title">健康检查</h2>
+              <p class="feat-desc">/bilihp 返回服务状态、已加载 Cookie 数量与当前监听端口。</p>
+            </article>
+            <article class="b app-feat" data-app-span="feat">
+              <div class="feat-top">
+                <span class="mono">05</span>
+                <Server size={16} stroke-width={1.5} />
+              </div>
+              <h2 class="feat-title">自部署</h2>
+              <p class="feat-desc">支持 npm start、Docker 与 Docker Compose，默认监听 23233 端口。</p>
+            </article>
+            <article class="b app-feat" data-app-span="feat">
+              <div class="feat-top">
+                <span class="mono">06</span>
+                <Zap size={16} stroke-width={1.5} />
+              </div>
+              <h2 class="feat-title">接入简单</h2>
+              <p class="feat-desc">一个 GET 请求即可接入自己的站点、播放器或自动化流程。</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- 03 接口 -->
+        <section class="app-sec" id="api" aria-labelledby="api-h">
+          <div class="app-sec-head">
+            <p class="label" id="api-h"><b>03</b>接口</p>
+            <p class="mono app-sec-meta">TWO ENDPOINTS</p>
+          </div>
+          <div class="g12">
+            <div class="b app-doc-code" data-app-span="docs-l">
+              <div class="app-card-bar">
+                <span class="mono">CURL / EXAMPLE</span>
+                <span class="mono">JSON + 302</span>
+              </div>
+              <pre><code><span class="tok-dim"># 健康检查</span>
+curl "http://127.0.0.1:23233/bilihp"
+{`{"status":"ok","cookies":6,"port":23233}`}
+
+<span class="tok-dim"># 解析视频直链</span>
+curl -I "http://127.0.0.1:23233/biliapi?url=…"
+HTTP/1.1 <span class="tok-teal">302 Found</span>
+<span class="tok-dim">Location:</span> https://…/video.mp4</code></pre>
+            </div>
+
+            <div class="b app-doc-info" data-app-span="docs-r">
+              <div class="app-card-bar">
+                <span class="mono">ENDPOINTS</span>
+                <span class="mono">02</span>
+              </div>
+              <div class="app-doc-row">
+                <p class="app-doc-path">
+                  <b>/biliapi</b>
+                  <span class="mono">解析</span>
+                </p>
+                <p>
+                  GET 参数 <code>url</code>：完整 B 站视频链接。成功返回 302，Location 为视频直链；失败返回 JSON 错误信息。
+                </p>
+              </div>
+              <div class="app-doc-row">
+                <p class="app-doc-path">
+                  <b>/bilihp</b>
+                  <span class="mono">健康检查</span>
+                </p>
+                <p>
+                  返回 <code>status</code>、<code>cookies</code>、<code>port</code>，用于检测服务是否在线及已加载的 Cookie 数量。
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 04 部署 -->
+        <section class="app-sec" id="deploy" aria-labelledby="deploy-h">
+          <div class="app-sec-head">
+            <p class="label" id="deploy-h"><b>04</b>部署</p>
+            <p class="mono app-sec-meta">SELF-HOSTED</p>
+          </div>
+          <div class="g12">
+            {steps.map((s) => (
+              <div class="b app-step" data-app-span="trio">
+                <div class="step-head">
+                  <span class="mono">{s.n}</span>
+                  <span class="step-title">{s.title}</span>
+                </div>
+                <code>{s.cmd}</code>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <div class="foot app-foot" style="padding-bottom: calc(var(--u) * 2)">
+          <p class="b" data-app-span="foot-copy"><span>© <span data-year>2026</span> CBA.LI</span></p>
+          <a class="b" href="/" data-app-span="foot-link">首页</a>
+          <a class="b" href="/discover" data-app-span="foot-link">发现</a>
+        </div>
+      </div>
+    </div>
+  </main>
+</Base>
