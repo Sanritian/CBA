@@ -1387,7 +1387,7 @@
   /* ---------------- 进场绘制 / 页面初始化 ---------------- */
   function initDraw() {
     if (drawIO) { drawIO.disconnect(); drawIO = null; }
-    drawable = $$('#page .b, #page [data-slide], #page .frame, #page .toc-btn, .top-btn');
+    drawable = $$('header .b, #page .b, #page [data-slide], #page .frame, #page .toc-btn, .top-btn');
     if (!root.classList.contains('lines')) return;
     setSlide();
     drawIO = new IntersectionObserver(function (entries) {
