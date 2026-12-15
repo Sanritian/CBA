@@ -8,6 +8,7 @@ Astro + Markdown 内容集合，零客户端框架，构建产物是纯静态页
 - 断点 860px：宽屏钉屏，窄屏自动切成流式单列
 - 暗色 / 浅色双主题，跟随系统或手动切换，首帧不闪
 - 搜索、RSS、sitemap、每篇文章的 OG 分享图都在构建时生成，没有服务端
+- 全站 PJAX（`src/scripts/pjax.js`）：站内链接局部换页，保留顶栏 / 搜索浮层 / 粒子画布 / 灯箱，自动切换页面 CSS 与 head 元信息，支持前进后退滚动位置和跨页 hash 跳转
 
 ## 开发
 
@@ -129,6 +130,7 @@ export const GISCUS = {
 | 首页各区块版式 | `src/styles/home.css` |
 | 文章、归档、搜索、评论排版 | `src/styles/post.css` |
 | 交互与网格计算 | `src/scripts/site.js` |
+| 站内局部换页 | `src/scripts/pjax.js` |
 | 搜索页逻辑（页面 + 浮动面板） | `src/scripts/search.js` |
 | 搜索页与浮动面板样式 | `src/styles/search.css` |
 | OG 图版式 | `src/lib/og.ts` |

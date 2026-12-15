@@ -8,9 +8,6 @@
 (function () {
   'use strict';
 
-  var roots = Array.prototype.slice.call(document.querySelectorAll('[data-search-root]'));
-  if (!roots.length) return;
-
   var pf = null;
 
   function load() {
@@ -258,9 +255,16 @@
     };
   }
 
-  roots.forEach(function (root) {
-    var isFloat = !!root.closest('.search-float');
-    var inst = init(root, isFloat);
-    if (isFloat && inst) window.__searchFloat = inst;
-  });
+  function scan() {
+    var list = Array.prototype.slice.call(document.querySelectorAll('[data-search-root]'));
+    list.forEach(function (root) {
+      if (root.dataset.searchReady === '1') return;
+      root.dataset.searchReady = '1';
+      var isFloat = !!root.closest('.search-float');
+      var inst = init(root, isFloat);
+      if (isFloat && inst) window.__searchFloat = inst;
+    });
+  }
+  scan();
+  document.addEventListener('cba:page', scan);
 })();
