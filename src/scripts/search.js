@@ -144,7 +144,7 @@
         var url = new URL(location.href);
         if (q) url.searchParams.set('q', q);
         else url.searchParams.delete('q');
-        history.replaceState(null, '', url);
+        history.replaceState(history.state, '', url);
       }
 
       list.textContent = '';
@@ -266,5 +266,5 @@
     });
   }
   scan();
-  document.addEventListener('cba:page', scan);
+  document.addEventListener('astro:page-load', scan);
 })();

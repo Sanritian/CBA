@@ -1215,7 +1215,7 @@
     var tgt = { x: cur.x, y: cur.y, r: 0, blob: 0.035, dust: 0, a: 0, col: col0.slice(), name: 'sphere' };
     var mx = 0, my = 0, smx = 0, smy = 0, dpr = 1, W = 0, H = 0;
     var readout = $('[data-readout]'), pMeta = $('[data-p-meta]'), lastRead = 0;
-    document.addEventListener('cba:page', function () {
+    document.addEventListener('astro:page-load', function () {
       anchors = $$('main [data-orb]');
       readout = $('[data-readout]');
       pMeta = $('[data-p-meta]');
@@ -1422,6 +1422,8 @@
 
   function initPage() {
     cleanupPage();
+    var staleIntro = $('.intro');
+    if (staleIntro && !root.classList.contains('js-intro')) staleIntro.remove();
     // 重置页面级引用
     home = $('.home');
     work = null; shot = null; thumbs = null; POSTS = []; pIdx = -1;
@@ -1450,17 +1452,97 @@
     initDraw();
     update();
     queueSnap();
+    if (location.hash) {
+      var id = location.hash.slice(1);
+      try { id = decodeURIComponent(id); } catch (e) {}
+      var target = id && document.getElementById(id);
+      if (target) {
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { target.scrollIntoView(); });
+        });
+      }
+    }
   }
 
-  window.__cbaInitPage = initPage;
   window.__cbaSnap = queueSnap;
-  window.__cbaBeforeNavigate = function () {
+  function closeOverlays() {
     if (searchOpen) closeSearch();
     if (menu && menu.classList.contains('open') && setMenu) setMenu(false);
     if (tocBox && tocBox.classList.contains('open')) setToc(false);
     closeLightbox();
-  };
+  }
 
+  // Astro ClientRouter 换页生命周期：顶栏 / 菜单 / 搜索浮层 / 灯箱 / 粒子画布都通过 persist 常驻，
+  // 换页时只需要同步顶栏状态、恢复主题类并重新初始化 #page 内容。
+  var nextHeader = null, nextMenu = null;
+  document.addEventListener('astro:before-preparation', closeOverlays);
+  document.addEventListener('astro:before-swap', function (event) {
+    var doc = event.newDocument;
+    if (!doc) return;
+    var bar = doc.querySelector('body > header.bar');
+    var back = bar && bar.querySelector('.back');
+    nextHeader = bar ? {
+      cls: bar.className,
+      back: back ? {
+        hidden: back.hasAttribute('hidden'),
+        href: back.getAttribute('href'),
+        label: back.getAttribute('aria-label'),
+        title: back.getAttribute('title')
+      } : null
+    } : null;
+    var nextNav = doc.getElementById('menu');
+    if (nextNav) {
+      nextMenu = {};
+      Array.prototype.forEach.call(nextNav.querySelectorAll('a'), function (a) {
+        nextMenu[a.getAttribute('href')] = a.getAttribute('aria-current') || '';
+      });
+    }
+  });
+  function applyHeaderState() {
+    if (nextHeader) {
+      var bar = $('body > header.bar');
+      if (bar) {
+        bar.className = nextHeader.cls;
+        var back = $('.back', bar);
+        if (back && nextHeader.back) {
+          back.hidden = nextHeader.back.hidden;
+          if (nextHeader.back.href) back.setAttribute('href', nextHeader.back.href);
+          if (nextHeader.back.label) back.setAttribute('aria-label', nextHeader.back.label);
+          else back.removeAttribute('aria-label');
+          if (nextHeader.back.title) back.setAttribute('title', nextHeader.back.title);
+          else back.removeAttribute('title');
+        }
+      }
+      nextHeader = null;
+    }
+    if (nextMenu) {
+      $$('#menu a').forEach(function (a) {
+        var cur = nextMenu[a.getAttribute('href')];
+        if (cur) a.setAttribute('aria-current', cur);
+        else a.removeAttribute('aria-current');
+      });
+      nextMenu = null;
+    }
+  }
+  function restoreRoot() {
+    var t = '';
+    try { t = localStorage.getItem('cba-theme') || ''; } catch (e) {}
+    if (t !== 'light' && t !== 'dark') {
+      t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    }
+    applyTheme(t, false);
+    root.classList.add('js');
+    if (!RM && 'IntersectionObserver' in window) root.classList.add('lines');
+  }
+  document.addEventListener('astro:after-swap', function () {
+    restoreRoot();
+    applyHeaderState();
+  });
+
+  var initialLoadDone = document.readyState === 'complete';
+  document.addEventListener('astro:page-load', function () {
+    if (!initialLoadDone) { initialLoadDone = true; return; }
+    initPage();
+  });
   initPage();
-  document.dispatchEvent(new CustomEvent('cba:page'));
 })();
