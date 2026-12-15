@@ -255,32 +255,32 @@
     }
   }
 
-  // 发现页：左侧目录 + 右侧内容，按当前整站列数做 1:2 分栏并保证每列压线
+  // 发现页：PC 左侧目录固定 4 格 + 右侧内容；<=989px 目录收进右下角抽屉（与文章目录共用 .toc）
   function layoutDiscover() {
     var wrap = $('.disc-wrap');
     if (!wrap) return;
-    var u = G.u, C = G.C, flow = G.flow;
+    var u = G.u, C = G.C;
     var nav = $('.disc-nav', wrap), main = $('.disc-main', wrap);
-    var D, third;
-    if (flow) {
-      D = C;
-      wrap.style.gridTemplateColumns = 'repeat(' + D + ', var(--u))';
-      wrap.style.width = (D * u) + 'px';
-      wrap.style.marginLeft = 'var(--gut)';
-      if (nav) nav.style.gridColumn = 'span ' + D;
-      if (main) main.style.gridColumn = 'span ' + D;
+    wrap.style.gridTemplateColumns = 'repeat(' + C + ', var(--u))';
+    wrap.style.width = (C * u) + 'px';
+    wrap.style.marginLeft = 'var(--gut)';
+    if (innerWidth <= 989) {
+      if (nav) { nav.style.gridColumn = ''; nav.style.gridRow = ''; }
+      if (main) {
+        main.style.gridColumn = '1 / span ' + C;
+        main.style.gridRow = '1';
+      }
     } else {
-      D = Math.max(3, C - (C % 3));
-      third = D / 3;
-      wrap.style.gridTemplateColumns = 'repeat(' + D + ', var(--u))';
-      wrap.style.width = (D * u) + 'px';
-      wrap.style.marginLeft = 'var(--gut)';
+      // 左侧目录固定 4 格，目录右侧留出 2 格空白，再开始右侧内容
+      var navCols = 4, gapCols = 2;
+      var mainStart = navCols + gapCols + 1;
+      var mainCols = Math.max(1, C - navCols - gapCols);
       if (nav) {
-        nav.style.gridColumn = 'span ' + third;
+        nav.style.gridColumn = '1 / span ' + navCols;
         nav.style.gridRow = '1';
       }
       if (main) {
-        main.style.gridColumn = 'span ' + (third * 2);
+        main.style.gridColumn = mainStart + ' / span ' + mainCols;
         main.style.gridRow = '1';
       }
     }
@@ -1522,7 +1522,10 @@
       initImages();
       initGiscus();
     }
-    if ($('.disc-wrap')) initDiscover();
+    if ($('.disc-wrap')) {
+      initToc();
+      initDiscover();
+    }
     $$('.prose .code').forEach(fitCode);
     initDraw();
     update();
