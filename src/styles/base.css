@@ -29,7 +29,7 @@
   color-scheme: dark;
   --bg: #1c1c1c;
   --line: #404040;
-  --grid: rgba(255, 255, 255, 0.024);
+  --grid: rgba(255, 255, 255, 0.012);
   --text: #fafafa;
   --soft: #dadadc;
   --muted: #b0b0b7;
@@ -668,7 +668,7 @@ html[data-theme="light"] {
   color-scheme: light;
   --bg: #f4f4f1;
   --line: #c6c6c0;
-  --grid: rgba(0, 0, 0, 0.045);
+  --grid: rgba(0, 0, 0, 0.022);
   --text: #17171a;
   --soft: #2c2c31;
   --muted: #5b5b62;
