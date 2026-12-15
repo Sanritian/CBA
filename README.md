@@ -7,7 +7,7 @@ Astro + Markdown 内容集合，零客户端框架，构建产物是纯静态页
 - 文章页 / 归档页回到正常文档流，只保留网格与描边，优先保证长文阅读
 - 断点 860px：宽屏钉屏，窄屏自动切成流式单列
 - 暗色 / 浅色双主题，跟随系统或手动切换，首帧不闪
-- 顶栏 Logo 旁的指南针按钮进入「发现」页（`/discover`），集中展示分类、最近文章、标签和站点入口
+- 顶栏 Logo 旁的指南针按钮进入「发现」页（`/discover`），用 Bento 九宫格展示分类、最近文章、标签和站点入口（`src/styles/discover.css`）
 - 搜索、RSS、sitemap、每篇文章的 OG 分享图都在构建时生成，没有服务端
 - 全站页面切换使用 Astro 官方 `<ClientRouter />`（View Transitions）：顶栏 / 发现入口 / 搜索浮层 / 粒子画布 / 灯箱通过 `transition:persist` 常驻，`site.js` 监听 `astro:before-swap` / `astro:after-swap` / `astro:page-load` 同步主题、顶栏返回状态并重新初始化 `#page` 内容
 

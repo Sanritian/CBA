@@ -1,0 +1,210 @@
+/* ============================================================
+   发现页 — Bento 九宫格布局（列宽和行高由 site.js 的 layoutDiscover 按整格计算）
+   ============================================================ */
+.page-discover .disc-bento {
+  display: grid;
+  margin-left: var(--gut);
+  grid-auto-rows: var(--u);
+  padding-bottom: calc(var(--u) * 2);
+}
+
+.disc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  padding: 18px 20px;
+  overflow: hidden;
+}
+
+.disc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font: 10px/1.3 var(--mono);
+  letter-spacing: 0.1em;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.disc-top b {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 300;
+  color: var(--soft);
+}
+.disc-top b::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--tint, var(--accent));
+}
+
+.disc-title {
+  font-size: clamp(28px, 2.5vw, 38px);
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  color: var(--soft);
+  transition: color 0.25s;
+}
+.disc-desc {
+  margin-top: auto;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.disc-cat:hover .disc-title {
+  color: var(--accent);
+}
+
+.disc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 24px;
+}
+.disc-head .label {
+  margin: 0;
+}
+.disc-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  font: 10px/1 var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--dim);
+  transition: color 0.25s;
+}
+.disc-more:hover {
+  color: var(--accent);
+}
+
+.disc-recent-list {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.disc-recent-list a {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  color: var(--dim);
+}
+.disc-recent-list li:first-child a {
+  padding-top: 4px;
+}
+.dr-date {
+  font: 10px/1.4 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--dim);
+}
+.dr-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14.5px;
+  font-weight: 300;
+  color: var(--soft);
+  transition: color 0.25s;
+}
+.dr-cat {
+  font: 10px/1.4 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--dim);
+}
+.disc-recent-list a:hover .dr-title {
+  color: var(--accent);
+}
+
+.disc-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 4px 14px;
+  margin-top: 4px;
+}
+.disc-tag-list a {
+  font: 11px/1.8 var(--mono);
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  transition: color 0.25s;
+}
+.disc-tag-list a span {
+  color: var(--dim);
+}
+.disc-tag-list a:hover {
+  color: var(--accent);
+}
+
+.disc-site-list {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 6px 22px;
+  margin-top: 2px;
+}
+.disc-site-list a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 11px/1.7 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  transition: color 0.25s;
+}
+.disc-site-list a:hover {
+  color: var(--accent);
+}
+
+@media (max-width: 860px) {
+  .disc-card {
+    padding: 13px 16px;
+    gap: 6px;
+  }
+  .disc-title {
+    font-size: 26px;
+  }
+  .disc-cat .disc-desc {
+    display: none;
+  }
+  .disc-recent-list a {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+    padding: 6px 0;
+  }
+  .disc-recent-list li:first-child a {
+    padding-top: 2px;
+  }
+  .dr-date {
+    font-size: 9px;
+  }
+  .dr-title {
+    font-size: 13px;
+  }
+  .dr-cat {
+    display: none;
+  }
+  .disc-tag-list {
+    gap: 2px 11px;
+  }
+  .disc-tag-list a {
+    font-size: 10px;
+    line-height: 1.7;
+  }
+  .disc-site-list {
+    gap: 4px 14px;
+  }
+  .disc-site-list a {
+    font-size: 10.5px;
+  }
+}

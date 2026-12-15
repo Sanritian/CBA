@@ -148,7 +148,10 @@
     var cornerLine = Math.floor((innerHeight - 8) / u) * u;
     s.setProperty('--corner-b', Math.max(0, innerHeight - cornerLine) + 'px');
 
-    if (!home) return;
+    if (!home) {
+      layoutDiscover();
+      return;
+    }
 
     $$('[data-k]').forEach(function (el) { el.style.gridArea = ''; });
     $$('[data-rows], [data-snap]').forEach(function (el) { el.style.height = ''; });
@@ -249,6 +252,46 @@
       });
       snapFlow();
     }
+  }
+
+  // 发现页 Bento 九宫格：按当前整站列数计算卡片跨格，保证每张卡的宽度和高度都是格子的整数倍
+  function layoutDiscover() {
+    var bento = $('.disc-bento');
+    if (!bento) return;
+    var u = G.u, C = G.C, flow = G.flow;
+    var cards = $$('.disc-card', bento);
+    var D, third;
+    if (flow) {
+      D = C;
+      bento.style.gridTemplateColumns = 'repeat(' + D + ', var(--u))';
+      bento.style.width = (D * u) + 'px';
+      bento.style.marginLeft = 'var(--gut)';
+    } else {
+      D = Math.max(3, C - (C % 3));
+      third = D / 3;
+      bento.style.gridTemplateColumns = 'repeat(' + D + ', var(--u))';
+      bento.style.width = (D * u) + 'px';
+      bento.style.marginLeft = 'var(--gut)';
+    }
+    cards.forEach(function (card) {
+      var type = card.dataset.disc;
+      if (flow) {
+        card.style.gridColumn = 'span ' + D;
+        card.style.gridRow = 'span ' + (type === 'cat' || type === 'sites' ? 2 : 4);
+      } else if (type === 'cat') {
+        card.style.gridColumn = 'span ' + third;
+        card.style.gridRow = 'span 3';
+      } else if (type === 'recent') {
+        card.style.gridColumn = 'span ' + (third * 2);
+        card.style.gridRow = 'span 4';
+      } else if (type === 'tags') {
+        card.style.gridColumn = 'span ' + third;
+        card.style.gridRow = 'span 4';
+      } else {
+        card.style.gridColumn = 'span ' + D;
+        card.style.gridRow = 'span 2';
+      }
+    });
   }
 
   function placeMock(S, P) {
