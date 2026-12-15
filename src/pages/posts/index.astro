@@ -1,0 +1,70 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/post.css';
+import { ArrowRight } from '@lucide/astro';
+import { allPosts, groupByYear, allTags, fmtDate, readingTime, chipWeight } from '../../lib/posts';
+
+const posts = await allPosts();
+const groups = groupByYear(posts);
+const tags = allTags(posts);
+const total = posts.length;
+---
+
+<Base
+  title="全部文章"
+  description={`共 ${total} 篇：版式、前端、阅读体验与零散笔记。`}
+  back={{ href: '/', label: '首页' }}
+  bodyClass="page-archive"
+  skipIndex={true}
+>
+  <main id="main" data-pagefind-ignore>
+    <header class="archive-head">
+      <div class="g12">
+        <p class="label" style="grid-column:1 / span 3">
+          <b>ARCHIVE</b> 按时间倒序
+        </p>
+        <p class="a-crumb" style="grid-column:-4 / -1">
+          {total} 篇 · {groups.length} 年
+        </p>
+        <h1 class="archive-title" style="grid-column:1 / span var(--head)">
+          全部文章
+        </h1>
+        <p class="archive-sub" style="grid-column:1 / span var(--read)">
+          没有订阅按钮的打扰，这里就是全部。按年份分组，点标题进入正文。
+        </p>
+        <div class="filters" style="grid-column:1 / -1">
+          <a class="b chip on" href="/posts">全部 {total}</a>
+          {tags.slice(0, 8).map(([t, n]) => (
+            <a class:list={['b', 'chip', chipWeight(`${t} ${n}`) > 8 && 'w2']} href={`/tags/${encodeURIComponent(t)}`}>{t} {n}</a>
+          ))}
+        </div>
+      </div>
+    </header>
+
+    <div class="g12" style="padding-bottom: calc(var(--u) * 2)">
+      {groups.map(([year, list]) => (
+        <>
+          <div class="year" style="grid-column:1 / -1">
+            <b>{year}</b>
+            <span>{list.length} 篇</span>
+          </div>
+          {list.map((p) => (
+            <a class="b row" href={`/posts/${p.id}`} style="grid-column:1 / -1">
+              <span class="r-date">{fmtDate(p.data.date)}</span>
+              <span class="r-title">{p.data.title}</span>
+              <span class="r-cat">{p.data.category}</span>
+              <span class="r-time">{readingTime(p.body)} 分钟</span>
+              <span class="r-arrow" aria-hidden="true"><ArrowRight size={16} stroke-width={1.5} /></span>
+            </a>
+          ))}
+        </>
+      ))}
+    </div>
+
+    <div class="foot" style="padding-bottom: calc(var(--u) * 2)">
+      <p class="b" style="grid-column:1 / span 3"><span>© <span data-year>2026</span> CBA.LI</span></p>
+      <a class="b" href="/" style="grid-column:4 / span 2">首页</a>
+      <a class="b" href="/rss.xml" style="grid-column:6 / span 2">RSS</a>
+    </div>
+  </main>
+</Base>

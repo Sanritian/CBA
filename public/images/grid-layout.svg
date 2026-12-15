@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="75 像素网格上的盒子布局示意">
+  <rect width="1200" height="675" fill="#1c1c1c"/>
+  <g stroke="#ffffff" stroke-opacity="0.06" stroke-width="1">
+    <path d="M75 0V675M150 0V675M225 0V675M300 0V675M375 0V675M450 0V675M525 0V675M600 0V675M675 0V675M750 0V675M825 0V675M900 0V675M975 0V675M1050 0V675M1125 0V675"/>
+    <path d="M0 75H1200M0 150H1200M0 225H1200M0 300H1200M0 375H1200M0 450H1200M0 525H1200M0 600H1200"/>
+  </g>
+  <g font-family="IBM Plex Mono, monospace" font-size="13" fill="#909094" letter-spacing="1">
+    <text x="82" y="68">0</text>
+    <text x="307" y="68">3u</text>
+    <text x="532" y="68">6u</text>
+    <text x="757" y="68">9u</text>
+    <text x="982" y="68">12u</text>
+    <text x="82" y="97">y</text>
+    <text x="82" y="322">4u</text>
+    <text x="82" y="547">7u</text>
+  </g>
+
+  <g fill="none">
+    <rect x="300" y="150" width="526" height="301" stroke="#43cabc" stroke-width="1"/>
+    <rect x="375" y="225" width="301" height="151" stroke="#43cabc" stroke-opacity="0.55" stroke-width="1"/>
+    <rect x="750" y="300" width="226" height="151" stroke="#d9a441" stroke-opacity="0.8" stroke-width="1"/>
+  </g>
+  <g font-family="IBM Plex Mono, monospace" font-size="13" letter-spacing="1">
+    <text x="316" y="178" fill="#43cabc">grid-area: 2 / 4 / 6 / 11</text>
+    <text x="391" y="253" fill="#43cabc" fill-opacity="0.7">aside</text>
+    <text x="766" y="328" fill="#d9a441">notes</text>
+  </g>
+
+  <g font-family="Noto Sans CJK SC, PingFang SC, sans-serif" font-size="22" font-weight="300" fill="#dadadc">
+    <text x="300" y="520">盒子的四条边落在网格线上</text>
+    <text x="300" y="556" font-size="15" fill="#909094">宽度 = 列数 × u + 1px，1px 正好压在线上</text>
+  </g>
+
+  <g stroke="#43cabc" stroke-width="1">
+    <path d="M300 596H826" stroke-dasharray="3 5" stroke-opacity="0.5"/>
+    <path d="M300 590V602M826 590V602"/>
+  </g>
+  <text x="563" y="626" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#43cabc" letter-spacing="1">7 × 75px + 1px</text>
+</svg>

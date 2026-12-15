@@ -1,0 +1,154 @@
+---
+import '../styles/base.css';
+import '../styles/search.css';
+import Header from '../components/Header.astro';
+import Intro from '../components/Intro.astro';
+import { SITE } from '../lib/site';
+import { ArrowUp, X } from '@lucide/astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** 是否播放开场动画（只在首页） */
+  intro?: boolean;
+  back?: { href: string; label: string };
+  bodyClass?: string;
+  /** OG 图，默认 /og-default.png；文章页传 /og/{slug}.png */
+  image?: string;
+  type?: 'website' | 'article';
+  /** 结构化数据，不传则输出 WebSite */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** 搜索结果页等不需要被索引的页面 */
+  noindex?: boolean;
+  /** 不进入 Pagefind 全文索引（列表页、首页） */
+  skipIndex?: boolean;
+  article?: { published: string; section?: string; tags?: string[] };
+}
+
+const {
+  title,
+  description = SITE.description,
+  intro = false,
+  back,
+  bodyClass = '',
+  image,
+  type = 'website',
+  jsonLd,
+  noindex = false,
+  skipIndex = false,
+  article,
+} = Astro.props;
+
+const fullTitle = title ? `${title} · ${SITE.name}` : SITE.title;
+const siteUrl = Astro.site ?? new URL('https://cba.blog');
+const canonical = new URL(Astro.url.pathname, siteUrl);
+const ogImage = new URL(image ?? '/og-default.png', siteUrl);
+
+const defaultLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE.label,
+  alternateName: SITE.name,
+  url: siteUrl.href,
+  description,
+  inLanguage: 'zh-CN',
+  author: { '@type': 'Person', name: SITE.author },
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: {
+      '@type': 'EntryPoint',
+      urlTemplate: new URL('/search?q={search_term_string}', siteUrl).href,
+    },
+    'query-input': 'required name=search_term_string',
+  },
+};
+const ld = jsonLd ?? defaultLd;
+---
+<!doctype html>
+<html lang="zh-CN" data-intro={intro ? '1' : '0'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.author} />
+    <meta name="theme-color" content="#1c1c1c" data-theme-color />
+    <meta name="color-scheme" content="dark light" />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} RSS`} href="/rss.xml" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:site_name" content={SITE.label} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={fullTitle} />
+    <meta property="og:locale" content={SITE.locale} />
+    {article && <meta property="article:published_time" content={article.published} />}
+    {article?.section && <meta property="article:section" content={article.section} />}
+    {article?.tags?.map((tag) => <meta property="article:tag" content={tag} />)}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />
+
+    <!-- 字体本地自托管（public/fonts），不请求 Google Fonts，国内网络下也不会阻塞首屏 -->
+    <link rel="preload" href="/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin />
+
+    <script is:inline>
+      // 首帧之前定好版式与主题：L = 钉屏，F = 流式
+      (function () {
+        var r = document.documentElement;
+        var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        r.classList.add('js', innerWidth > 860 ? 'L' : 'F');
+
+        var theme = '';
+        try {
+          theme = localStorage.getItem('cba-theme') || '';
+        } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        r.dataset.theme = theme;
+        var tc = document.querySelector('[data-theme-color]');
+        if (tc) tc.setAttribute('content', theme === 'light' ? '#f4f4f1' : '#1c1c1c');
+
+        try {
+          if (r.dataset.intro === '1' && !rm && !sessionStorage.getItem('cba-intro')) {
+            r.classList.add('js-intro');
+          }
+        } catch (e) {}
+        if (!rm && 'IntersectionObserver' in window) r.classList.add('lines');
+      })();
+    </script>
+  </head>
+  <body class={bodyClass} data-pagefind-ignore={skipIndex ? '' : undefined}>
+    <a class="skip" href="#main">跳到正文</a>
+    {intro && <Intro />}
+    <canvas class="orb" aria-hidden="true"></canvas>
+    <Header back={back} />
+    <button class="b top-btn" type="button" data-to-top aria-label="返回顶部" title="返回顶部">
+      <ArrowUp size={16} stroke-width={1.5} />
+    </button>
+    <slot />
+    <div class="lightbox" hidden role="dialog" aria-modal="true" aria-label="查看大图">
+      <button class="lb-close" type="button" aria-label="关闭">
+        <X size={16} stroke-width={1.5} />
+      </button>
+      <figure><img alt="" /><figcaption hidden></figcaption></figure>
+    </div>
+    <script>
+      import '../scripts/search.js';
+      import '../scripts/site.js';
+    </script>
+  </body>
+</html>

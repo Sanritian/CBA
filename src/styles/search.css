@@ -1,0 +1,387 @@
+/* ============================================================
+   搜索 — 独立页面 (/search) + 全站浮动面板 (#search-float)
+   两处共用同一套表单 / 结果列表样式，Pagefind 逻辑共用 search.js
+   浮动面板的宽高、位置全部按整格算：上下左右四条边都压在背景网格线上
+   ============================================================ */
+
+/* ---------- 输入框 ---------- */
+.search-form {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--line);
+  background: var(--tint-3);
+  transition: --lc 0.3s, border-color 0.3s;
+}
+.search-form:focus-within {
+  border-color: var(--focus-line);
+}
+.search-form .sf-field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.search-form input {
+  flex: 1;
+  min-width: 0;
+  height: calc(var(--u) - 1px);
+  padding: 0 18px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: 300 19px/1 var(--font);
+}
+.search-form input[type="search"]::-webkit-search-cancel-button,
+.search-form input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.search-form input::placeholder {
+  color: var(--placeholder);
+}
+.search-form .s-clear {
+  flex: none;
+  align-self: stretch;
+  width: var(--u);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--dim);
+  transition: color 0.25s;
+}
+.search-form .s-clear:hover {
+  color: var(--accent);
+}
+.search-form .s-clear[hidden] {
+  display: none;
+}
+.search-form .btn {
+  flex: none;
+  width: var(--u);
+  padding: 0;
+  border-left: 1px solid var(--line);
+}
+
+/* ---------- 结果列表 ---------- */
+.search-meta {
+  font: 11px var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--dim);
+}
+.search-list {
+  margin-top: 0;
+}
+.s-item {
+  display: block;
+  padding: 18px 0 20px;
+  border-bottom: 1px solid var(--line);
+}
+.s-meta {
+  display: flex;
+  gap: 10px;
+  font: 10px var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--dim);
+}
+.s-item strong {
+  display: block;
+  margin: 7px 0 6px;
+  font-size: 18px;
+  font-weight: 300;
+  line-height: 1.5;
+  color: var(--soft);
+  transition: color 0.25s;
+}
+.s-item:hover strong {
+  color: var(--accent);
+}
+.s-item p {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.s-item mark {
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  color: var(--text);
+  padding: 0 2px;
+}
+.search-empty {
+  padding: 46px 0;
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--dim);
+}
+.search-empty b {
+  color: var(--soft);
+  font-weight: 300;
+}
+
+/* ---------- 独立搜索页 ---------- */
+.page-search main .search-form,
+.page-search main .search-meta,
+.page-search main .search-list,
+.page-search main .search-empty {
+  grid-column: 4 / span var(--read);
+}
+.page-search main .search-meta {
+  height: var(--u);
+  margin: 0;
+  display: flex;
+  align-items: center;
+}
+.page-search main .search-list {
+  margin-top: 0;
+}
+@media (min-width: 861px) {
+  .page-search main .search-form {
+    width: calc(var(--read) * var(--u) + 1px);
+  }
+}
+@media (max-width: 860px) {
+  .page-search main .search-form {
+    width: calc(100% + 1px);
+  }
+}
+
+/* ---------- 浮动搜索面板 ---------- */
+.search-float {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+}
+.search-float[hidden] {
+  display: none !important;
+}
+.sf-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 8, 8, 0.55);
+  animation: sf-fade 0.25s var(--ease) both;
+}
+html[data-theme="light"] .sf-mask {
+  background: rgba(60, 60, 56, 0.3);
+}
+/* 位置 / 宽高由 fitFloat() 写入：左边和下边落在格线上，
+   高度 = n×u + 1px，最后 1px 是下边框像素 */
+.sf-panel {
+  position: absolute;
+  top: calc(var(--u) * 2);
+  left: var(--gut);
+  width: calc(var(--sf-cols, 9) * var(--u) + 1px);
+  box-sizing: border-box;
+  padding-bottom: 1px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--bg);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+  animation: sf-pop 0.32s var(--ease) both;
+}
+/* 1px 边框画在面板内侧、盖在内容上：不占布局，四条边都压线 */
+.sf-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--line);
+  pointer-events: none;
+  z-index: 2;
+}
+html[data-theme="light"] .sf-panel {
+  box-shadow: 0 24px 60px rgba(40, 40, 36, 0.16);
+}
+.sf-head {
+  flex: none;
+  height: var(--u);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) var(--u);
+  align-items: stretch;
+  gap: 14px;
+  margin-right: 1px;
+  padding: 0 0 0 20px;
+}
+.sf-head .label,
+.sf-head .search-meta {
+  align-self: center;
+}
+.sf-head .search-meta {
+  margin: 0;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sf-close {
+  width: var(--u);
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  box-shadow: inset 1px 0 0 var(--line);
+  color: var(--muted);
+  transition: color 0.25s, background-color 0.25s;
+}
+.sf-close:hover {
+  color: var(--accent);
+}
+.sf-panel .search-form {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--u);
+  height: var(--u);
+  margin-right: 1px;
+  border: 0;
+  background: transparent;
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.sf-panel .search-form .sf-field {
+  min-width: 0;
+}
+.sf-panel .search-form input {
+  height: 100%;
+  padding: 0 20px;
+  font-size: 19px;
+}
+.sf-panel .search-form .btn {
+  width: var(--u);
+  border-left: 0;
+  box-shadow: inset 1px 0 0 var(--line);
+}
+.sf-body {
+  flex: 1 1 auto;
+  min-height: calc(var(--u) * 2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-color: var(--bg);
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.sf-panel .search-list {
+  margin: 0;
+}
+.sf-panel .s-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 20px;
+  border-bottom: 0;
+  box-shadow: inset 0 1px 0 var(--line);
+  transition: background-color 0.25s;
+}
+.sf-panel .s-item:hover strong {
+  color: var(--accent);
+}
+.sf-panel .s-meta {
+  font-size: 9.5px;
+  line-height: 1.2;
+}
+.sf-panel .s-item strong {
+  margin: 3px 0 2px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.sf-panel .s-item p {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.sf-panel .search-empty {
+  min-height: calc(var(--u) * 2);
+  margin: 0;
+  padding: 16px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+}
+.sf-panel .search-empty code {
+  font: 12px var(--mono);
+  padding: 1px 5px;
+  background: var(--inline-code);
+  color: var(--text);
+}
+.sf-foot {
+  flex: none;
+  height: var(--u);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 20px;
+  box-shadow: inset 0 1px 0 var(--line);
+  color: var(--dim);
+}
+.sf-foot .mono:last-child {
+  margin-left: auto;
+}
+
+@keyframes sf-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes sf-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .page-search main .search-form,
+  .page-search main .search-meta,
+  .page-search main .search-list,
+  .page-search main .search-empty {
+    grid-column: auto;
+  }
+  .page-search main .search-form input {
+    padding: 0 16px;
+    font-size: 17px;
+  }
+  .page-search main .s-item strong {
+    font-size: 16.5px;
+  }
+
+  .sf-head,
+  .sf-panel .s-item,
+  .sf-panel .search-empty,
+  .sf-foot {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .sf-head {
+    padding-right: 0;
+    gap: 10px;
+  }
+  .sf-panel .s-item strong {
+    font-size: 14px;
+  }
+  .sf-panel .s-item p {
+    font-size: 12px;
+  }
+  .sf-panel .search-form input {
+    padding: 0 14px;
+    font-size: 16px;
+  }
+  .sf-foot {
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-mask,
+  .sf-panel {
+    animation: none;
+  }
+}

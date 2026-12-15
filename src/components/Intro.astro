@@ -1,0 +1,11 @@
+---
+// 开场：字母从两端向中间收拢，然后整层向上揭起。每个标签页只播一次。
+const WORD = 'CBA.LI';
+---
+
+<div class="intro" aria-hidden="true">
+  <div class="frame" data-k="i-frame"><i></i><i></i><i></i><i></i></div>
+  <div class="intro-word" data-k="i-word">
+    {[...WORD].map((ch, i) => <span style={`--i:${i}`}>{ch}</span>)}
+  </div>
+</div>

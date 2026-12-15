@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/post.css';
+import { X } from '@lucide/astro';
+---
+
+<Base
+  title="搜索"
+  description="按关键词搜索全部文章：标题、摘要与正文。索引在构建时生成，不经过服务器。"
+  back={{ href: '/posts', label: '全部文章' }}
+  bodyClass="page-archive page-search"
+  noindex={true}
+  skipIndex={true}
+>
+  <main id="main" data-search-root>
+    <header class="archive-head">
+      <div class="g12">
+        <p class="label" style="grid-column:1 / span 3"><b>SEARCH</b> 全文检索</p>
+        <p class="a-crumb" style="grid-column:-4 / -1">Pagefind · 本地索引</p>
+        <h1 class="archive-title" style="grid-column:1 / span var(--head)">搜索</h1>
+        <p class="archive-sub" style="grid-column:1 / span var(--read)">
+          输入关键词，匹配标题、摘要与正文。索引在构建时生成，查询不经过服务器。
+        </p>
+      </div>
+    </header>
+
+    <div class="g12" style="padding-bottom: calc(var(--u) * 2)">
+      <form class="search-form" role="search" action="/search" method="get">
+        <label class="visually-hidden" for="q">搜索文章</label>
+        <div class="sf-field">
+          <input
+            id="q"
+            name="q"
+            type="search"
+            placeholder="例如：网格、Astro、行高"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button class="s-clear" type="button" data-clear aria-label="清空搜索" title="清空" hidden>
+            <X size={16} stroke-width={1.5} />
+          </button>
+        </div>
+        <button class="btn" type="submit">搜索</button>
+      </form>
+      <p class="search-meta" data-search-meta role="status">输入关键词开始搜索</p>
+      <ol class="search-list" data-search-results></ol>
+      <p class="search-empty" data-search-empty hidden></p>
+    </div>
+  </main>
+</Base>
