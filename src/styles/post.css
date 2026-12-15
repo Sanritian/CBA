@@ -665,11 +665,13 @@
   color: var(--muted);
 }
 .filters {
-  grid-row: 4;
   display: grid;
   grid-template-columns: repeat(auto-fill, var(--u));
   grid-auto-rows: var(--u);
   align-content: start;
+}
+.archive-head .filters {
+  grid-row: 4;
 }
 .filters .chip {
   height: calc(var(--u) + 1px);

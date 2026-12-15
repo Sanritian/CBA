@@ -7,8 +7,9 @@ Astro + Markdown 内容集合，零客户端框架，构建产物是纯静态页
 - 文章页 / 归档页回到正常文档流，只保留网格与描边，优先保证长文阅读
 - 断点 860px：宽屏钉屏，窄屏自动切成流式单列
 - 暗色 / 浅色双主题，跟随系统或手动切换，首帧不闪
+- 顶栏 Logo 旁的指南针按钮进入「发现」页（`/discover`），集中展示分类、最近文章、标签和站点入口
 - 搜索、RSS、sitemap、每篇文章的 OG 分享图都在构建时生成，没有服务端
-- 全站页面切换使用 Astro 官方 `<ClientRouter />`（View Transitions）：顶栏 / 菜单 / 搜索浮层 / 粒子画布 / 灯箱通过 `transition:persist` 常驻，`site.js` 监听 `astro:before-swap` / `astro:after-swap` / `astro:page-load` 同步主题、顶栏返回状态并重新初始化 `#page` 内容
+- 全站页面切换使用 Astro 官方 `<ClientRouter />`（View Transitions）：顶栏 / 发现入口 / 搜索浮层 / 粒子画布 / 灯箱通过 `transition:persist` 常驻，`site.js` 监听 `astro:before-swap` / `astro:after-swap` / `astro:page-load` 同步主题、顶栏返回状态并重新初始化 `#page` 内容
 
 ## 开发
 
@@ -105,7 +106,7 @@ export const GISCUS = {
 - 全站右下角有 1 格大小的返回顶部按钮，滚过约六成首屏后出现、回到顶部自动收起（移动端出现时目录按钮上移一格叠在其上方）
 - 全站界面图标统一使用 Lucide（`@lucide/astro`），尺寸统一 16px；分享按钮用语义图标（微博 MessageCircle、X Share2、复制链接 Link）
 - 上下篇、相关文章（标签重合 ×2 + 同分类 ×1，取 3 篇）
-- 分享：微博、X、复制链接；`←` / `→` 翻上下篇，`/` 搜索，`Esc` 关闭菜单 / 灯箱
+- 分享：微博、X、复制链接；`←` / `→` 翻上下篇，`/` 搜索，`Esc` 关闭搜索 / 目录 / 灯箱
 - 输入框内不会触发翻页和搜索快捷键
 
 ## 主题
@@ -125,7 +126,7 @@ export const GISCUS = {
 | 站点域名（RSS / sitemap / OG 用） | `astro.config.mjs` 的 `site` |
 | 站点名、作者、邮箱、Giscus | `src/lib/site.ts` |
 | 首页文案、统计、关于、订阅 | `src/pages/index.astro` |
-| 导航菜单、搜索 / 主题入口 | `src/components/Header.astro` |
+| 顶栏、发现入口、搜索 / 主题入口 | `src/components/Header.astro` |
 | 颜色 / 字号 / 网格 | `src/styles/base.css` 顶部的 `:root` |
 | 首页各区块版式 | `src/styles/home.css` |
 | 文章、归档、搜索、评论排版 | `src/styles/post.css` |

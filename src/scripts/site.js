@@ -333,34 +333,13 @@
   }
   $$('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
 
-  /* ---------------- 菜单 ---------------- */
-  var menuBtn = $('.menu-btn'), menu = $('#menu');
-  var setMenu = null;
-  if (menuBtn && menu) {
-    setMenu = function (open) {
-      menu.classList.toggle('open', open);
-      menu.inert = !open;
-      menuBtn.setAttribute('aria-expanded', String(open));
-      menuBtn.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
-      root.style.overflow = open ? 'hidden' : '';
-      if (open) $('a', menu).focus();
-    };
-    menu.inert = true;
-    menuBtn.addEventListener('click', function () { setMenu(!menu.classList.contains('open')); });
-    $$('a', menu).forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
-    addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); menuBtn.focus(); }
-    });
-  }
-
   /* ---------------- 浮动搜索 ---------------- */
   var searchFloat = $('#search-float');
   var searchOpen = false, searchLastFocus = null;
   function openSearch(trigger) {
     if (!searchFloat) return;
-    if (menu && menu.classList.contains('open') && setMenu) setMenu(false);
     if (tocBox && tocBox.classList.contains('open')) setToc(false);
-    searchLastFocus = trigger && trigger.closest && trigger.closest('#menu') && menuBtn ? menuBtn : trigger || document.activeElement;
+    searchLastFocus = trigger || document.activeElement;
     searchFloat.hidden = false;
     searchOpen = true;
     root.style.overflow = 'hidden';
@@ -372,7 +351,7 @@
     if (!searchFloat || searchFloat.hidden) return;
     searchFloat.hidden = true;
     searchOpen = false;
-    if (!menu || !menu.classList.contains('open')) root.style.overflow = '';
+    root.style.overflow = '';
     if (searchLastFocus && searchLastFocus.focus) searchLastFocus.focus();
   }
   if (searchFloat) {
@@ -1465,14 +1444,13 @@
   window.__cbaSnap = queueSnap;
   function closeOverlays() {
     if (searchOpen) closeSearch();
-    if (menu && menu.classList.contains('open') && setMenu) setMenu(false);
     if (tocBox && tocBox.classList.contains('open')) setToc(false);
     closeLightbox();
   }
 
-  // Astro ClientRouter 换页生命周期：顶栏 / 菜单 / 搜索浮层 / 灯箱 / 粒子画布都通过 persist 常驻，
+  // Astro ClientRouter 换页生命周期：顶栏 / 发现入口 / 搜索浮层 / 灯箱 / 粒子画布都通过 persist 常驻，
   // 换页时只需要同步顶栏状态、恢复主题类并重新初始化 #page 内容。
-  var nextHeader = null, nextMenu = null;
+  var nextHeader = null;
   document.addEventListener('astro:before-preparation', closeOverlays);
   document.addEventListener('astro:before-swap', function (event) {
     var doc = event.newDocument;
@@ -1488,15 +1466,13 @@
         title: back.getAttribute('title')
       } : null
     } : null;
-    var nextNav = doc.getElementById('menu');
-    if (nextNav) {
-      nextMenu = {};
-      Array.prototype.forEach.call(nextNav.querySelectorAll('a'), function (a) {
-        nextMenu[a.getAttribute('href')] = a.getAttribute('aria-current') || '';
-      });
-    }
   });
   function applyHeaderState() {
+    var disc = $('.discover-btn');
+    if (disc) {
+      if (location.pathname === '/discover' || location.pathname.startsWith('/discover/')) disc.setAttribute('aria-current', 'page');
+      else disc.removeAttribute('aria-current');
+    }
     if (nextHeader) {
       var bar = $('body > header.bar');
       if (bar) {
@@ -1512,14 +1488,6 @@
         }
       }
       nextHeader = null;
-    }
-    if (nextMenu) {
-      $$('#menu a').forEach(function (a) {
-        var cur = nextMenu[a.getAttribute('href')];
-        if (cur) a.setAttribute('aria-current', cur);
-        else a.removeAttribute('aria-current');
-      });
-      nextMenu = null;
     }
   }
   function restoreRoot() {

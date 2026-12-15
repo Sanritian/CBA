@@ -1,0 +1,93 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/post.css';
+import { ArrowRight } from '@lucide/astro';
+import {
+  allPosts,
+  allTags,
+  categoryCounts,
+  fmtDate,
+  readingTime,
+  chipWeight,
+} from '../lib/posts';
+import { SITE } from '../lib/site';
+
+const posts = await allPosts();
+const tags = allTags(posts);
+const categories = categoryCounts(posts);
+---
+
+<Base
+  title="发现"
+  description="站点导航：按分类、标签和站点入口浏览 CBA.LI。"
+  back={{ href: '/', label: '首页' }}
+  bodyClass="page-archive page-discover"
+  skipIndex={true}
+>
+  <main id="main" data-pagefind-ignore>
+    <header class="archive-head">
+      <div class="g12">
+        <p class="label" style="grid-column:1 / span 3"><b>DISCOVER</b> 站点导航</p>
+        <p class="a-crumb" style="grid-column:-4 / -1">{posts.length} 篇文章 · {tags.length} 个标签</p>
+        <h1 class="archive-title" style="grid-column:1 / span var(--head)">发现</h1>
+        <p class="archive-sub" style="grid-column:1 / span var(--read)">
+          按分类、标签或站点入口浏览，找到下一篇文章。
+        </p>
+      </div>
+    </header>
+
+    <div class="g12" style="padding-bottom: calc(var(--u) * 2)">
+      <div class="year" style="grid-column:1 / -1" id="categories">
+        <b>01</b>
+        <span>分类</span>
+      </div>
+      <div class="filters" style="grid-column:1 / -1">
+        {categories.map(([c, n]) => (
+          <a class:list={['b', 'chip', chipWeight(`${c} ${n}`) > 8 && 'w2']} href={`/categories/${encodeURIComponent(c)}`}>
+            {c} {n}
+          </a>
+        ))}
+      </div>
+
+      <div class="year" style="grid-column:1 / -1" id="latest">
+        <b>02</b>
+        <span>最近文章</span>
+      </div>
+      {posts.map((p) => (
+        <a class="b row" href={`/posts/${p.id}`} style="grid-column:1 / -1">
+          <span class="r-date">{fmtDate(p.data.date)}</span>
+          <span class="r-title">{p.data.title}</span>
+          <span class="r-cat">{p.data.category}</span>
+          <span class="r-time">{readingTime(p.body)} 分钟</span>
+          <span class="r-arrow" aria-hidden="true"><ArrowRight size={16} stroke-width={1.5} /></span>
+        </a>
+      ))}
+
+      <div class="year" style="grid-column:1 / -1" id="tags">
+        <b>03</b>
+        <span>标签</span>
+      </div>
+      <div class="filters" style="grid-column:1 / -1">
+        {tags.map(([t, n]) => (
+          <a class:list={['b', 'chip', chipWeight(`#${t} ${n}`) > 8 && 'w2']} href={`/tags/${encodeURIComponent(t)}`}>
+            #{t} {n}
+          </a>
+        ))}
+      </div>
+
+      <div class="year" style="grid-column:1 / -1" id="sites">
+        <b>04</b>
+        <span>站点入口</span>
+      </div>
+      <div class="filters" style="grid-column:1 / -1">
+        <a class="b chip" href="/posts">全部文章</a>
+        <a class="b chip" href="/">首页</a>
+        <a class="b chip" href="/#about">关于</a>
+        <a class="b chip" href="/#subscribe">订阅</a>
+        <a class="b chip" href="/rss.xml">RSS</a>
+        <a class="b chip" href={SITE.github} rel="noopener noreferrer">GitHub</a>
+        <a class="b chip" href={`mailto:${SITE.email}`}>邮箱</a>
+      </div>
+    </div>
+  </main>
+</Base>
