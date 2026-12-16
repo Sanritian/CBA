@@ -356,6 +356,9 @@ npm run build
 > [!NOTE]
 > Cloudflare 已经收敛到 Workers，旧的 Pages 项目仍可继续使用；两种方式都读取 `dist/` 与 `_headers`。
 
+> [!TIP]
+> 如果 push 后 Workers 没有新增构建记录，检查 GitHub 的 **Installed GitHub Apps** 和 **Authorized GitHub Apps** 是否都包含 Cloudflare Workers & Pages，并在 Worker 的 Settings → Builds 里重新连接仓库。面板上的「重试部署」只会重建旧 commit，要验证 push 触发需要提交一次真实改动。
+
 ### 视频接口
 
 BiliAPI 监听 `23233`，而 Cloudflare Workers 的出站请求不支持这种非标准端口，所以不要用 Pages Function 去反代 IP。用 Cloudflare Tunnel 更稳，也不需要开放防火墙端口：

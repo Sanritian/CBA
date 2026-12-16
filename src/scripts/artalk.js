@@ -36,6 +36,7 @@ export function updateArtalkTheme() {
   if (instance) instance.setDarkMode(isDark());
 }
 
+// 评论数同步：Artalk 的列表计数变化时，把文章标题旁的 [data-artalk-count] 一起更新
 function syncCommentCount(el) {
   if (!el) return;
   var target = el.closest('.comments') && el.closest('.comments').querySelector('[data-artalk-count]');
