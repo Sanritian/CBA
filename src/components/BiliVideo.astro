@@ -87,17 +87,6 @@ const endpoint = `${base}${sep}url=${encodeURIComponent(target)}`;
         data-bili-range
       />
       <span class="bili-time mono"><span data-bili-cur>0:00</span> / <span data-bili-dur>0:00</span></span>
-      <input
-        class="bili-range bili-vol-range"
-        type="range"
-        min="0"
-        max="100"
-        step="1"
-        value="100"
-        aria-label="音量"
-        data-i18n-aria="bili.volume"
-        data-bili-volume
-      />
       <button
         class="bili-ctrl"
         type="button"
@@ -110,6 +99,17 @@ const endpoint = `${base}${sep}url=${encodeURIComponent(target)}`;
         <Volume2 class="i-vol-on" size={16} stroke-width={1.5} />
         <VolumeX class="i-vol-off" size={16} stroke-width={1.5} />
       </button>
+      <input
+        class="bili-range bili-vol-range"
+        type="range"
+        min="0"
+        max="100"
+        step="1"
+        value="100"
+        aria-label="音量"
+        data-i18n-aria="bili.volume"
+        data-bili-volume
+      />
       <button
         class="bili-ctrl"
         type="button"
