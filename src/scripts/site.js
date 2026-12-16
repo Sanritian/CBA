@@ -2082,6 +2082,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       var video = $('video[data-bili-player]', fig);
       if (!video) return;
       fig.dataset.biliReady = '1';
+      var stage = $('.bili-video-stage', fig);
       var cover = $('[data-bili-play]', fig);
       var toggle = $('[data-bili-play-toggle]', fig);
       var range = $('[data-bili-range]', fig);
@@ -2091,6 +2092,42 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       var muteBtn = $('[data-bili-mute]', fig);
       var fsBtn = $('[data-bili-fullscreen]', fig);
       var lastVol = 1;
+      var hideTimer = null;
+      var dragging = false;
+      var HIDE_DELAY = 2600;
+
+      function clearHide() {
+        if (hideTimer) {
+          clearTimeout(hideTimer);
+          hideTimer = null;
+        }
+      }
+      function showControls() {
+        fig.classList.remove('controls-idle');
+      }
+      function hasKeyboardFocus() {
+        var ae = document.activeElement;
+        if (!ae || !fig.contains(ae)) return false;
+        try {
+          return ae.matches(':focus-visible');
+        } catch (e) {
+          return true;
+        }
+      }
+      function hideControlsNow() {
+        if (!video.paused && !video.ended && !dragging && !hasKeyboardFocus()) {
+          fig.classList.add('controls-idle');
+        }
+      }
+      function scheduleHide(delay) {
+        clearHide();
+        if (video.paused || video.ended || fig.classList.contains('is-error')) return;
+        hideTimer = setTimeout(hideControlsNow, delay || HIDE_DELAY);
+      }
+      function activity() {
+        showControls();
+        scheduleHide();
+      }
 
       function fmt(sec) {
         if (!isFinite(sec) || sec < 0) sec = 0;
@@ -2117,6 +2154,11 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
             fig.classList.remove('is-error');
             syncErrorUi();
           }
+          showControls();
+          scheduleHide();
+        } else {
+          clearHide();
+          showControls();
         }
         setBtnLabel(toggle, playing ? 'bili.ctrlPause' : 'bili.ctrlPlay');
       }
@@ -2166,10 +2208,36 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
           tryPlay(fig.classList.contains('is-error'));
         });
       }
-      if (toggle) toggle.addEventListener('click', togglePlay);
+      if (toggle) {
+        toggle.addEventListener('click', function () {
+          togglePlay();
+          activity();
+        });
+      }
+      if (stage) {
+        stage.addEventListener('mouseenter', activity);
+        stage.addEventListener('mousemove', activity);
+        stage.addEventListener('mouseleave', function () {
+          clearHide();
+          if (!video.paused && !video.ended && !dragging) hideControlsNow();
+        });
+        stage.addEventListener('touchstart', activity, { passive: true });
+      }
+      fig.addEventListener('focusin', function () {
+        clearHide();
+        showControls();
+      });
+      fig.addEventListener('focusout', function (e) {
+        if (e.relatedTarget && fig.contains(e.relatedTarget)) return;
+        scheduleHide(800);
+      });
+      fig.addEventListener('pointerdown', function () {
+        activity();
+      });
       video.addEventListener('click', function () {
         if (!fig.classList.contains('is-started')) return;
         togglePlay();
+        activity();
       });
       video.addEventListener('dblclick', function () {
         if (!document.fullscreenElement) {
@@ -2185,6 +2253,11 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
           video.currentTime = (Number(range.value) / 1000) * video.duration;
           if (curEl) curEl.textContent = fmt(video.currentTime);
         });
+        range.addEventListener('pointerdown', function () {
+          dragging = true;
+          clearHide();
+          showControls();
+        });
       }
       if (volRange) {
         volRange.addEventListener('input', function () {
@@ -2194,7 +2267,17 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
           if (v > 0) lastVol = v;
           syncMute();
         });
+        volRange.addEventListener('pointerdown', function () {
+          dragging = true;
+          clearHide();
+          showControls();
+        });
       }
+      document.addEventListener('pointerup', function () {
+        if (!dragging) return;
+        dragging = false;
+        scheduleHide();
+      });
       if (muteBtn) {
         muteBtn.addEventListener('click', function () {
           if (video.muted || video.volume === 0) {
@@ -2205,6 +2288,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
             video.muted = true;
           }
           syncMute();
+          activity();
         });
       }
       if (fsBtn) {
@@ -2215,6 +2299,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
           } else if (document.exitFullscreen) {
             document.exitFullscreen();
           }
+          activity();
         });
       }
       video.addEventListener('loadedmetadata', function () {
@@ -2234,8 +2319,9 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       video.addEventListener('ended', syncPlay);
       video.addEventListener('volumechange', syncMute);
       video.addEventListener('error', function () {
+        clearHide();
         fig.classList.add('is-error');
-        fig.classList.remove('is-playing');
+        fig.classList.remove('is-playing', 'controls-idle');
         syncPlay();
         syncErrorUi();
       });

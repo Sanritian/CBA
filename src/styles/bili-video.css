@@ -69,7 +69,17 @@
   pointer-events: auto;
   transition: opacity 0.2s var(--ease);
 }
-.bili-video.is-error .bili-video-controls {
+.bili-video.is-started.controls-idle .bili-video-controls {
+  opacity: 0;
+  visibility: visible;
+  pointer-events: none;
+  transition: opacity 0.25s var(--ease);
+}
+.bili-video.is-started.controls-idle .bili-video-stage,
+.bili-video.is-started.controls-idle .bili-video-player {
+  cursor: none;
+}
+.bili-video.is-started.is-error .bili-video-controls {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
