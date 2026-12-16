@@ -278,10 +278,6 @@ html.lines .music-panel.drawn {
   flex-direction: column;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-top: 0;
-}
-.music-panel.list-open .music-main {
-  display: none;
 }
 .music-row {
   flex: none;
