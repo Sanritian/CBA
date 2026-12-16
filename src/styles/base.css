@@ -437,7 +437,7 @@ html[data-theme="light"] .logo-mark-light {
 /* 返回顶部：右侧间隔里的迷你按钮，不占用内容格 */
 .top-btn {
   position: fixed;
-  right: calc(var(--gut) - var(--fab-w));
+  right: 0;
   bottom: var(--corner-b, calc(var(--u) * 0.5));
   z-index: 29;
   width: var(--fab-w);

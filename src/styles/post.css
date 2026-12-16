@@ -796,7 +796,7 @@
     align-items: center;
     justify-content: center;
     position: fixed;
-    right: calc(var(--gut) - var(--fab-w));
+    right: 0;
     bottom: var(--corner-b, calc(var(--u) * 0.5));
     z-index: 29;
     width: var(--fab-w);
