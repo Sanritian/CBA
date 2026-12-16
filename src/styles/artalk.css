@@ -1010,12 +1010,12 @@
   }
   .comments .artalk-host.artalk .atk-main-editor > .atk-header input {
     height: 100%;
-    padding: 0 10px;
-    font-size: 10.5px;
+    padding: 0 8px;
+    font-size: 16px;
   }
   .comments .artalk-host.artalk .atk-main-editor > .atk-textarea-wrap > .atk-textarea {
     padding: 14px 12px 48px;
-    font-size: 14.5px;
+    font-size: 16px;
   }
   .comments .artalk-host.artalk .atk-main-editor .atk-bottom {
     padding: 6px 8px 8px;
@@ -1025,6 +1025,10 @@
   }
   .comments .artalk-host.artalk .atk-editor-plug-emoticons {
     height: calc(var(--u) * 2 - 1px);
+  }
+  .atk-layer-wrap input,
+  .atk-layer-wrap textarea {
+    font-size: 16px;
   }
   .comments .artalk-host.artalk .atk-comment {
     gap: 10px;

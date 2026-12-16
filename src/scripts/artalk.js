@@ -108,7 +108,6 @@ function snapComments(el) {
     var next = Math.max(0, target - content);
     if (Math.abs(next - pb) > 0.05) wrap.style.paddingBottom = next.toFixed(3) + 'px';
   }
-  if (window.__cbaSnap) window.__cbaSnap();
 }
 
 function scheduleCommentSnap(el) {
@@ -142,6 +141,17 @@ export function initArtalk() {
     noComment: en ? 'No comments yet. Be the first to write one.' : '还没有评论，来写第一条。',
     sendBtn: en ? 'Post' : '发表',
   });
+  // 点「回复」时 Artalk 会把编辑器搬进评论并聚焦，浏览器会顺手滚动页面；这里把滚动位置稳住
+  el.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('.atk-common-action-btn') : null;
+    if (!btn) return;
+    var txt = (btn.textContent || '').trim();
+    if (!/^(回复|Reply)$/i.test(txt)) return;
+    if (window.innerWidth <= 860) return;
+    var y = window.scrollY;
+    requestAnimationFrame(function () { if (Math.abs(window.scrollY - y) > 0.5) window.scrollTo(0, y); });
+    setTimeout(function () { if (Math.abs(window.scrollY - y) > 0.5) window.scrollTo(0, y); }, 80);
+  }, true);
   instance.on('mounted', function () { placeToolbar(el); });
   instance.on('created', function () { placeToolbar(el); });
   setTimeout(function () { placeToolbar(el); }, 0);
