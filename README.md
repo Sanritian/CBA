@@ -405,7 +405,7 @@ sudo cloudflared service install
 - `https://cba.li/rss.xml`、`https://cba.li/sitemap.xml` 可访问，且域名是 `cba.li`
 - `/pagefind/` 已上传，搜索可用
 - `/admin/` 能打开，`config.yml` 里的仓库地址正确
-- 本地 `grep -r "bili-api.example.com" dist` 无结果，说明私有接口没有打进产物
+- 本地用 `grep -rE 'https?://[0-9]+\.' dist` 检查，产物里不应出现任何私有 IP 或端口
 
 ## 配置地图
 
