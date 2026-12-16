@@ -227,7 +227,6 @@ export const MESSAGES = {
 
     // BiliVideo 视频组件
     'bili.play': '播放视频',
-    'bili.hint': '点击播放时由 BiliURL 解析直链',
     'bili.error': '视频解析失败，请检查 BiliURL 服务或网络',
     'bili.open': '在 B 站打开',
     'bili.unsupported': '你的浏览器不支持 HTML5 视频。',
@@ -505,7 +504,6 @@ export const MESSAGES = {
     'code.collapse': 'Collapse code',
 
     'bili.play': 'Play video',
-    'bili.hint': 'Direct link resolved by BiliURL on play',
     'bili.error': 'Could not resolve the video. Check the BiliURL service or network',
     'bili.open': 'Open on Bilibili',
     'bili.unsupported': 'Your browser does not support HTML5 video.',
