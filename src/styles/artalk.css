@@ -181,6 +181,8 @@
   letter-spacing: 0.03em;
 }
 .comments .artalk-host.artalk .atk-main-editor > .atk-plug-panel-wrap {
+  height: auto;
+  min-height: 0;
   border-top: 1px solid var(--line);
   background: transparent;
 }
@@ -207,11 +209,21 @@
 .comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-plug-btn-wrap {
   display: inline-flex;
   align-items: center;
+  gap: 14px;
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-plug-btn-wrap::after {
+  content: "Markdown";
+  margin-left: 2px;
+  color: var(--dim);
+  font: 400 9.5px/1 var(--mono);
+  letter-spacing: 0.06em;
+  opacity: 0.7;
 }
 .comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-plug-btn {
   display: inline-flex;
   align-items: center;
   height: 26px;
+  margin-right: 0 !important;
   padding: 0;
   border: 0;
   background: transparent;
@@ -332,6 +344,72 @@
 }
 .comments .artalk-host.artalk .atk-main-editor .atk-notify:not(:last-child) {
   margin-bottom: 4px;
+}
+
+.comments .artalk-host.artalk .atk-editor-plug-emoticons {
+  width: 100%;
+  height: auto;
+}
+.comments .artalk-host.artalk .atk-editor-plug-emoticons > .atk-grp-wrap {
+  width: 100%;
+  height: auto;
+  max-height: 190px;
+  padding: 8px 10px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.comments .artalk-host.artalk .atk-editor-plug-emoticons > .atk-grp-wrap > .atk-grp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 0;
+}
+.comments .artalk-host.artalk .atk-editor-plug-emoticons > .atk-grp-wrap > .atk-grp > .atk-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.comments .artalk-host.artalk .atk-editor-plug-emoticons > .atk-grp-wrap > .atk-grp > .atk-item:hover {
+  border-color: var(--line);
+  background: transparent;
+}
+.comments .artalk-host.artalk .atk-editor-plug-emoticons > .atk-grp-wrap::-webkit-scrollbar {
+  width: 4px;
+}
+.comments .artalk-host.artalk .atk-editor-plug-emoticons > .atk-grp-wrap::-webkit-scrollbar-thumb {
+  background: var(--line);
+}
+.comments .artalk-host.artalk .atk-editor-plug-emoticons > .atk-grp-switcher {
+  height: 32px;
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+  background: transparent;
+}
+.comments .artalk-host.artalk .atk-editor-plug-emoticons > .atk-grp-switcher > span {
+  height: 32px;
+  padding: 0 12px;
+  color: var(--dim);
+  font: 400 11px/32px var(--mono);
+  letter-spacing: 0.03em;
+  transition: color 0.2s;
+}
+.comments .artalk-host.artalk .atk-editor-plug-emoticons > .atk-grp-switcher > span:hover,
+.comments .artalk-host.artalk .atk-editor-plug-emoticons > .atk-grp-switcher > span.active {
+  background: transparent;
+  color: var(--accent);
 }
 
 /* ---------- 预览 / 评论正文 Markdown ---------- */

@@ -261,7 +261,7 @@ Artalk 的数据保存在服务器本地的数据库里（Docker 部署通常是
 - 文章页底部的 `[data-artalk]` 容器由 `src/scripts/artalk.js` 初始化，Artalk 的 JS 和 CSS 只在文章页按需加载
 - `pageKey` 取 `Astro.url.pathname`，`pageTitle` 取文章标题；文章 slug 改了旧评论会对不上
 - `src/styles/artalk.css` 把 Artalk 默认样式覆盖成 Lattice：1px 压线、直角、mono 标签、透明底、悬浮只亮主题色；配色直接读站点的 CSS 变量，深浅色与 4 套配色自动跟随
-- 关闭了表情包 CDN、图片上传和版本检查，减少外部依赖；需要时在 `artalk.js` 里改选项
+- 支持 Markdown（编辑框左下「预览」可看渲染结果）；表情使用同源 `public/artalk-emoticons.json` 里的本地 Unicode 列表，不依赖 jsDelivr CDN；图片上传和版本检查已关闭，减少外部依赖
 
 ## 搜索
 
