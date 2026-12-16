@@ -576,9 +576,7 @@
   text-align: center;
 }
 .comments .artalk-host.artalk > .atk-list > .atk-list-footer {
-  padding: 10px 14px;
-  border-top: 1px solid var(--line);
-  background: transparent;
+  display: none;
 }
 .comments .artalk-host.artalk .atk-list-footer .atk-copyright {
   color: var(--dim);
