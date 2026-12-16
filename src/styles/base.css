@@ -75,7 +75,7 @@
   /* 右侧间隔里的迷你悬浮按钮（目录 / 返回顶部） */
   --fab-w: clamp(18px, calc(var(--gut) - 4px), 28px);
   --fab-h: 34px;
-  --fab-gap: 6px;
+  --fab-gap: 0px;
   --cols: 12;
   --rows: 10;
   --read: 9;
@@ -461,6 +461,11 @@ html[data-theme="light"] .logo-mark-light {
 }
 .top-btn:hover {
   color: var(--accent);
+}
+.top-btn .lucide,
+.toc-btn .lucide {
+  width: 12px;
+  height: 12px;
 }
 
 /* ---------- 开场 ---------- */
