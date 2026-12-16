@@ -1367,7 +1367,8 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     // 正文基线：每格两行文字（--lh = u / 2），所有块的高度与间距都保持半格整数倍
     var lh = u / 2;
     // 图片 / 图注块补到半格整数倍，后续文字继续落在基线上
-    $$('.prose figure.img, .prose .bili-video').forEach(function (el) {
+    // BiliVideo 是自带底色的整块盒子，不能补 padding，否则视频下方会露出一条空带
+    $$('.prose figure.img').forEach(function (el) {
       el.style.paddingBottom = '';
       var h = el.getBoundingClientRect().height;
       var rem = ((h % lh) + lh) % lh;
