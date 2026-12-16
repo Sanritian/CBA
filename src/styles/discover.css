@@ -197,7 +197,6 @@
 }
 .disc-row.disc-palette-row {
   height: calc(var(--u) + 1px);
-  gap: 10px;
 }
 .disc-palette-row .dr-desc {
   flex: 1 1 auto;
@@ -278,9 +277,6 @@
 }
 
 @media (max-width: 860px) {
-  .disc-row.disc-palette-row {
-    gap: 8px;
-  }
   .disc-palette-row .dr-desc {
     display: none;
   }
