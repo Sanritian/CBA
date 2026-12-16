@@ -817,8 +817,15 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
 
   var lastW = root.clientWidth, lastH = innerHeight;
   addEventListener('resize', function () {
-    if (root.clientWidth === lastW && innerHeight === lastH) return;
+    var wChanged = root.clientWidth !== lastW;
+    var hChanged = innerHeight !== lastH;
+    if (!wChanged && !hChanged) return;
     lastW = root.clientWidth; lastH = innerHeight;
+    // 内容页在手机 Safari 地址栏收放时只有高度变化：不要重排 / 重吸附，否则滚动到评论等位置会跳一下
+    if (!wChanged && !home) {
+      queue();
+      return;
+    }
     layout();
     if (window.__qGo) window.__qGo(0, true);
     if (tocBox && tocBox.classList.contains('open')) setToc(true);
