@@ -70,7 +70,7 @@ npm run dev
 | 搜索 | Pagefind + 手写浮动面板，顶栏放大镜与 `/` 快捷键 |
 | 评论 | 自建 Artalk，页面内渲染，样式对齐 Lattice |
 | 主题 | 深 / 浅双主题 + 4 套配色 + 中英界面 |
-| 部署 | 纯静态，可部署到 Cloudflare Pages / Vercel / Netlify / 对象存储 |
+| 部署 | 纯静态，适配 Cloudflare Workers Static Assets / Pages / Vercel / Netlify / 对象存储 |
 | 应用页 | `/apps/biliurl` 展示 BiliURL，支持在线解析与服务状态检测 |
 | 视频 | MDX 中嵌入 B 站视频，自定义控制条与按需加载 |
 
@@ -99,7 +99,8 @@ npm run dev
 │  ├─ audio/                # 本地示例歌单
 │  ├─ fonts/                # 自托管拉丁字体
 │  ├─ images/               # 文章图片
-│  └─ _headers              # 缓存与安全响应头（Cloudflare Pages）
+│  └─ _headers              # 缓存与安全响应头（Cloudflare Workers / Pages）
+├─ wrangler.jsonc          # Cloudflare Workers Static Assets 配置（name: cba，目录 dist）
 ├─ src/
 │  ├─ components/           # Header、Intro、BiliVideo、LangFlag
 │  ├─ content/posts/        # .md / .mdx 文章
@@ -318,23 +319,32 @@ npm run build
 # 输出目录：dist/
 ```
 
-把 `dist/` 交给任意静态托管即可，没有服务端依赖。推荐 **Cloudflare Pages**：免费、自带 HTTPS、推送即部署；还能用 Cloudflare Tunnel 把 BiliAPI 变成 HTTPS 子域，顺便解决混合内容与源站暴露。
+把 `dist/` 交给任意静态托管即可，没有服务端依赖。Cloudflare 官方现在推荐新项目用 **Workers（Static Assets）**：免费、自带 HTTPS、推送即部署，`_headers` 也原生支持；还能用 Cloudflare Tunnel 把 BiliAPI 变成 HTTPS 子域，顺便解决混合内容与源站暴露。仓库已带 `wrangler.jsonc`，Worker 名称是 `cba`。
 
-### Cloudflare Pages
+### Cloudflare Workers（Static Assets）
 
 1. **把域名交给 Cloudflare**：控制台 Add a site → `cba.li` → Free 计划，拿到两条 NS，到 Crazy Domains 把 nameserver 换成它们。`cba.li` 目前解析到 Crazy Domains 的停放页（`27.124.125.171`），换完 NS 才生效
-2. **连接仓库**：Workers & Pages → Create → Pages → Connect to Git → `Sanritian/CBA`
-3. **构建配置**：Framework preset `Astro`，Build command `npm run build`，Output directory `dist`，环境变量 `NODE_VERSION=22`
-4. **绑定域名**：Pages → Custom domains，添加 `cba.li` 与 `www.cba.li`，证书自动签发；建议在 Cloudflare 加一条 Redirect Rule，把 `www` 301 到裸域
-5. **填环境变量**：
+2. **连接仓库**：Workers & Pages → Create → Import a repository / Connect to Git，选 `Sanritian/CBA`，生产分支 `main`
+3. **Worker 名称**：填 `cba`（必须与 `wrangler.jsonc` 里的 `name` 一致；如果界面已用了别的名字，改 `wrangler.jsonc` 的 `name` 并提交）
+4. **构建配置**：
+   - Build command：`npm run build`
+   - Deploy command：`npx wrangler deploy`
+   - Preview command：`npx wrangler versions upload`（或保留默认 `npx wrangler preview`）
+   - Path / Root directory：`/`（留空即仓库根目录）
+   - API token：选 Cloudflare 自动创建的新 token；不要选缺权限的旧 token
+5. **构建变量（Build variables and secrets）**：这些是构建期变量，不是 Worker 运行时变量。`NODE_VERSION` 必填，`PUBLIC_*` 按下表填；不填 `PUBLIC_BILI_VIDEO_API`
+6. **绑定域名**：Worker → Settings → Domains & Routes → Add → Custom domain，添加 `cba.li` 与 `www.cba.li`，证书自动签发；建议加一条 Redirect Rule 把 `www` 301 到裸域
 
 | 变量 | 值 |
 | --- | --- |
+| `NODE_VERSION` | `22` |
 | `PUBLIC_METING_API` | `https://music-api.kzmqvq.com/api` |
 | `PUBLIC_METING_SERVER` | `netease` |
 | `PUBLIC_METING_TYPE` | `playlist` |
 | `PUBLIC_METING_ID` | `7783760543` |
 | `PUBLIC_BILIURL_API` | `https://bili-api.cba.li` |
+| `PUBLIC_ARTALK_SERVER` | `https://pl.cba.li` |
+| `PUBLIC_ARTALK_SITE` | `CBA.LI` |
 | `PUBLIC_BILI_VIDEO_API` | 可选，通常留空；仅 BiliVideo 要单独用别的接口时填 |
 
 `PUBLIC_*` 会打进客户端 bundle，这里只能放公开地址；BiliAPI 的真实 IP 和端口不要写进仓库。
@@ -342,6 +352,9 @@ npm run build
 - `PUBLIC_BILIURL_API` 是 BiliURL 服务的**基地址**（不带 `/biliapi`），宣传页会自己拼 `/biliapi` 和 `/bilihp`
 - `PUBLIC_BILI_VIDEO_API` 是 `<BiliVideo>` 用的**完整解析地址**；留空时自动用 `PUBLIC_BILIURL_API + /biliapi`，两者都没配才退回同源 `/biliapi`
 - 所以一般只填 `PUBLIC_BILIURL_API` 就够了，BiliVideo 会自动复用
+
+> [!NOTE]
+> Cloudflare 已经收敛到 Workers，旧的 Pages 项目仍可继续使用；两种方式都读取 `dist/` 与 `_headers`。
 
 ### 视频接口
 
@@ -380,7 +393,7 @@ sudo cloudflared service install
 
 | 平台 | 国内访问 | 备案 | 说明 |
 | --- | --- | --- | --- |
-| Cloudflare Pages | 中等 | 不需要 | 推荐，静态请求免费 |
+| Cloudflare Workers / Pages | 中等 | 不需要 | 官方推荐 Workers，静态请求免费 |
 | 腾讯 EdgeOne Pages | 较好 | 大陆加速需备案 | 换可备案域名后再考虑 |
 | 对象存储 + CDN | 最好 | 必须备案 | `.li` 不在可备案后缀里，当前域名用不了 |
 | Vercel / Netlify | 差 | 不需要 | 默认域名国内常被墙，不建议做主站 |
@@ -420,6 +433,7 @@ sudo cloudflared service install
 | CMS 入口 / 字体 / 语言补丁 | `public/admin/index.html` |
 | 配置编辑器中文标注 | `public/admin/config-zh.js` |
 | 缓存与安全响应头 | `public/_headers` |
+| Worker 名称与静态资源目录 | `wrangler.jsonc` |
 
 上线前需要替换的占位内容：
 

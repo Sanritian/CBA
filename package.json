@@ -16,6 +16,7 @@
     "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "pagefind": "^1.6.0"
+    "pagefind": "^1.6.0",
+    "wrangler": "^4.174.0"
   }
 }
