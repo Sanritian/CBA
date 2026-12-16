@@ -187,22 +187,6 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     });
   }
 
-  // <BiliVideo>：全屏状态同步（每个视频的事件在 initBiliVideos 中绑定）
-  document.addEventListener('fullscreenchange', function () {
-    $$('[data-bili-video]').forEach(function (fig) {
-      var on = document.fullscreenElement === fig;
-      fig.classList.toggle('is-fullscreen', on);
-      var btn = $('[data-bili-fullscreen]', fig);
-      if (btn) {
-        var key = on ? 'bili.exitFullscreen' : 'bili.fullscreen';
-        btn.setAttribute('data-i18n-aria', key);
-        btn.setAttribute('data-i18n-title', key);
-        btn.setAttribute('aria-label', t(key));
-        btn.setAttribute('title', t(key));
-      }
-    });
-  });
-
   var G = {};
   var K = {};
   function refreshK() {
@@ -234,6 +218,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
   var revealIO = null, tocIO = null, counters = [];
   var discLinks = [], discSections = [], discLock = null;
   var appAbort = null, appSeq = 0;
+  var biliMod = null, biliLoading = null;
   var musicBtn = null, musicPanel = null;
 
   /* ---------------- 网格 ---------------- */
@@ -2076,279 +2061,6 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     if (metingUrl) fetchMeting(metingUrl);
   }
 
-  /* ---------------- 文章内 BiliVideo 自定义控件 ---------------- */
-  function initBiliVideos() {
-    $$('[data-bili-video]').forEach(function (fig) {
-      if (fig.dataset.biliReady === '1') return;
-      var video = $('video[data-bili-player]', fig);
-      if (!video) return;
-      fig.dataset.biliReady = '1';
-      var stage = $('.bili-video-stage', fig);
-      var cover = $('[data-bili-play]', fig);
-      var toggle = $('[data-bili-play-toggle]', fig);
-      var range = $('[data-bili-range]', fig);
-      var curEl = $('[data-bili-cur]', fig);
-      var durEl = $('[data-bili-dur]', fig);
-      var volRange = $('[data-bili-volume]', fig);
-      var progressFill = $('[data-bili-progress-fill]', fig);
-      var muteBtn = $('[data-bili-mute]', fig);
-      var fsBtn = $('[data-bili-fullscreen]', fig);
-      var lastVol = 1;
-      var hideTimer = null;
-      var dragging = false;
-      var HIDE_DELAY = 2600;
-
-      function clearHide() {
-        if (hideTimer) {
-          clearTimeout(hideTimer);
-          hideTimer = null;
-        }
-      }
-      function showControls() {
-        fig.classList.remove('controls-idle');
-      }
-      function hasKeyboardFocus() {
-        var ae = document.activeElement;
-        if (!ae || !fig.contains(ae)) return false;
-        try {
-          return ae.matches(':focus-visible');
-        } catch (e) {
-          return true;
-        }
-      }
-      function hideControlsNow() {
-        if (!video.paused && !video.ended && !dragging && !hasKeyboardFocus()) {
-          fig.classList.add('controls-idle');
-        }
-      }
-      function scheduleHide(delay) {
-        clearHide();
-        if (video.paused || video.ended || fig.classList.contains('is-error')) return;
-        hideTimer = setTimeout(hideControlsNow, delay || HIDE_DELAY);
-      }
-      function activity() {
-        showControls();
-        scheduleHide();
-      }
-
-      function fmt(sec) {
-        if (!isFinite(sec) || sec < 0) sec = 0;
-        var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
-        return m + ':' + (s < 10 ? '0' : '') + s;
-      }
-      function syncProgress() {
-        var ratio = 0;
-        if (isFinite(video.duration) && video.duration > 0) {
-          ratio = Math.min(1, Math.max(0, video.currentTime / video.duration));
-        }
-        if (progressFill) progressFill.style.width = (ratio * 100).toFixed(2) + '%';
-        if (range && isFinite(video.duration) && video.duration > 0) {
-          range.value = String(Math.round(ratio * 1000));
-        }
-      }
-      function setBtnLabel(btn, key) {
-        if (!btn) return;
-        btn.setAttribute('data-i18n-aria', key);
-        btn.setAttribute('data-i18n-title', key);
-        btn.setAttribute('aria-label', t(key));
-        btn.setAttribute('title', t(key));
-      }
-      function syncErrorUi() {
-        var err = fig.classList.contains('is-error');
-        setBtnLabel(cover, err ? 'bili.retry' : 'bili.play');
-      }
-      function syncPlay() {
-        var playing = !video.paused && !video.ended;
-        fig.classList.toggle('is-playing', playing);
-        if (playing) {
-          fig.classList.add('is-started');
-          if (fig.classList.contains('is-error')) {
-            fig.classList.remove('is-error');
-            syncErrorUi();
-          }
-          showControls();
-          scheduleHide();
-        } else {
-          clearHide();
-          showControls();
-        }
-        setBtnLabel(toggle, playing ? 'bili.ctrlPause' : 'bili.ctrlPlay');
-      }
-      function syncMute() {
-        var muted = video.muted || video.volume === 0;
-        fig.classList.toggle('is-muted', muted);
-        if (!muted && video.volume > 0) lastVol = video.volume;
-        if (volRange) volRange.value = muted ? '0' : String(Math.round(video.volume * 100));
-        setBtnLabel(muteBtn, muted ? 'bili.unmute' : 'bili.mute');
-      }
-      function syncFull() {
-        var on = document.fullscreenElement === fig;
-        fig.classList.toggle('is-fullscreen', on);
-        setBtnLabel(fsBtn, on ? 'bili.exitFullscreen' : 'bili.fullscreen');
-      }
-      function tryPlay(retry) {
-        fig.classList.remove('is-error');
-        syncErrorUi();
-        if (retry) {
-          try { video.load(); } catch (e) {}
-        }
-        var p;
-        try {
-          p = video.play();
-        } catch (e) {
-          fig.classList.add('is-error');
-          syncErrorUi();
-          return;
-        }
-        if (p && p.catch) {
-          p.catch(function () {
-            if (video.error || video.networkState === 3) {
-              fig.classList.add('is-error');
-              syncErrorUi();
-            }
-            syncPlay();
-          });
-        }
-      }
-      function togglePlay() {
-        if (video.paused || video.ended) tryPlay();
-        else video.pause();
-      }
-
-      if (cover) {
-        cover.addEventListener('click', function () {
-          tryPlay(fig.classList.contains('is-error'));
-        });
-      }
-      if (toggle) {
-        toggle.addEventListener('click', function () {
-          togglePlay();
-          activity();
-        });
-      }
-      if (stage) {
-        stage.addEventListener('mouseenter', activity);
-        stage.addEventListener('mousemove', activity);
-        stage.addEventListener('mouseleave', function () {
-          clearHide();
-          if (!video.paused && !video.ended && !dragging) hideControlsNow();
-        });
-        stage.addEventListener('touchstart', activity, { passive: true });
-      }
-      fig.addEventListener('focusin', function () {
-        clearHide();
-        showControls();
-      });
-      fig.addEventListener('focusout', function (e) {
-        if (e.relatedTarget && fig.contains(e.relatedTarget)) return;
-        scheduleHide(800);
-      });
-      fig.addEventListener('pointerdown', function () {
-        activity();
-      });
-      video.addEventListener('click', function () {
-        if (!fig.classList.contains('is-started')) return;
-        togglePlay();
-        activity();
-      });
-      video.addEventListener('dblclick', function () {
-        if (!document.fullscreenElement) {
-          var p = fig.requestFullscreen && fig.requestFullscreen();
-          if (p && p.catch) p.catch(function () {});
-        } else if (document.exitFullscreen) {
-          document.exitFullscreen();
-        }
-      });
-      if (range) {
-        range.addEventListener('input', function () {
-          if (!isFinite(video.duration) || video.duration <= 0) return;
-          video.currentTime = (Number(range.value) / 1000) * video.duration;
-          if (curEl) curEl.textContent = fmt(video.currentTime);
-          syncProgress();
-        });
-        range.addEventListener('pointerdown', function () {
-          dragging = true;
-          clearHide();
-          showControls();
-        });
-      }
-      if (volRange) {
-        volRange.addEventListener('input', function () {
-          var v = Number(volRange.value) / 100;
-          if (v > 0 && video.muted) video.muted = false;
-          video.volume = v;
-          if (v > 0) lastVol = v;
-          syncMute();
-        });
-        volRange.addEventListener('pointerdown', function () {
-          dragging = true;
-          clearHide();
-          showControls();
-        });
-      }
-      document.addEventListener('pointerup', function () {
-        if (!dragging) return;
-        dragging = false;
-        scheduleHide();
-      });
-      if (muteBtn) {
-        muteBtn.addEventListener('click', function () {
-          if (video.muted || video.volume === 0) {
-            video.muted = false;
-            if (video.volume === 0) video.volume = lastVol > 0 ? lastVol : 0.6;
-          } else {
-            lastVol = video.volume;
-            video.muted = true;
-          }
-          syncMute();
-          activity();
-        });
-      }
-      if (fsBtn) {
-        fsBtn.addEventListener('click', function () {
-          if (!document.fullscreenElement) {
-            var p = fig.requestFullscreen && fig.requestFullscreen();
-            if (p && p.catch) p.catch(function () {});
-          } else if (document.exitFullscreen) {
-            document.exitFullscreen();
-          }
-          activity();
-        });
-      }
-      video.addEventListener('loadedmetadata', function () {
-        if (durEl) durEl.textContent = fmt(video.duration);
-        syncProgress();
-      });
-      video.addEventListener('durationchange', function () {
-        if (durEl) durEl.textContent = fmt(video.duration);
-        syncProgress();
-      });
-      video.addEventListener('timeupdate', function () {
-        if (curEl) curEl.textContent = fmt(video.currentTime);
-        syncProgress();
-      });
-      video.addEventListener('play', syncPlay);
-      video.addEventListener('pause', syncPlay);
-      video.addEventListener('ended', function () {
-        syncPlay();
-        syncProgress();
-      });
-      video.addEventListener('volumechange', syncMute);
-      video.addEventListener('error', function () {
-        clearHide();
-        fig.classList.add('is-error');
-        fig.classList.remove('is-playing', 'controls-idle');
-        syncPlay();
-        syncErrorUi();
-      });
-      syncPlay();
-      syncMute();
-      syncFull();
-      syncErrorUi();
-      syncProgress();
-    });
-  }
-
   /* ---------------- 进场绘制 / 页面初始化 ---------------- */
   function initDraw() {
     if (drawIO) { drawIO.disconnect(); drawIO = null; }
@@ -2378,6 +2090,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     if (drawIO) { drawIO.disconnect(); drawIO = null; }
     appSeq++;
     if (appAbort) { appAbort.abort(); appAbort = null; }
+    if (biliMod) biliMod.cleanupBiliVideos();
     if (revealIO) { revealIO.disconnect(); revealIO = null; }
     if (tocIO) { tocIO.disconnect(); tocIO = null; }
     discLinks = []; discSections = []; discLock = null;
@@ -2386,6 +2099,18 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     window.__qGo = null;
     if (tocBox && tocBox.classList.contains('open')) setToc(false);
     root.classList.remove('toc-open');
+  }
+
+  function loadBiliVideos() {
+    var p = biliMod
+      ? Promise.resolve(biliMod)
+      : (biliLoading || (biliLoading = import('./bili-video.js').then(function (m) {
+          biliMod = m;
+          return m;
+        })));
+    p.then(function (m) {
+      if (m && $('[data-bili-video]')) m.initBiliVideos();
+    });
   }
 
   function initPage() {
@@ -2421,7 +2146,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       initDiscover();
     }
     if ($('.app-page')) initApp();
-    initBiliVideos();
+    if ($('[data-bili-video]')) loadBiliVideos();
     $$('.prose .code').forEach(fitCode);
     initDraw();
     update();

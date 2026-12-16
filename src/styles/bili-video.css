@@ -8,14 +8,13 @@
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: #0b0b0b;
+  background: #000;
 }
 .bili-video-player {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
-  background: #000;
   cursor: pointer;
 }
 .bili-video-controls {
@@ -74,7 +73,6 @@
 .bili-video.is-started.controls-idle:not(.is-error) .bili-video-progress {
   opacity: 1;
 }
-.bili-video.is-started.controls-idle .bili-video-stage,
 .bili-video.is-started.controls-idle .bili-video-player {
   cursor: none;
 }

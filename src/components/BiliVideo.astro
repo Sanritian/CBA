@@ -6,7 +6,7 @@ import '../styles/bili-video.css';
 interface Props {
   /** 完整 B 站视频链接，或包含 BV 号的链接 */
   url: string;
-  /** 覆盖默认 BiliURL 解析接口（默认 https://.../biliapi） */
+  /** 覆盖默认 BiliURL 解析接口（默认 BILI_VIDEO_API / PUBLIC_BILI_VIDEO_API） */
   api?: string;
   /** 分 P 序号；不传则使用链接里的 p 参数或第 1 P */
   page?: number | string;
@@ -26,7 +26,7 @@ let target = url.trim();
 if (page) {
   try {
     const u = new URL(target);
-    if (!u.searchParams.has('p')) u.searchParams.set('p', String(page));
+    u.searchParams.set('p', String(page));
     target = u.href;
   } catch (e) {}
 }
@@ -123,7 +123,7 @@ const endpoint = `${base}${sep}url=${encodeURIComponent(target)}`;
         <Minimize class="i-fs-off" size={16} stroke-width={1.5} />
       </button>
     </div>
-    <div class="bili-video-progress" data-bili-progress aria-hidden="true">
+    <div class="bili-video-progress" aria-hidden="true">
       <span data-bili-progress-fill></span>
     </div>
   </div>
