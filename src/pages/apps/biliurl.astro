@@ -245,11 +245,11 @@ const jsonLd = {
                 <span class="mono">JSON + 302</span>
               </div>
               <pre><code><span class="tok-dim" data-i18n="app.doc.commentHealth"># 健康检查</span>
-curl "http://127.0.0.1:23233/bilihp"
+curl "http://localhost:23233/bilihp"
 {`{"status":"ok","cookies":6,"port":23233}`}
 
 <span class="tok-dim" data-i18n="app.doc.commentParse"># 解析视频直链</span>
-curl -I "http://127.0.0.1:23233/biliapi?url=…"
+curl -I "http://localhost:23233/biliapi?url=…"
 HTTP/1.1 <span class="tok-teal">302 Found</span>
 <span class="tok-dim">Location:</span> https://…/video.mp4</code></pre>
             </div>

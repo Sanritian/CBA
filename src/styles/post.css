@@ -1193,6 +1193,15 @@ html.lb-open body {
   grid-column: 1 / var(--art-line, 13);
   min-height: 80px;
 }
+.giscus[data-giscus-ready="1"] {
+  margin-top: -1px;
+  border: 1px solid var(--line);
+}
+.giscus iframe {
+  display: block;
+  width: 100%;
+  min-height: 0;
+}
 .giscus:has(.c-note) {
   min-height: 0;
 }

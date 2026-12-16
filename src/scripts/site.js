@@ -53,9 +53,11 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       try { localStorage.setItem('cba-palette', p); } catch (e) {}
     }
     syncThemeColor();
+    syncGiscus();
   }
   function giscusTheme() {
-    return themeName() === 'light' ? 'light' : 'dark_dimmed';
+    // 站点自绘 Giscus 主题：/giscus/<配色>-<深浅>.css，由 src/pages/giscus/[theme].css.ts 生成
+    return location.origin + '/giscus/' + paletteName() + '-' + themeName() + '.css';
   }
   function syncGiscus() {
     var t = giscusTheme();

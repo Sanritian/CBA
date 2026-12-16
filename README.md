@@ -246,7 +246,7 @@ npm run dev
 
 1. **公开仓库**：Giscus 读不到私有仓库
 2. **开启 Discussions**：仓库 `Settings → General → Features → Discussions`
-3. **新建分类**：进入 Discussions → Categories，新建 `Comments`，类型选 **Announcements**（只有维护者能建讨论）
+3. **选分类**：直接用 Discussions 自带的 `Announcements`（Giscus 官方推荐，只有维护者能建讨论），也可以自建分类；`category` 和 `categoryId` 必须对应同一个分类
 4. **安装 Giscus App**：打开 [github.com/apps/giscus](https://github.com/apps/giscus)，授权给博客仓库
 5. **生成参数**：打开 [giscus.app/zh-CN](https://giscus.app/zh-CN)，选择仓库、分类和 `pathname` 映射，复制 `data-repo-id` 与 `data-category-id`
 
@@ -255,9 +255,9 @@ npm run dev
 ```ts
 export const GISCUS = {
   repo: 'Sanritian/CBA',
-  repoId: 'R_kgDO...',
-  category: 'Comments',
-  categoryId: 'DIC_kwDO...',
+  repoId: 'R_kgDOWVbjnA',
+  category: 'Announcements',
+  categoryId: 'DIC_kwDOWVbjnM4DNmp3',
   mapping: 'pathname',
   strict: '0',
   reactionsEnabled: '1',
@@ -267,7 +267,16 @@ export const GISCUS = {
 };
 ```
 
-重新构建即可启用。四项没填全时，文章页只显示“尚未配置”的说明块，不会加载第三方 iframe。
+重新构建即可启用。`repo`、`repoId`、`categoryId` 没填全时，文章页只显示“尚未配置”的说明块，不会加载第三方 iframe。
+
+### 评论外观
+
+Giscus 默认的 GitHub 样式和 Lattice 网格不搭，站内用的是外挂自定义主题：
+
+- `src/pages/giscus/[theme].css.ts` 在构建期按 4 套配色 × 深 / 浅主题生成 8 份静态 CSS（`dist/giscus/teal-dark.css` 等）
+- `site.js` 的 `giscusTheme()` 按 `cba-theme` 与 `cba-palette` 拼出主题 URL 传给 Giscus，切换深浅色或配色时通过 `setConfig` 同步
+- iframe 在 `giscus.app` 源下加载这些样式和站内字体，所以 `public/_headers` 给 `/giscus/*` 与 `/fonts/*` 加了 `Access-Control-Allow-Origin: *`，部署时不要删掉
+- 改配色时，`src/styles/base.css` 与 `src/pages/giscus/[theme].css.ts` 里的色值要一起改
 
 > [!NOTE]
 > 读者需要 GitHub 账号登录才能评论。映射使用 `pathname`，文章 slug 变更后旧评论会对不上。
@@ -420,6 +429,7 @@ sudo cloudflared service install
 | 颜色 / 字号 / 网格 | `src/styles/base.css` |
 | 首页版式 | `src/styles/home.css` |
 | 文章、归档、搜索、评论排版 | `src/styles/post.css` |
+| Giscus 自定义主题（配色 × 深浅） | `src/pages/giscus/[theme].css.ts` |
 | 发现页 | `src/styles/discover.css` |
 | 交互与网格计算 | `src/scripts/site.js` |
 | 搜索页逻辑 | `src/scripts/search.js` |
@@ -439,7 +449,7 @@ sudo cloudflared service install
 | `hi@cba.li` | `src/lib/site.ts`（换成真实邮箱） |
 | `https://github.com/` | `src/lib/site.ts`（换成真实主页） |
 | 作者名 | `src/lib/site.ts` 的 `SITE.author` |
-| Giscus 四个 ID | `src/lib/site.ts` |
+| Giscus 仓库 / 分类 ID | `src/lib/site.ts` |
 | Formgong `access_key` | `src/pages/index.astro` |
 | BiliURL API | `.env` 的 `PUBLIC_BILIURL_API` |
 | BiliVideo API | `.env` 的 `PUBLIC_BILI_VIDEO_API` |

@@ -16,7 +16,7 @@ export const SITE = {
 
 /**
  * Giscus 评论（基于 GitHub Discussions，零后端）。
- * 填好这四项并重新构建即可启用；留空则显示配置提示。
+ * 填好 repo、repoId、categoryId 并重新构建即可启用；缺项时显示配置提示。
  * 参数在 https://giscus.app 选完仓库后复制。
  */
 export const GISCUS = {
