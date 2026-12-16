@@ -22,8 +22,8 @@ export const SITE = {
 export const GISCUS = {
   repo: 'Sanritian/CBA',
   repoId: 'R_kgDOWVbjnA',
-  category: 'Comments',
-  categoryId: '',
+  category: 'Announcements',
+  categoryId: 'DIC_kwDOWVbjnM4DNmp3',
   mapping: 'pathname',
   strict: '0',
   reactionsEnabled: '1',
