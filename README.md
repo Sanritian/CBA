@@ -55,6 +55,7 @@ npm run dev
 | `npm run dev` | 启动开发服务器 |
 | `npm run build` | Astro 构建 + Pagefind 索引，输出到 `dist/` |
 | `npm run preview` | 本地预览构建产物 |
+| `npm run deploy` | 本地构建后用 Wrangler 部署到 Cloudflare Workers |
 
 > [!TIP]
 > Pagefind 索引在 `astro build` 之后生成，写入 `dist/pagefind/`。开发模式下搜索页会提示“索引还没有生成”，要看真实搜索请用 `npm run build && npm run preview`。
