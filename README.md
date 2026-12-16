@@ -86,6 +86,16 @@ npm run dev
    - **快速开始**：在登录页点「使用访问令牌登录」，粘贴一个 GitHub Personal Access Token（细粒度令牌给 Contents 读写权限即可；以后要用 Editorial Workflow 再加 Pull requests 权限）。令牌只保存在当前浏览器里
    - **长期使用 OAuth**：按 [sveltia-cms-auth](https://github.com/sveltia/sveltia-cms-auth) 文档部署到 Cloudflare Workers，把地址填到 `config.yml` 里取消注释的 `base_url`，即可显示「使用 GitHub 登录」按钮
 
+### 配置编辑器（`#/config`）
+
+开启「设置 → 开发者 → 开发者模式」后，侧边栏会多出一个「CMS 配置」页面，可以直接在浏览器里改 `config.yml`。
+
+注意两点：
+
+- 这一页显示的 `publish_mode`、`media_folder`、`simple`、`frontmatter` 等是 **配置文件里的键名和取值本身**，不是界面文案。它们是 Sveltia 的 schema 字段名，翻译后会写坏 `config.yml`，所以只能保持英文。Sveltia 的配置 schema 虽然有 1384 条 `description`，但配置编辑器并不会渲染它们，翻译 schema 在界面上没有任何效果，因此没有做这件事
+- 界面右侧的按钮、标签（放弃 / 保存 / 正在编辑 / 全局设置 / 集合 / 后端 / 默认值）已经随中文语言包翻译；`index.html` 还会在页面右下角显示一张可关闭的中文说明卡，列出 `publish_mode`、`media_folder`、`media_libraries`、`slug` 等常用键的中文对照，关闭后写入 `localStorage.cba-config-note-dismissed`
+- 在这个页面保存会**丢掉 `config.yml` 里的注释**，日常改配置建议直接编辑 `public/admin/config.yml`
+
 ### 内容结构
 
 - **文章**：管理 `.md` 文件，正文支持富文本 / 源码模式切换
