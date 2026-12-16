@@ -91,13 +91,12 @@ const CAT_DESC: Record<string, string> = {
             <span class="mono">{categories.length}</span>
           </div>
           <div class="disc-list">
-            {categories.map(([c, n], i) => (
+            {categories.map(([c, n]) => (
               <a
                 class="b disc-row disc-cat-row"
                 href={`/categories/${encodeURIComponent(c)}`}
                 style={`--tint:${tint(c)}`}
               >
-                <span class="dr-index"><b>0{i + 1}</b></span>
                 <span class="dr-name">{c}</span>
                 <span class="dr-desc">{CAT_DESC[c]}</span>
                 <span class="dr-count">{n} 篇</span>
@@ -113,9 +112,8 @@ const CAT_DESC: Record<string, string> = {
             <span class="mono">{projects.length}</span>
           </div>
           <div class="disc-list">
-            {projects.map((pr, i) => (
+            {projects.map((pr) => (
               <a class="b disc-row disc-proj-row" href={pr.href}>
-                <span class="dr-index"><b>{String(i + 1).padStart(2, '0')}</b></span>
                 <span class="dr-name">{pr.name}</span>
                 <span class="dr-desc">{pr.desc}</span>
                 <span class="dr-count">{pr.kind}</span>

@@ -62,21 +62,8 @@
   opacity: 1;
 }
 .disc-row:hover .dr-name,
-.disc-row:hover .dr-title,
-.disc-cat-row:hover .dr-index b,
-.disc-proj-row:hover .dr-index b {
+.disc-row:hover .dr-title {
   color: var(--accent);
-}
-.dr-index {
-  flex: none;
-  width: 22px;
-  font: 11px var(--mono);
-  color: var(--dim);
-}
-.dr-index b {
-  font-weight: 400;
-  color: var(--soft);
-  transition: color 0.25s;
 }
 .dr-name {
   flex: none;
@@ -162,10 +149,6 @@
   .disc-row .dr-time,
   .disc-row .dr-arrow {
     display: none;
-  }
-  .dr-index {
-    width: 18px;
-    font-size: 10px;
   }
   .dr-name {
     width: 3.4em;
