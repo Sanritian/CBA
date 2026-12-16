@@ -100,7 +100,7 @@ npm run dev
 │  ├─ fonts/                # 自托管拉丁字体
 │  ├─ images/               # 文章图片
 │  └─ _headers              # 缓存与安全响应头（Cloudflare Workers / Pages）
-├─ wrangler.jsonc          # Cloudflare Workers Static Assets 配置（name: cba，目录 dist）
+├─ wrangler.jsonc          # Cloudflare Workers Static Assets 配置（name: cba，目录 dist，404 页）
 ├─ src/
 │  ├─ components/           # Header、Intro、BiliVideo、LangFlag
 │  ├─ content/posts/        # .md / .mdx 文章

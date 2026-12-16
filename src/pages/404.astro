@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/post.css';
+---
+
+<Base
+  title="页面不存在"
+  description="你访问的页面不存在或已被移动。"
+  back={{ href: '/', label: '首页' }}
+  bodyClass="page-archive page-404"
+  noindex={true}
+  skipIndex={true}
+  titleKey="doc.notFound"
+>
+  <main id="main">
+    <header class="archive-head">
+      <div class="g12">
+        <p class="label" style="grid-column:1 / span 3"><b>404</b> <span data-i18n="notFound.label">页面不存在</span></p>
+        <p class="a-crumb" style="grid-column:-4 / -1"><a href="/" data-i18n="notFound.home">返回首页</a></p>
+        <h1 class="archive-title" style="grid-column:1 / span var(--head)" data-i18n="notFound.title">这里什么也没有</h1>
+        <p class="archive-sub" style="grid-column:1 / span var(--read)" data-i18n="notFound.sub">
+          这个地址不存在，或者页面已经搬走了。可以回到首页，或者去全部文章里找找。
+        </p>
+      </div>
+    </header>
+  </main>
+</Base>

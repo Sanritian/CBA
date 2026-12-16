@@ -86,6 +86,11 @@ export const MESSAGES = {
     'doc.biliurl': 'BiliURL · CBA.LI',
     'doc.category': '分类：{category} · CBA.LI',
     'doc.tag': '标签：{tag} · CBA.LI',
+    'doc.notFound': '页面不存在 · CBA.LI',
+    'notFound.label': '页面不存在',
+    'notFound.title': '这里什么也没有',
+    'notFound.sub': '这个地址不存在，或者页面已经搬走了。可以回到首页，或者去全部文章里找找。',
+    'notFound.home': '返回首页',
 
     // 首页
     'home.hero.aria': '站点介绍',
@@ -373,6 +378,11 @@ export const MESSAGES = {
     'doc.biliurl': 'BiliURL · CBA.LI',
     'doc.category': 'Category: {category} · CBA.LI',
     'doc.tag': 'Tag: {tag} · CBA.LI',
+    'doc.notFound': 'Page not found · CBA.LI',
+    'notFound.label': 'Page not found',
+    'notFound.title': 'Nothing here',
+    'notFound.sub': 'This address does not exist, or the page has moved. Head back home, or browse all posts.',
+    'notFound.home': 'Back home',
 
     'home.hero.aria': 'Site introduction',
     'home.hero.k1': 'Notes on design & engineering',
