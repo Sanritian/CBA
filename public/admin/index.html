@@ -27,6 +27,71 @@
           // localStorage 不可用时交给 Sveltia 自己回退到浏览器语言
         }
       })();
+
+      /*
+        官方 zh-CN 语言包比英文少 281 个键，最新加的配置编辑器、资源元数据
+        等界面会退回英文。这里拦截语言包请求，把本地补译合并进去。
+        补丁版本号写进缓存，Sveltia 升级后旧缓存会自动失效并重新合并。
+      */
+      (() => {
+        const LOCALE = 'zh-CN';
+        const PATCH = '5.9.0';
+        const CACHE_KEY = 'sveltia-cms.locale';
+        const EXTRA_URL = '/admin/locale-zh-CN-extra.json';
+
+        // 旧版本（没带补丁）的中文缓存要清掉，否则不会重新走 fetch
+        try {
+          const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}');
+          if (
+            cached._locale === LOCALE &&
+            cached._cbaLocalePatch !== PATCH
+          ) {
+            localStorage.removeItem(CACHE_KEY);
+          }
+        } catch {
+          // 缓存损坏时忽略，Sveltia 会自行重新拉取
+        }
+
+        const merge = (base, extra) => {
+          for (const [name, value] of Object.entries(extra)) {
+            base[name] =
+              value && typeof value === 'object' && !Array.isArray(value)
+                ? merge(
+                    base[name] && typeof base[name] === 'object'
+                      ? base[name]
+                      : {},
+                    value,
+                  )
+                : value;
+          }
+          return base;
+        };
+
+        const originalFetch = window.fetch.bind(window);
+        window.fetch = async (input, init) => {
+          const response = await originalFetch(input, init);
+          const url =
+            typeof input === 'string'
+              ? input
+              : input instanceof URL
+                ? input.href
+                : input.url;
+          if (!url.endsWith(`/locales/${LOCALE}.json`)) return response;
+          try {
+            const [base, extra] = await Promise.all([
+              response.clone().json(),
+              originalFetch(EXTRA_URL).then((res) => res.json()),
+            ]);
+            return new Response(JSON.stringify(merge(base, extra)), {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+            });
+          } catch (error) {
+            console.warn('[CBA] 合并中文语言包失败，回退官方语言包', error);
+            return response;
+          }
+        };
+      })();
     </script>
     <!--
       Sveltia 默认从 cdn.jsdelivr.net 拉取 Source Sans 3 / Noto Mono /

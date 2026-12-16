@@ -65,6 +65,8 @@ lead: 首页摘录与轮播摘要用的短引言（可选）
 
 后台字体（Source Sans 3 / Noto Mono / Material Symbols 图标）放在 `public/admin/fonts/`，由 `index.html` 覆盖 Sveltia 默认的字体变量。Sveltia 原生从 `cdn.jsdelivr.net` 拉字体，国内网络常被重置，图标会退化成 `add`、`edit`、`bookmark_manager` 这样的文字，整个界面看起来错乱；改为本地字体后不再依赖该 CDN。
 
+官方 `zh-CN` 语言包比英文少 281 个键，最新加的「CMS 配置」编辑器、资源元数据、资源对话框等界面会退回英文。`public/admin/locale-zh-CN-extra.json` 补齐了其中 134 个常用键，`index.html` 在 CMS 启动前包一层 `fetch`，把补丁合并进官方语言包，并在 `localStorage` 缓存里写入 `_cbaLocalePatch` 标记。升级 Sveltia 版本时，把 `index.html` 里的 `PATCH` 常量和补丁文件里的 `_cbaLocalePatch` 一起改成新版本号，旧缓存就会失效并重新合并；剩下的 `additions.*` 只有启用 Sveltia CMS Additions 才会出现，保持英文。
+
 ### 本地使用
 
 只要本地有 Git 仓库和 Chromium 浏览器（Chrome / Edge / Brave），不需要任何登录配置：

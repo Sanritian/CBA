@@ -1,0 +1,166 @@
+{
+  "_cbaLocalePatch": "5.9.0",
+  "config": {
+    "error": {
+      "git_gateway_alternative": "如果你需要用户管理，请使用 <a>Sveltia CMS Additions</a>。",
+      "invalid_private_config": "`private_config` 选项无效，它必须是仓库内的 YAML、TOML 或 JSON 文件路径，例如 `.sveltia/config.yml`。",
+      "private_config_not_found": "找不到私有配置文件 “{$path}”。请检查 `private_config` 选项，并确认你有该仓库的访问权限。",
+      "private_config_parse_failed": "无法解析私有配置文件 “{$path}”。",
+      "invalid_ai_provider_url": "`ai_providers` 中 “{$provider}” 提供者的地址是 `{$url}`，但它必须是 `https://` 或 `http://` 开头的绝对地址。",
+      "ai_model_missing_url": "`ai_providers` 中 “{$provider}” 提供者的 “{$model}” 模型没有接口地址。请为模型或提供者添加 `url` 选项。",
+      "ai_provider_missing_name": "`ai_providers` 里的 `customendpoint` 提供者必须有 `name` 选项。",
+      "duplicate_ai_provider_name": "`ai_providers` 里有多于一个提供者叫 “{$provider}”。每个提供者的名称必须唯一。",
+      "removed_automatic_deployments": "后端选项 `automatic_deployments` 已在 Sveltia CMS 5.0 移除，请改用 `skip_ci`。`automatic_deployments: false` 等价于 `skip_ci: true`，`automatic_deployments: true` 等价于 `skip_ci: false`。",
+      "removed_save_all_locales": "i18n 选项 `save_all_locales` 已在 Sveltia CMS 5.0 移除，请改用 `initial_locales`。`save_all_locales: false` 等价于 `initial_locales: all`。",
+      "removed_omit_default_locale_from_filename": "i18n 选项 `omit_default_locale_from_filename` 已在 Sveltia CMS 5.0 移除，请改用 `omit_default_locale_from_file_path`。",
+      "removed_multiple_folders_i18n_root": "i18n 结构 `multiple_folders_i18n_root` 已在 Sveltia CMS 5.0 移除，请改用文件结构相同的 `multiple_root_folders`。",
+      "removed_slug_editor_tag": "slug 模板标签 `\\{\\{fields._slug\\}\\}` 和 `\\{\\{fields._slug | localize\\}\\}` 已在 Sveltia CMS 5.0 移除，请改用 `editable` 和 `i18n` slug 选项。`slug: '\\{\\{fields._slug\\}\\}'` 等价于 `slug: \\{ editable: true \\}`，`slug: '\\{\\{fields._slug | localize\\}\\}'` 等价于 `slug: \\{ editable: true, i18n: true \\}`。",
+      "removed_slug_length": "集合选项 `slug_length` 已在 Sveltia CMS 5.0 移除，请改用全局 `slug` 选项里的 `maxlength`。",
+      "removed_yaml_quote": "集合选项 `yaml_quote` 已在 Sveltia CMS 5.0 移除，请改用全局 `output.yaml` 选项里的 `quote`。`yaml_quote: true` 等价于 `quote: double`。"
+    },
+    "warning": {
+      "empty_library_folders": "默认媒体库的 `folders` 选项是空列表，因此没有提供任何仓库目录。若要关闭仓库存储，请把 `default` 设为 `false`。",
+      "invalid_library_folder": "默认媒体库的 `folders` 选项包含未知目录 `{$key}`。它必须是 `field`、`entry`、`file`、`collection`、`global`，或 `assets:` 加资源集合名称。",
+      "ai_provider_api_key_exposed": "`ai_providers` 中 “{$provider}” 提供者的 `apiKey` 选项里写了密钥，任何能读到配置的人都能看到，因此它会被忽略。请写成 `$\\{input:apiKey\\}` 这样的输入变量，然后在 AI 设置里填写密钥。",
+      "ai_provider_no_models": "`ai_providers` 中 “{$provider}” 提供者没有 `models`，因此会被忽略。",
+      "ai_provider_endpoint_ignored": "`ai_providers` 中内置提供者 `{$vendor}` 及其模型的 `url`、`apiType`、`reasoningEffortFormat`、`requestHeaders` 选项会被忽略，请求固定发往该提供者自己的 API。要换接口（例如走代理），请使用 `customendpoint` 提供者。"
+    },
+    "migration_link": "详见迁移指南：{$link}"
+  },
+  "config_editor": {
+    "blocked": {
+      "manual_config": "无法在此编辑配置，因为其中一部分是通过 `CMS.init()` 方法传入的。",
+      "multiple_files": "无法在此编辑配置，因为它来自多个文件。",
+      "private_config": "无法在此编辑配置，因为其中一部分在私有配置文件里。",
+      "no_file_access": "当前后端不支持在此编辑配置。",
+      "read_only": "你无法编辑配置，因为你对仓库没有修改权限。"
+    },
+    "locating": "正在仓库中查找配置文件…",
+    "not_found": "站点在 {$url} 提供的配置文件在仓库里找不到。请输入它的路径后再编辑。",
+    "path_not_found": "{$path} 处没有文件。",
+    "file_path": "文件路径",
+    "open_file": "打开",
+    "aliases": "“{$path}” 使用了 YAML 别名，在这里保存会丢失。请改用文本编辑器编辑该文件。",
+    "invalid": "“{$path}” 无法作为配置文件读取。请先用文本编辑器修正。",
+    "load_failed": "无法打开 “{$path}”。请检查网络后重试。",
+    "mismatch_git": "“{$path}” 与站点当前提供的配置不同，可能因为改动还没部署。你在此做出的修改会保存到仓库版本之上。",
+    "mismatch_local": "“{$path}” 与站点当前提供的配置不同。编辑前请确认这是正确的文件。",
+    "editing_file": "正在编辑 “{$path}”",
+    "global_settings": "全局设置",
+    "collections": "集合",
+    "singletons": "单例",
+    "backend": "后端",
+    "backend_warning": "这些选项决定 CMS 使用哪个仓库、如何登录。改错可能导致所有人都无法登录，或者把登录请求发到别的服务。",
+    "edit_backend": "编辑后端选项",
+    "edit_backend_confirm": "修改后端选项可能导致所有人（包括你）都无法登录 CMS。仍要编辑吗？",
+    "entry_collection": "条目集合",
+    "file_collection": "文件集合",
+    "singleton": "单例",
+    "divider": "分隔线",
+    "unnamed": "未命名",
+    "add_item": "添加",
+    "default": "默认值",
+    "one_per_line": "每行一个值",
+    "custom": "自定义",
+    "text": "文本",
+    "list": "列表",
+    "no_options": "这里没有可编辑的内容。",
+    "no_schema": "无法编辑选项，因为当前构建的 CMS 未包含配置 schema。",
+    "settings": "设置",
+    "fields": "字段",
+    "files": "文件",
+    "add_file": "添加文件",
+    "add_field": "添加字段",
+    "add_subfield": "添加子字段",
+    "add_type": "添加变量类型",
+    "field_type": "字段类型",
+    "field_type_docs": "“{$type}” 字段类型的文档",
+    "no_fields": "没有字段。",
+    "delete_confirm": "删除 “{$name}”？它的内容文件会保留在仓库里。",
+    "delete_divider_confirm": "删除这条分隔线？",
+    "delete_field_confirm": "删除 “{$name}”？已经填写的值会保留在内容文件里。",
+    "delete_file_confirm": "删除 “{$name}”？它的内容文件会保留在仓库里。",
+    "add_dialog_title": {
+      "entry": "添加条目集合",
+      "file": "添加文件集合",
+      "singleton": "添加单例",
+      "collection_file": "添加文件"
+    },
+    "name": "名称",
+    "label": "显示名称",
+    "folder": "目录",
+    "file": "文件",
+    "name_error": {
+      "empty": "请输入名称。",
+      "invalid": "只能使用字母、数字、连字符和下划线。",
+      "invalid_field": "不要使用空格、点、星号、冒号或尖括号。",
+      "taken": "这个名称已被使用。"
+    },
+    "path_error": "请输入相对于项目根目录的路径。",
+    "errors": "配置有错误，无法保存。",
+    "comments_warning": "“{$path}” 里有注释，保存后会丢失。仍要保存吗？",
+    "saving": "正在保存配置…",
+    "conflict": "打开之后配置文件在仓库里被改动了。请重新加载 CMS 再编辑最新版本。",
+    "save_failed": "配置保存失败。",
+    "discard_confirm": "放弃对配置的修改？",
+    "restored": "之前未保存的修改已恢复。",
+    "pending": "你对 CMS 配置的修改会在部署到站点之前，仅在本浏览器生效。",
+    "discarded": "在你的修改部署之前，CMS 配置已在别处被改动，因此你的修改不再生效。",
+    "failed": "你对 CMS 配置的修改有错误，已不再生效。请在仓库里修正配置文件。",
+    "waiting": "你对 CMS 配置的修改包含后端选项，需要部署到站点后才会生效。"
+  },
+  "asset_metadata": {
+    "credit": "来源署名",
+    "source": "来源",
+    "alt": "替代文本",
+    "edit": "编辑元数据",
+    "credit_hint": "只保留文字和链接。",
+    "alt_in_locale": "替代文本（{$locale}）",
+    "description": "描述",
+    "description_in_locale": "描述（{$locale}）",
+    "license": "许可协议",
+    "license_name": "协议名称",
+    "license_url": "协议链接",
+    "focal_point": "焦点位置",
+    "focal_point_hint": "点击图片，选择裁剪时要保留在画面内的部分。",
+    "focal_point_reset": "重置到中心",
+    "focal_point_value": "距左 {$x}%，距顶 {$y}%",
+    "field_in_locale": "{$label}（{$locale}）",
+    "tags": "标签",
+    "new_tag": "新标签",
+    "add_tag": "添加标签",
+    "clear_on_replace": "清除来源署名、标签及其他元数据"
+  },
+  "assets_dialog": {
+    "upload_destination": "这里上传的文件会保存到 {$path}。",
+    "retrieve_url": "尽可能抓取",
+    "retrieving_url": "正在抓取…",
+    "retrieve_url_error": {
+      "network": "无法抓取该文件，可能是因为对方服务器不允许。你仍然可以直接插入链接，或下载文件后再上传。",
+      "http": "服务器返回错误。请检查链接后重试，或直接插入链接。",
+      "image_type": "该链接指向的不是图片。",
+      "file_type": "该链接指向的是网页，不是文件。",
+      "size": "文件超过大小限制。",
+      "timeout": "服务器响应超时。请稍后重试，或直接插入链接。"
+    }
+  },
+  "prefs": {
+    "i18n": {
+      "translators": {
+        "description_custom": "在这里填写 {$service} 的 API 密钥，即可快速翻译文本字段。",
+        "no_api_key": "{$service} 不需要 API 密钥。"
+      }
+    }
+  },
+  "primary_sidebar": "侧边栏",
+  "not_used_in_entries": "未在条目中使用",
+  "readonly_asset_library": "资源库是只读的，你可以查看但不能修改。编辑条目时仍可上传文件。",
+  "checking_asset_usage_failed": "无法检查哪些文件被条目使用，因此不会把任何文件标记为未使用。",
+  "entry_sidebar": {
+    "history": { "view_commit": "查看提交" }
+  },
+  "save_progress": { "retrying": "服务器繁忙，稍后自动重试…" },
+  "cloud_storage": {
+    "imagekit": { "iframe_title": "ImageKit 媒体库", "open_library": "打开 ImageKit" }
+  }
+}
