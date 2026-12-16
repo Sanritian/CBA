@@ -11,6 +11,7 @@ Astro + Markdown 内容集合，零客户端框架，构建产物是纯静态页
 - 应用宣传页：`/apps/biliurl` 展示 BiliURL（B 站视频直链解析服务），支持在线解析跳转、服务状态检测、能力卡片、接口说明与部署命令（`src/pages/apps/biliurl.astro` / `src/styles/app.css`）
 - 顶栏 Logo 旁的指南针按钮进入「发现」页（`/discover`），PC 端左侧 4 格粘性目录 + 空 2 格 + 右侧分类、我的项目、最近文章、标签、站点入口和偏好设置（明暗主题开关）；发现页的指南针按钮变为关闭按钮（回到上一页，直接打开时回落首页），不再显示返回首页按钮；窄屏目录收进右侧间隔的悬浮图标，点击后从图标向左展开 4 列目录面板（与文章目录共用 `.toc` 交互与样式）（`src/styles/discover.css`）
 - 搜索、RSS、sitemap、每篇文章的 OG 分享图都在构建时生成，没有服务端
+- 后台：`/admin/` 集成 Sveltia CMS（GitHub 后端 + 本地工作流，中文界面自动跟随浏览器），支持在手机 / 桌面浏览器里编辑文章 frontmatter、正文与上传图片；配置在 `public/admin/config.yml`，与 `src/content.config.ts` 的文章字段保持一致
 - 全站页面切换使用 Astro 官方 `<ClientRouter />`（View Transitions）：顶栏 / 发现入口 / 搜索浮层 / 粒子画布 / 灯箱通过 `transition:persist` 常驻，`site.js` 监听 `astro:before-swap` / `astro:after-swap` / `astro:page-load` 同步主题、顶栏返回状态并重新初始化 `#page` 内容
 
 ## 开发
@@ -55,6 +56,46 @@ lead: 首页摘录与轮播摘要用的短引言（可选）
 - 正文里的图片会自动加 `loading="lazy"`；单独成段的图片会变成 `<figure>`，
   图片 `title` 作为图注，点击打开灯箱，`Esc` 关闭
 - 代码块带半格标题栏（语言标签 + 复制图标）、行号槽和 1px 分隔线，语法配色跟随明暗主题的语义 token（Shiki `css-variables`）；超过 12 行的长代码默认折叠为 4 格高并带渐隐与「展开全部 N 行 / 收起代码」底栏（示例见 `astro-content-layer` 的 16 行 TS 配置）；代码不进入搜索索引，避免摘要被语法高亮片段污染
+
+## 后台（Sveltia CMS）
+
+站点自带一个静态内容后台：`public/admin/index.html` + `public/admin/config.yml`，使用 [Sveltia CMS](https://sveltiacms.com/)。它直接读写仓库里的 Markdown / MDX 文件，不依赖数据库。
+
+访问地址：`/admin/` 或 `/admin/index.html`。
+
+### 本地使用
+
+只要本地有 Git 仓库和 Chromium 浏览器（Chrome / Edge / Brave），不需要任何登录配置：
+
+```bash
+npm run dev
+# 打开 http://localhost:4321/admin/index.html
+```
+
+点击「使用本地仓库」，选择项目根目录，即可直接新建 / 编辑 `src/content/posts/` 里的文章和 `public/images/` 里的图片，保存后本地文件立即更新；用 `git diff` 检查后按平常流程提交即可。也可以在 CMS 设置 → Developer 里开启自动提交。
+
+### 线上使用
+
+1. 把仓库推到 GitHub，并在部署平台配置好构建命令 `npm run build`（包含 Pagefind 索引）与发布目录 `dist/`，之后 CMS 提交后会自动触发部署
+2. 打开 `public/admin/config.yml`，确认 `backend.repo` 是你的仓库 `owner/repo`（目前预填 `Sanritian/CBA`）
+3. 登录方式二选一：
+   - **快速开始**：在登录页点「使用访问令牌登录」，粘贴一个 GitHub Personal Access Token（细粒度令牌给 Contents 读写权限即可；以后要用 Editorial Workflow 再加 Pull requests 权限）。令牌只保存在当前浏览器里
+   - **长期使用 OAuth**：按 [sveltia-cms-auth](https://github.com/sveltia/sveltia-cms-auth) 文档部署到 Cloudflare Workers，把地址填到 `config.yml` 里取消注释的 `base_url`，即可显示「使用 GitHub 登录」按钮
+
+### 内容结构
+
+- **文章**：管理 `.md` 文件，正文支持富文本 / 源码模式切换
+- **MDX 文章**：管理 `.mdx` 文件，正文强制为源码模式，保留 `<BiliVideo>` 等组件与 `import`
+- 两个集合的字段与 `src/content.config.ts` 对齐：标题、摘要、日期、分类（笔记 / 资源 / 作品）、标签、首页精选、草稿、首页短引言、正文
+- 图片上传到 `public/images/`，正文引用路径为 `/images/文件名`
+- 修改文章 slug 不会写入 Astro 未定义的 `aliases` 字段（`aliases_field: false`）
+- 后台界面语言自动跟随浏览器，也可以点右上角头像 → User Settings → Language 手动切换为中文（中国）
+
+### 注意
+
+- 后台页面已加 `noindex`，不会进入 sitemap、RSS 和 Pagefind 索引
+- 登录令牌 / OAuth 凭据不要写进仓库；`config.yml` 里只放仓库名和 OAuth 代理地址
+- Sveltia CMS 的脚本和语言包从 CDN 加载，需要能访问 `unpkg.com` / `cdn.jsdelivr.net`；需要完全离线时可改为 npm 自托管
 
 ## 搜索
 

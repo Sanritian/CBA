@@ -1,0 +1,152 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+# Sveltia CMS 配置：与 src/content.config.ts 的文章字段保持一致。
+# 线上使用前请确认 backend.repo 是你的 GitHub 仓库（owner/repo）。
+# 登录方式：可直接用 GitHub Access Token；长期使用建议部署 sveltia-cms-auth（Cloudflare Workers）
+# 并填写下面的 base_url，使用 GitHub OAuth 登录。
+
+backend:
+  name: github
+  repo: Sanritian/CBA
+  branch: main
+  # base_url: https://sveltia-cms-auth.<your-subdomain>.workers.dev
+  commit_messages:
+    create: '写文章：{{slug}}'
+    update: '更新文章：{{slug}}'
+    delete: '删除文章：{{slug}}'
+    uploadMedia: '上传图片：{{path}}'
+    updateMedia: '更新图片：{{path}}'
+    deleteMedia: '删除图片：{{path}}'
+
+site_url: https://cba.blog
+app_title: CBA.LI 内容管理
+
+# 图片上传到 public/images，正文里引用为 /images/文件名
+media_folder: public/images
+public_folder: /images
+
+collections:
+  - name: posts
+    label: 文章
+    label_singular: 文章
+    description: 普通 Markdown 文章（.md），支持富文本与源码模式切换。
+    folder: src/content/posts
+    extension: md
+    format: frontmatter
+    preview_path: '/posts/{{slug}}/'
+    aliases_field: false
+    slug:
+      hint: 文章文件名 / URL，建议用英文小写和短横线，例如 grid-as-interface；留空会自动按标题生成。
+    fields:
+      - name: title
+        label: 标题
+        widget: string
+        hint: 显示在文章页、列表和分享卡片中的标题。
+      - name: description
+        label: 摘要
+        widget: text
+        hint: 一句话摘要，用于列表、搜索和 RSS。
+      - name: date
+        label: 日期
+        widget: datetime
+        type: date
+        default: '{{now}}'
+        hint: 用于归档、排序和页面日期显示。
+      - name: category
+        label: 分类
+        widget: select
+        options:
+          - 笔记
+          - 资源
+          - 作品
+        default: 笔记
+      - name: tags
+        label: 标签
+        widget: list
+        required: false
+        default: []
+        hint: 每行一个标签，例如：网格、排版、CSS。
+      - name: featured
+        label: 首页精选
+        widget: boolean
+        required: false
+        default: false
+        hint: 开启后进入首页精选轮播。
+      - name: draft
+        label: 草稿
+        widget: boolean
+        required: false
+        default: false
+        hint: 开启后不会出现在任何列表、RSS 和搜索中。
+      - name: lead
+        label: 首页短引言
+        widget: text
+        required: false
+        hint: 可选，用于首页摘录与轮播摘要。
+      - name: body
+        label: 正文
+        widget: markdown
+        modes: [rich_text, raw]
+        hint: 支持 Markdown；图片上传后路径为 /images/文件名。
+
+  - name: posts_mdx
+    label: MDX 文章
+    label_singular: MDX 文章
+    description: 带 MDX 组件的文章（.mdx），适合插入 BiliVideo 等组件；正文强制使用源码模式，避免组件被编辑器改写。
+    folder: src/content/posts
+    extension: mdx
+    format: frontmatter
+    preview_path: '/posts/{{slug}}/'
+    aliases_field: false
+    slug:
+      hint: 文章文件名 / URL，建议用英文小写和短横线，例如 bili-video-test；留空会自动按标题生成。
+    fields:
+      - name: title
+        label: 标题
+        widget: string
+        hint: 显示在文章页、列表和分享卡片中的标题。
+      - name: description
+        label: 摘要
+        widget: text
+        hint: 一句话摘要，用于列表、搜索和 RSS。
+      - name: date
+        label: 日期
+        widget: datetime
+        type: date
+        default: '{{now}}'
+        hint: 用于归档、排序和页面日期显示。
+      - name: category
+        label: 分类
+        widget: select
+        options:
+          - 笔记
+          - 资源
+          - 作品
+        default: 笔记
+      - name: tags
+        label: 标签
+        widget: list
+        required: false
+        default: []
+        hint: 每行一个标签，例如：BiliURL、视频、Astro。
+      - name: featured
+        label: 首页精选
+        widget: boolean
+        required: false
+        default: false
+        hint: 开启后进入首页精选轮播。
+      - name: draft
+        label: 草稿
+        widget: boolean
+        required: false
+        default: false
+        hint: 开启后不会出现在任何列表、RSS 和搜索中。
+      - name: lead
+        label: 首页短引言
+        widget: text
+        required: false
+        hint: 可选，用于首页摘录与轮播摘要。
+      - name: body
+        label: 正文（MDX 源码）
+        widget: markdown
+        modes: [raw]
+        hint: 这里直接写 MDX 源码，保留 import 和组件标签。插入视频需在正文顶部写 import，然后使用 BiliVideo。
