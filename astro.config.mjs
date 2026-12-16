@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import mdx from '@astrojs/mdx';
 
 /**
  * 代码块不进入搜索索引：片段里全是语法高亮片段，
@@ -23,6 +24,7 @@ function rehypePagefindIgnore() {
 
 export default defineConfig({
   site: 'https://cba.blog',
+  integrations: [mdx()],
   markdown: {
     rehypePlugins: [rehypePagefindIgnore],
     shikiConfig: {

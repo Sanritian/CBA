@@ -1,0 +1,127 @@
+/* ============================================================
+   <BiliVideo>：文章内 B 站视频（BiliURL 302 直链）
+   ============================================================ */
+.prose .bili-video {
+  background: var(--code-bg);
+}
+.bili-video-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: var(--lh);
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--code-head);
+  color: var(--dim);
+}
+.bili-video-head .mono {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+.bili-video-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 10px/1 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--dim);
+  white-space: nowrap;
+  transition: color 0.25s;
+}
+.bili-video-link:hover {
+  color: var(--accent);
+}
+.bili-video-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #0b0b0b;
+}
+.bili-video-player {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+.bili-video-cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  border: 0;
+  background-color: var(--code-bg);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--soft);
+  text-align: center;
+  cursor: pointer;
+  transition: color 0.25s;
+}
+.bili-video-cover:hover {
+  color: var(--accent);
+}
+.bili-video-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  color: inherit;
+}
+.bili-video-play {
+  font-size: 14px;
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  color: inherit;
+}
+.bili-video-hint {
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  color: var(--dim);
+  transition: color 0.25s;
+}
+.bili-video-cover:hover .bili-video-hint {
+  color: var(--accent);
+}
+.bili-video-err {
+  display: none;
+  max-width: 90%;
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--error);
+}
+.bili-video.is-error .bili-video-hint {
+  display: none;
+}
+.bili-video.is-error .bili-video-err {
+  display: block;
+}
+.bili-video.is-playing .bili-video-cover {
+  display: none;
+}
+.prose .bili-video-cap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 0;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  font: 11px/1.6 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--dim);
+}
+.bili-video-cap b {
+  flex: none;
+  font-weight: 400;
+  color: var(--accent);
+}

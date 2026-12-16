@@ -53,3 +53,8 @@ export const BILIURL = {
   description:
     '面向自部署场景的 B 站视频直链解析服务。接收完整视频链接，解析可用直链并通过 302 跳转返回，适合接入自己的站点、播放器或自动化流程。',
 };
+
+/** <BiliVideo> 组件默认使用的 BiliURL 解析接口（可用 PUBLIC_BILI_VIDEO_API 覆盖） */
+const videoApiEnv = (import.meta.env.PUBLIC_BILI_VIDEO_API || '').trim();
+const biliUrlBase = BILIURL.apiBase ? `${BILIURL.apiBase}/biliapi` : '';
+export const BILI_VIDEO_API = videoApiEnv || biliUrlBase || 'https://bili-api.example.com/biliapi';

@@ -187,6 +187,44 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     });
   }
 
+  // <BiliVideo>：点击封面才触发 play()，由 BiliURL 解析 302 直链
+  document.addEventListener('click', function (e) {
+    var target = e.target;
+    if (!target || !target.closest) return;
+    var btn = target.closest('[data-bili-play]');
+    if (!btn) return;
+    var fig = btn.closest('[data-bili-video]');
+    var video = fig && $('video[data-bili-player]', fig);
+    if (!video) return;
+    fig.classList.remove('is-error');
+    try {
+      var p = video.play();
+      if (p && p.catch) {
+        p.catch(function () { fig.classList.add('is-error'); });
+      }
+    } catch (err) {
+      fig.classList.add('is-error');
+    }
+  });
+  document.addEventListener('play', function (e) {
+    var v = e.target;
+    if (!v || !v.matches || !v.matches('video[data-bili-player]')) return;
+    var fig = v.closest('[data-bili-video]');
+    if (fig) {
+      fig.classList.add('is-playing');
+      fig.classList.remove('is-error');
+    }
+  }, true);
+  document.addEventListener('error', function (e) {
+    var v = e.target;
+    if (!v || !v.matches || !v.matches('video[data-bili-player]')) return;
+    var fig = v.closest('[data-bili-video]');
+    if (fig) {
+      fig.classList.add('is-error');
+      fig.classList.remove('is-playing');
+    }
+  }, true);
+
   var G = {};
   var K = {};
   function refreshK() {
@@ -1351,7 +1389,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     // 正文基线：每格两行文字（--lh = u / 2），所有块的高度与间距都保持半格整数倍
     var lh = u / 2;
     // 图片 / 图注块补到半格整数倍，后续文字继续落在基线上
-    $$('.prose figure.img').forEach(function (el) {
+    $$('.prose figure.img, .prose .bili-video').forEach(function (el) {
       el.style.paddingBottom = '';
       var h = el.getBoundingClientRect().height;
       var rem = ((h % lh) + lh) % lh;
@@ -1370,7 +1408,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
         // 正文：文字块吸到半格基线，带边框 / 分隔线的块吸到整格线
         var pmt = px(getComputedStyle(el).marginTop);
         var ptop = box.top + scrollY;
-        var bordered = el.matches('h2, .code, figure.img, hr, table');
+        var bordered = el.matches('h2, .code, figure.img, .bili-video, hr, table');
         var grid = bordered ? u : lh;
         // 二级标题：至少空出一整格，并且顶线落在整格线上
         var target2 = el.matches('.prose h2')

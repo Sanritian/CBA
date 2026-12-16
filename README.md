@@ -163,6 +163,26 @@ export const GISCUS = {
 
 宣传页的布局由 `site.js` 的 `layoutApp()` 按整站列数分配，交互由 `initApp()` 在 `astro:page-load` 后初始化并跟随 `<ClientRouter />` 清理。
 
+## 文章内视频（BiliVideo）
+
+文章内容集合现在同时支持 `.md` 与 `.mdx`（`@astrojs/mdx`）。在 `.mdx` 里可以这样嵌入 B 站视频：
+
+```mdx
+import BiliVideo from '../../components/BiliVideo.astro';
+
+<BiliVideo
+  url="https://www.bilibili.com/video/BV1zs41147qk/"
+  caption="视频说明"
+/>
+```
+
+- 组件：`src/components/BiliVideo.astro`，样式在 `src/styles/bili-video.css`
+- 默认请求 `https://bili-api.example.com/biliapi?url=...`，可用组件 `api` 属性或环境变量 `PUBLIC_BILI_VIDEO_API` 覆盖
+- `page` 属性可指定分 P；默认 `preload="none"`，点击封面时才调用 `video.play()` 并触发 BiliURL 的 302 解析
+- 解析或播放失败会在封面内显示错误提示；右上角提供「在 B 站打开」外链
+- 示例文章：`src/content/posts/bili-video-test.mdx`
+- 注意：站点部署在 HTTPS 时，`BiliVideo` 使用的 BiliURL 接口也必须是 HTTPS，否则会被浏览器按混合内容拦截
+
 ## 部署
 
 `npm run build` 之后把 `dist/` 丢给任意静态托管（Cloudflare Pages、Vercel、Netlify、对象存储 + CDN 都可以）。

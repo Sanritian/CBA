@@ -1,0 +1,87 @@
+---
+import { Play, ExternalLink } from '@lucide/astro';
+import { BILI_VIDEO_API } from '../lib/site';
+import '../styles/bili-video.css';
+
+interface Props {
+  /** 完整 B 站视频链接，或包含 BV 号的链接 */
+  url: string;
+  /** 覆盖默认 BiliURL 解析接口（默认 https://.../biliapi） */
+  api?: string;
+  /** 分 P 序号；不传则使用链接里的 p 参数或第 1 P */
+  page?: number | string;
+  /** 视频标题，用于无障碍 */
+  title?: string;
+  /** 图注 */
+  caption?: string;
+  /** 封面图地址 */
+  poster?: string;
+  /** 视频预加载策略，默认点击封面后才请求解析 */
+  preload?: 'none' | 'metadata' | 'auto';
+  class?: string;
+}
+
+const { url, api, page, title = 'Bilibili 视频', caption, poster, preload = 'none', class: className } = Astro.props;
+const base = (api || BILI_VIDEO_API).replace(/\/+$/, '');
+
+let target = url.trim();
+if (page) {
+  try {
+    const u = new URL(target);
+    if (!u.searchParams.has('p')) u.searchParams.set('p', String(page));
+    target = u.href;
+  } catch (e) {}
+}
+const sep = base.includes('?') ? '&' : '?';
+const endpoint = `${base}${sep}url=${encodeURIComponent(target)}`;
+---
+
+<figure class:list={['b', 'bili-video', className]} data-bili-video>
+  <div class="bili-video-head">
+    <span class="mono">BILIBILI / VIDEO</span>
+    <a
+      class="bili-video-link"
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="在 B 站打开"
+      data-i18n-aria="bili.open"
+    >
+      <span data-i18n="bili.open">在 B 站打开</span>
+      <ExternalLink size={16} stroke-width={1.5} />
+    </a>
+  </div>
+  <div class="bili-video-stage">
+    <video
+      class="bili-video-player"
+      data-bili-player
+      controls
+      playsinline
+      preload={preload}
+      poster={poster}
+      src={endpoint}
+      title={title}
+    >
+      <span data-i18n="bili.unsupported">你的浏览器不支持 HTML5 视频。</span>
+      <a href={url} target="_blank" rel="noopener noreferrer" data-i18n="bili.fallback">在 B 站观看</a>
+    </video>
+    <button
+      class="bili-video-cover"
+      type="button"
+      data-bili-play
+      aria-label="播放视频"
+      data-i18n-aria="bili.play"
+    >
+      <span class="bili-video-icon"><Play size={16} stroke-width={1.5} /></span>
+      <span class="bili-video-play" data-i18n="bili.play">播放视频</span>
+      <span class="bili-video-hint mono" data-i18n="bili.hint">点击播放时由 BiliURL 解析直链</span>
+      <span class="bili-video-err mono" data-i18n="bili.error">视频解析失败，请检查 BiliURL 服务或网络</span>
+    </button>
+  </div>
+  {caption && (
+    <figcaption class="bili-video-cap">
+      <b>VIDEO</b>
+      <span>{caption}</span>
+    </figcaption>
+  )}
+</figure>
