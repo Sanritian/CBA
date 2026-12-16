@@ -72,6 +72,10 @@
 
   --u: 75px;
   --gut: 45px;
+  /* 右侧间隔里的迷你悬浮按钮（目录 / 返回顶部） */
+  --fab-w: clamp(18px, calc(var(--gut) - 4px), 28px);
+  --fab-h: 34px;
+  --fab-gap: 6px;
   --cols: 12;
   --rows: 10;
   --read: 9;
@@ -430,14 +434,15 @@ html[data-theme="light"] .logo-mark-light {
   color: var(--accent);
 }
 
-/* 返回顶部：所有端右下角 1 格按钮 */
+/* 返回顶部：右侧间隔里的迷你按钮，不占用内容格 */
 .top-btn {
   position: fixed;
-  right: var(--gut);
+  right: max(1px, calc((var(--gut) - var(--fab-w)) / 2));
   bottom: var(--corner-b, calc(var(--u) * 0.5));
   z-index: 29;
-  width: calc(var(--u) + 1px);
-  height: calc(var(--u) + 1px);
+  width: var(--fab-w);
+  height: var(--fab-h);
+  margin: 0;
   display: flex;
   align-items: center;
   justify-content: center;

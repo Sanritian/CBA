@@ -237,9 +237,3 @@
   background: var(--accent);
 }
 
-/* 窄屏：发现页底部多留两格，避免右下角目录 / 返回顶部按钮压住最后的偏好开关 */
-@media (max-width: 989px) {
-  .page-discover .disc-wrap {
-    padding-bottom: calc(var(--u) * 4);
-  }
-}
