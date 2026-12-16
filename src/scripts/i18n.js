@@ -228,6 +228,8 @@ export const MESSAGES = {
     // BiliVideo 视频组件
     'bili.play': '播放视频',
     'bili.error': '视频解析失败，请检查 BiliURL 服务或网络',
+    'bili.retry': '重新解析',
+    'bili.volume': '音量',
     'bili.open': '在 B 站打开',
     'bili.ctrlPlay': '播放',
     'bili.ctrlPause': '暂停',
@@ -512,6 +514,8 @@ export const MESSAGES = {
 
     'bili.play': 'Play video',
     'bili.error': 'Could not resolve the video. Check the BiliURL service or network',
+    'bili.retry': 'Retry',
+    'bili.volume': 'Volume',
     'bili.open': 'Open on Bilibili',
     'bili.ctrlPlay': 'Play',
     'bili.ctrlPause': 'Pause',

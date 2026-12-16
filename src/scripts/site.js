@@ -2087,8 +2087,10 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       var range = $('[data-bili-range]', fig);
       var curEl = $('[data-bili-cur]', fig);
       var durEl = $('[data-bili-dur]', fig);
+      var volRange = $('[data-bili-volume]', fig);
       var muteBtn = $('[data-bili-mute]', fig);
       var fsBtn = $('[data-bili-fullscreen]', fig);
+      var lastVol = 1;
 
       function fmt(sec) {
         if (!isFinite(sec) || sec < 0) sec = 0;
@@ -2102,18 +2104,27 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
         btn.setAttribute('aria-label', t(key));
         btn.setAttribute('title', t(key));
       }
+      function syncErrorUi() {
+        var err = fig.classList.contains('is-error');
+        setBtnLabel(cover, err ? 'bili.retry' : 'bili.play');
+      }
       function syncPlay() {
         var playing = !video.paused && !video.ended;
         fig.classList.toggle('is-playing', playing);
         if (playing) {
           fig.classList.add('is-started');
-          fig.classList.remove('is-error');
+          if (fig.classList.contains('is-error')) {
+            fig.classList.remove('is-error');
+            syncErrorUi();
+          }
         }
         setBtnLabel(toggle, playing ? 'bili.ctrlPause' : 'bili.ctrlPlay');
       }
       function syncMute() {
         var muted = video.muted || video.volume === 0;
         fig.classList.toggle('is-muted', muted);
+        if (!muted && video.volume > 0) lastVol = video.volume;
+        if (volRange) volRange.value = muted ? '0' : String(Math.round(video.volume * 100));
         setBtnLabel(muteBtn, muted ? 'bili.unmute' : 'bili.mute');
       }
       function syncFull() {
@@ -2121,18 +2132,26 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
         fig.classList.toggle('is-fullscreen', on);
         setBtnLabel(fsBtn, on ? 'bili.exitFullscreen' : 'bili.fullscreen');
       }
-      function tryPlay() {
+      function tryPlay(retry) {
         fig.classList.remove('is-error');
+        syncErrorUi();
+        if (retry) {
+          try { video.load(); } catch (e) {}
+        }
         var p;
         try {
           p = video.play();
         } catch (e) {
           fig.classList.add('is-error');
+          syncErrorUi();
           return;
         }
         if (p && p.catch) {
           p.catch(function () {
-            if (video.error || video.networkState === 3) fig.classList.add('is-error');
+            if (video.error || video.networkState === 3) {
+              fig.classList.add('is-error');
+              syncErrorUi();
+            }
             syncPlay();
           });
         }
@@ -2144,7 +2163,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
 
       if (cover) {
         cover.addEventListener('click', function () {
-          tryPlay();
+          tryPlay(fig.classList.contains('is-error'));
         });
       }
       if (toggle) toggle.addEventListener('click', togglePlay);
@@ -2167,9 +2186,24 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
           if (curEl) curEl.textContent = fmt(video.currentTime);
         });
       }
+      if (volRange) {
+        volRange.addEventListener('input', function () {
+          var v = Number(volRange.value) / 100;
+          if (v > 0 && video.muted) video.muted = false;
+          video.volume = v;
+          if (v > 0) lastVol = v;
+          syncMute();
+        });
+      }
       if (muteBtn) {
         muteBtn.addEventListener('click', function () {
-          video.muted = !video.muted;
+          if (video.muted || video.volume === 0) {
+            video.muted = false;
+            if (video.volume === 0) video.volume = lastVol > 0 ? lastVol : 0.6;
+          } else {
+            lastVol = video.volume;
+            video.muted = true;
+          }
           syncMute();
         });
       }
@@ -2203,10 +2237,12 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
         fig.classList.add('is-error');
         fig.classList.remove('is-playing');
         syncPlay();
+        syncErrorUi();
       });
       syncPlay();
       syncMute();
       syncFull();
+      syncErrorUi();
     });
   }
 

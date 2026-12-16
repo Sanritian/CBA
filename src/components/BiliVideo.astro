@@ -1,5 +1,5 @@
 ---
-import { Play, Pause, ExternalLink, Volume2, VolumeX, Maximize, Minimize } from '@lucide/astro';
+import { Play, Pause, ExternalLink, Volume2, VolumeX, Maximize, Minimize, RotateCw } from '@lucide/astro';
 import { BILI_VIDEO_API } from '../lib/site';
 import '../styles/bili-video.css';
 
@@ -73,6 +73,10 @@ const endpoint = `${base}${sep}url=${encodeURIComponent(target)}`;
     >
       <span class="bili-video-icon"><Play size={56} stroke-width={1} /></span>
       <span class="bili-video-err mono" data-i18n="bili.error">视频解析失败，请检查 BiliURL 服务或网络</span>
+      <span class="bili-video-retry">
+        <RotateCw size={16} stroke-width={1.5} />
+        <span data-i18n="bili.retry">重新解析</span>
+      </span>
     </button>
     <div class="bili-video-controls" data-bili-controls>
       <button
@@ -99,6 +103,17 @@ const endpoint = `${base}${sep}url=${encodeURIComponent(target)}`;
         data-bili-range
       />
       <span class="bili-time mono"><span data-bili-cur>0:00</span> / <span data-bili-dur>0:00</span></span>
+      <input
+        class="bili-range bili-vol-range"
+        type="range"
+        min="0"
+        max="100"
+        step="1"
+        value="100"
+        aria-label="音量"
+        data-i18n-aria="bili.volume"
+        data-bili-volume
+      />
       <button
         class="bili-ctrl"
         type="button"
