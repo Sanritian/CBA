@@ -20,6 +20,7 @@ const i = posts.findIndex((p) => p.id === post.id);
 const prev = i > 0 ? posts[i - 1] : null;
 const next = i < posts.length - 1 ? posts[i + 1] : null;
 const chars = (post.body || '').replace(/\s/g, '').length;
+const giscusReady = Boolean(GISCUS.repo && GISCUS.repoId && GISCUS.categoryId);
 
 // 相关文章：标签重合优先，同分类其次，最后按日期
 const related = posts
@@ -220,6 +221,7 @@ const jsonLd = {
         <div
           class="giscus"
           data-giscus
+          data-giscus-ready={giscusReady ? '1' : '0'}
           data-repo={GISCUS.repo}
           data-repo-id={GISCUS.repoId}
           data-category={GISCUS.category}
@@ -231,7 +233,7 @@ const jsonLd = {
           data-input-position={GISCUS.inputPosition}
           data-lang={GISCUS.lang}
         >
-          {!GISCUS.repo && (
+          {!giscusReady && (
             <p class="c-note">
               <span data-i18n="post.commentsNote1">评论还没有接上。在</span>
               <code data-i18n="post.commentsNoteCode">src/lib/site.ts</code>

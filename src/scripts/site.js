@@ -1502,7 +1502,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
   /* ---------------- Giscus 评论 ---------------- */
   function initGiscus() {
     var giscusBox = $('[data-giscus]');
-    if (!giscusBox || !giscusBox.dataset.repo) return;
+    if (!giscusBox || giscusBox.dataset.giscusReady !== '1') return;
     var gs = document.createElement('script');
     gs.src = 'https://giscus.app/client.js';
     gs.async = true;

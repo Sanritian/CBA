@@ -20,9 +20,9 @@ export const SITE = {
  * 参数在 https://giscus.app 选完仓库后复制。
  */
 export const GISCUS = {
-  repo: '',
-  repoId: '',
-  category: 'Announcements',
+  repo: 'Sanritian/CBA',
+  repoId: 'R_kgDOWVbjnA',
+  category: 'Comments',
   categoryId: '',
   mapping: 'pathname',
   strict: '0',
