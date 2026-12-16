@@ -63,6 +63,8 @@ lead: 首页摘录与轮播摘要用的短引言（可选）
 
 访问地址：`/admin/` 或 `/admin/index.html`。
 
+后台字体（Source Sans 3 / Noto Mono / Material Symbols 图标）放在 `public/admin/fonts/`，由 `index.html` 覆盖 Sveltia 默认的字体变量。Sveltia 原生从 `cdn.jsdelivr.net` 拉字体，国内网络常被重置，图标会退化成 `add`、`edit`、`bookmark_manager` 这样的文字，整个界面看起来错乱；改为本地字体后不再依赖该 CDN。
+
 ### 本地使用
 
 只要本地有 Git 仓库和 Chromium 浏览器（Chrome / Edge / Brave），不需要任何登录配置：
@@ -95,7 +97,8 @@ npm run dev
 
 - 后台页面已加 `noindex`，不会进入 sitemap、RSS 和 Pagefind 索引
 - 登录令牌 / OAuth 凭据不要写进仓库；`config.yml` 里只放仓库名和 OAuth 代理地址
-- Sveltia CMS 的脚本和语言包从 CDN 加载，需要能访问 `unpkg.com` / `cdn.jsdelivr.net`；需要完全离线时可改为 npm 自托管
+- Sveltia CMS 的脚本、中文语言包、代码高亮等按需 chunk 仍从 `unpkg.com` 加载（字体已本地化），需要能访问 `unpkg.com`；网络不通时后台会一直空白，可把 `@sveltia/cms` 装成本地依赖再改成同源路径
+- 如果图标显示成 `add` / `edit` 之类的文字，说明图标字体没加载成功：检查 `/admin/fonts/material-symbols-outlined.woff2` 是否可访问（部署时 `public/admin/` 会原样复制到 `/admin/`）
 
 ## 搜索
 
