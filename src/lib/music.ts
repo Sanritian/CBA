@@ -17,10 +17,10 @@ export const TRACKS: Track[] = [
 ];
 
 export const METING = {
-  api: (import.meta.env.PUBLIC_METING_API || '').trim().replace(/\/+$/, ''),
+  api: (import.meta.env.PUBLIC_METING_API || 'https://music-api.kzmqvq.com/api').trim().replace(/\/+$/, ''),
   server: (import.meta.env.PUBLIC_METING_SERVER || 'netease').trim(),
   type: (import.meta.env.PUBLIC_METING_TYPE || 'playlist').trim(),
-  id: (import.meta.env.PUBLIC_METING_ID || '').trim(),
+  id: (import.meta.env.PUBLIC_METING_ID || '7783760543').trim(),
   auth: (import.meta.env.PUBLIC_METING_AUTH || '').trim(),
 };
 
