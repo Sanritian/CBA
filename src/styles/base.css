@@ -706,7 +706,7 @@ html[data-theme="light"] {
     display: none;
   }
   .search-btn {
-    grid-area: 1 / -3 / 2 / -1;
+    grid-area: 1 / -2 / 2 / -1;
   }
   /* 有返回按钮的页面：logo 让出一格 */
   .bar .back {
