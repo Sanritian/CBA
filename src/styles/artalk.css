@@ -243,8 +243,14 @@
   cursor: pointer;
   transition: color 0.2s;
 }
-.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-plug-btn svg {
+.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-plug-btn:first-child svg {
   display: none;
+}
+.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-plug-btn:nth-child(2) svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
 }
 .comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-plug-btn i {
   display: inline-flex;
@@ -254,7 +260,7 @@
   height: 16px;
   color: inherit;
 }
-.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-plug-btn i::before {
+.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-plug-btn:first-child i::before {
   content: "";
   display: block;
   width: 16px;
@@ -263,11 +269,8 @@
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M8 14s1.5 2 4 2 4-2 4-2'/%3E%3Cline x1='9' x2='9.01' y1='9' y2='9'/%3E%3Cline x1='15' x2='15.01' y1='9' y2='9'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M8 14s1.5 2 4 2 4-2 4-2'/%3E%3Cline x1='9' x2='9.01' y1='9' y2='9'/%3E%3Cline x1='15' x2='15.01' y1='9' y2='9'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
 }
-.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-plug-btn:nth-child(2) i::before,
-.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-plug-btn i[aria-label="预览"]::before,
-.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-plug-btn i[aria-label="Preview"]::before {
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-plug-btn:nth-child(2) i::before {
+  display: none;
 }
 .comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-state-btn {
   display: inline-flex;

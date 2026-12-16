@@ -36,6 +36,15 @@ export function updateArtalkTheme() {
   if (instance) instance.setDarkMode(isDark());
 }
 
+function syncCommentCount(el) {
+  if (!el) return;
+  var target = el.closest('.comments') && el.closest('.comments').querySelector('[data-artalk-count]');
+  var num = el.querySelector('.atk-comment-count-num');
+  if (!target || !num) return;
+  var text = (num.textContent || '').trim();
+  if (/^\d+$/.test(text) && target.textContent !== text) target.textContent = text;
+}
+
 function labelToolbar(el) {
   if (!el) return;
   var bottom = el.querySelector('.atk-main-editor .atk-bottom');
@@ -70,6 +79,7 @@ function placeToolbar(el) {
   // 把工具栏搬进输入框底部，让它看起来贴在 textarea 里
   if (bottom.parentElement !== wrap) wrap.appendChild(bottom);
   labelToolbar(el);
+  syncCommentCount(el);
   scheduleCommentSnap(el);
 }
 
@@ -118,6 +128,7 @@ export function initArtalk() {
     el: el,
     server: ARTALK.server,
     site: ARTALK.site,
+    countEl: '[data-artalk-count]',
     pageKey: el.dataset.pageKey || location.pathname,
     pageTitle: el.dataset.pageTitle || document.title,
     locale: en ? 'en-US' : 'zh-CN',
@@ -137,6 +148,7 @@ export function initArtalk() {
   toolbarObserver = new MutationObserver(function () {
     placeToolbar(el);
     labelToolbar(el);
+    syncCommentCount(el);
   });
   toolbarObserver.observe(el, { childList: true, subtree: true });
   if (typeof ResizeObserver !== 'undefined') {
