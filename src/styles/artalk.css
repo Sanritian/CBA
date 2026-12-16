@@ -147,9 +147,9 @@
 .comments .artalk-host.artalk .atk-main-editor > .atk-textarea-wrap > .atk-textarea {
   display: block;
   width: 100%;
-  min-height: 112px;
+  min-height: 148px;
   margin: 0;
-  padding: 16px 14px;
+  padding: 16px 14px 50px;
   border: 0;
   border-radius: 0;
   outline: none;
@@ -157,9 +157,9 @@
   color: var(--text);
   font: 400 15px/1.8 var(--font);
   letter-spacing: 0.005em;
-  resize: vertical;
+  resize: none;
   box-shadow: none;
-  overflow: auto;
+  overflow-y: auto;
 }
 .comments .artalk-host.artalk .atk-main-editor > .atk-textarea-wrap > .atk-textarea::placeholder {
   color: var(--dim);
@@ -193,58 +193,68 @@
   font-size: 15px;
   line-height: 1.75;
 }
-.comments .artalk-host.artalk .atk-main-editor > .atk-bottom {
+.comments .artalk-host.artalk .atk-main-editor .atk-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 44px;
-  padding: 8px 14px;
-  border-top: 1px solid var(--line);
+  min-height: 40px;
+  padding: 6px 10px 8px;
+  border-top: 0;
+  background: transparent;
+  pointer-events: none;
 }
-.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-item {
+.comments .artalk-host.artalk .atk-main-editor .atk-bottom > * {
+  pointer-events: auto;
+}
+.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 4px;
 }
-.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-plug-btn-wrap {
+.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-plug-btn-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
+  gap: 4px;
 }
-.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-plug-btn-wrap::after {
-  content: "Markdown";
-  margin-left: 2px;
-  color: var(--dim);
-  font: 400 9.5px/1 var(--mono);
-  letter-spacing: 0.06em;
-  opacity: 0.7;
-}
-.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-plug-btn {
+.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-plug-btn {
   display: inline-flex;
   align-items: center;
-  height: 26px;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
   margin-right: 0 !important;
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--dim);
-  font: 400 11px/1 var(--mono);
-  letter-spacing: 0.04em;
   cursor: pointer;
   transition: color 0.2s;
 }
-.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-plug-btn svg {
+.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-plug-btn svg {
   display: none;
 }
-.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-plug-btn i {
+.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-plug-btn i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
   color: inherit;
 }
-.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-plug-btn i::before {
-  content: attr(aria-label);
-  font: inherit;
-  letter-spacing: inherit;
+.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-plug-btn i::before {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M8 14s1.5 2 4 2 4-2 4-2'/%3E%3Cline x1='9' x2='9.01' y1='9' y2='9'/%3E%3Cline x1='15' x2='15.01' y1='9' y2='9'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M8 14s1.5 2 4 2 4-2 4-2'/%3E%3Cline x1='9' x2='9.01' y1='9' y2='9'/%3E%3Cline x1='15' x2='15.01' y1='9' y2='9'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
 }
-.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-state-btn {
+.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-state-btn {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -258,58 +268,71 @@
   letter-spacing: 0.02em;
   overflow: visible;
 }
-.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-state-btn .atk-text-wrap {
+.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-state-btn .atk-text-wrap {
   display: inline;
   max-width: none;
   padding: 0;
   color: var(--muted);
 }
-.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-state-btn .atk-cancel {
+.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-state-btn .atk-cancel {
   height: auto;
   padding: 0 2px;
   background: transparent;
   color: var(--dim);
   font-weight: 400;
 }
-.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-state-btn .atk-cancel:hover {
+.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-state-btn .atk-cancel:hover {
   background: transparent;
   color: var(--accent);
 }
-.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-plug-btn.active,
-.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-plug-btn:hover {
+.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-plug-btn.active,
+.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-plug-btn:hover {
   color: var(--accent);
 }
-.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-state-wrap {
+.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-state-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   color: var(--dim);
   font: 400 10.5px/1.4 var(--mono);
   letter-spacing: 0.02em;
 }
-.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-send-btn {
+.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-send-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
   min-width: 0;
-  height: auto;
   margin: 0;
-  padding: 8px 14px;
-  border: 1px solid var(--line);
+  padding: 0;
+  border: 0;
   border-radius: 0;
   background: transparent;
   color: var(--text);
-  font: 400 11px/1.2 var(--mono);
-  letter-spacing: 0.04em;
+  font-size: 0 !important;
+  line-height: 0;
   cursor: pointer;
-  transition: color 0.2s, border-color 0.2s;
+  transition: color 0.2s;
 }
-.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-send-btn:hover {
-  border-color: var(--line);
+.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-send-btn::before {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z'/%3E%3Cpath d='m21.854 2.147-10.94 10.939'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z'/%3E%3Cpath d='m21.854 2.147-10.94 10.939'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+}
+.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-send-btn:hover {
+  border: 0;
   background: transparent;
   color: var(--accent);
 }
-.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-send-btn:active {
+.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-send-btn:active {
   opacity: 1;
 }
-.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-send-btn:disabled {
+.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-send-btn:disabled {
   color: var(--dim);
   cursor: not-allowed;
 }
@@ -556,9 +579,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 44px;
-  padding: 0 14px;
-  border-bottom: 1px solid var(--line);
+  min-height: 0;
+  padding: 10px 14px 2px;
+  border-bottom: 0;
   background: transparent;
 }
 .comments .artalk-host.artalk .atk-list-header .atk-comment-count {
@@ -646,7 +669,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 128px;
+  height: 112px;
   padding: 0 14px;
   color: var(--dim);
   font: 400 11px/1.6 var(--mono);
@@ -967,14 +990,14 @@
     font-size: 10.5px;
   }
   .comments .artalk-host.artalk .atk-main-editor > .atk-textarea-wrap > .atk-textarea {
-    padding: 14px 12px;
+    padding: 14px 12px 48px;
     font-size: 14.5px;
   }
-  .comments .artalk-host.artalk .atk-main-editor > .atk-bottom {
-    padding: 8px 12px;
+  .comments .artalk-host.artalk .atk-main-editor .atk-bottom {
+    padding: 6px 8px 8px;
   }
   .comments .artalk-host.artalk .atk-list-header {
-    padding: 0 12px;
+    padding: 10px 12px 2px;
   }
   .comments .artalk-host.artalk .atk-comment {
     gap: 10px;
