@@ -596,14 +596,7 @@
   background: transparent;
 }
 .comments .artalk-host.artalk .atk-list-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: var(--u);
-  min-height: var(--u);
-  padding: 0 14px;
-  border-bottom: 0;
-  background: transparent;
+  display: none;
 }
 .comments .artalk-host.artalk .atk-list-header .atk-comment-count {
   position: relative;
