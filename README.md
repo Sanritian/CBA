@@ -118,6 +118,7 @@ export const GISCUS = {
   没有就用系统偏好，避免刷新闪白 / 闪黑
 - 在发现页「06 偏好」里切换明暗主题与配色；顶栏不再放主题按钮，后续可在偏好区继续追加开关
 - 配色有 4 套：青绿（默认）、琥珀、靛蓝、玫瑰，每套都包含深色与浅色两版；存入 `localStorage` 的 `cba-palette`，切换后同步 `<meta name="theme-color">`、代码高亮、粒子球颜色和顶栏 Logo 强调色（Logo 由两张透明蒙版按 `--accent` / `--text` 实时着色）
+- 界面支持中 / 英双语：在发现页「06 偏好 → 语言」切换，存入 `localStorage` 的 `cba-lang`；字典在 `src/scripts/i18n.js`，通过 `data-i18n` / `data-i18n-aria` / `data-i18n-title` / `data-i18n-placeholder` / `data-i18n-cat` 与 `data-i18n-vars` 切换文案，兼容 `<ClientRouter />`；文章正文保持原语言，界面、首页、发现、归档、分类、标签、搜索、文章页控件和 BiliURL 宣传页均已翻译；首屏内联脚本提前设置 `data-lang`，英文模式用 `i18n-wait` 避免中文闪屏
 - 首页预览卡、灯箱固定为深色；代码块跟随主题切换（浅色主题为浅纸底 + 青 / 琥珀语法色，深色主题为深底 + 同色系高亮）
 - 新增颜色别直接写死，优先用 `--text` / `--line` / `--tint-*` 等语义 token
 

@@ -1,3 +1,5 @@
+import { t, catLabel } from './i18n.js';
+
 /* ============================================================
    搜索：Pagefind 运行时 API + 与站点同款的列表排版
    任意带 [data-search-root] 的容器都可以初始化一份搜索：
@@ -9,6 +11,7 @@
   'use strict';
 
   var pf = null;
+  var instances = [];
 
   function load() {
     if (pf) return pf;
@@ -39,16 +42,16 @@
       if (clearBtn) clearBtn.hidden = !input.value;
     }
 
-    function showEmpty(message, query) {
+    function showEmpty(query) {
       empty.hidden = false;
       empty.textContent = '';
       var span = document.createElement('span');
-      span.textContent = message;
+      span.textContent = t('search.notFound');
       empty.appendChild(span);
       if (query) {
         empty.appendChild(document.createTextNode(' '));
         var b = document.createElement('b');
-        b.textContent = '「' + query + '」';
+        b.textContent = t('search.quote', { q: query });
         empty.appendChild(b);
       }
     }
@@ -114,7 +117,7 @@
 
         var m = document.createElement('span');
         m.className = 's-meta';
-        m.textContent = [d.meta.category, d.meta.date].filter(Boolean).join(' · ');
+        m.textContent = [d.meta.category ? catLabel(d.meta.category) : '', d.meta.date].filter(Boolean).join(' · ');
 
         var t = document.createElement('strong');
         t.textContent = d.meta.title || d.url;
@@ -152,11 +155,11 @@
       if (isFloat) fitFloat();
 
       if (!q) {
-        meta.textContent = '输入关键词开始搜索';
+        meta.textContent = t('search.prompt');
         return;
       }
 
-      meta.textContent = '搜索中…';
+      meta.textContent = t('search.searching');
       load()
         .then(function (api) {
           return api.search(q);
@@ -167,26 +170,27 @@
           return Promise.all(res.results.slice(0, 20).map(function (r) { return r.data(); })).then(function (rows) {
             if (my !== seq) return;
             if (!rows.length) {
-              meta.textContent = '0 条结果';
-              showEmpty('没有找到', q);
+              meta.textContent = t('search.resultsZero');
+              showEmpty(q);
               if (isFloat) fitFloat();
               return;
             }
-            meta.textContent = total + ' 条结果' + (total > rows.length ? ' · 显示前 ' + rows.length + ' 条' : '');
+            var label = total === 1 ? t('search.resultsOne') : t('search.results', { n: total });
+            meta.textContent = label + (total > rows.length ? t('search.showing', { n: rows.length }) : '');
             render(rows);
           });
         })
         .catch(function () {
           if (my !== seq) return;
-          meta.textContent = '索引不可用';
+          meta.textContent = t('search.unavailable');
           empty.hidden = false;
           empty.textContent = '';
           var p1 = document.createElement('span');
-          p1.textContent = '搜索索引还没有生成。开发模式下请先运行';
+          p1.textContent = t('search.indexMissing1');
           var code = document.createElement('code');
           code.textContent = 'npm run build';
           var p2 = document.createElement('span');
-          p2.textContent = '，再用 preview 打开；部署时构建脚本会自动生成索引。';
+          p2.textContent = t('search.indexMissing2');
           empty.appendChild(p1);
           empty.appendChild(code);
           empty.appendChild(p2);
@@ -247,24 +251,35 @@
     }
 
     return {
+      root: root,
       focus: function () { input.focus(); },
       fit: function () {
         alignFloat();
         fitFloat();
+      },
+      refresh: function () {
+        run(input.value);
       }
     };
   }
 
   function scan() {
+    instances = instances.filter(function (inst) { return inst && inst.root && inst.root.isConnected; });
     var list = Array.prototype.slice.call(document.querySelectorAll('[data-search-root]'));
     list.forEach(function (root) {
       if (root.dataset.searchReady === '1') return;
       root.dataset.searchReady = '1';
       var isFloat = !!root.closest('.search-float');
       var inst = init(root, isFloat);
+      if (inst) instances.push(inst);
       if (isFloat && inst) window.__searchFloat = inst;
     });
   }
   scan();
   document.addEventListener('astro:page-load', scan);
+  document.addEventListener('cba:langchange', function () {
+    instances.forEach(function (inst) {
+      if (inst && inst.root && inst.root.isConnected) inst.refresh();
+    });
+  });
 })();

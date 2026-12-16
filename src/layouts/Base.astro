@@ -23,6 +23,11 @@ interface Props {
   noindex?: boolean;
   /** 不进入 Pagefind 全文索引（列表页、首页） */
   skipIndex?: boolean;
+  /** 浏览器标签标题的 i18n key（不传则保持 title 原样） */
+  titleKey?: string;
+  titleVars?: Record<string, string | number>;
+  /** 分类页等动态标题里的分类名，运行时翻译 */
+  titleCat?: string;
   article?: { published: string; section?: string; tags?: string[] };
 }
 
@@ -38,6 +43,9 @@ const {
   noindex = false,
   skipIndex = false,
   article,
+  titleKey,
+  titleVars,
+  titleCat,
 } = Astro.props;
 
 const fullTitle = title ? `${title} · ${SITE.name}` : SITE.title;
@@ -66,7 +74,15 @@ const defaultLd = {
 const ld = jsonLd ?? defaultLd;
 ---
 <!doctype html>
-<html lang="zh-CN" data-intro={intro ? '1' : '0'} data-palette="teal">
+<html
+  lang="zh-CN"
+  data-intro={intro ? '1' : '0'}
+  data-palette="teal"
+  data-lang="zh"
+  data-title-key={titleKey}
+  data-title-vars={titleVars ? JSON.stringify(titleVars) : undefined}
+  data-title-cat={titleCat}
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -133,6 +149,14 @@ const ld = jsonLd ?? defaultLd;
         if (!PAL_BG[pal]) pal = 'teal';
         r.dataset.theme = theme;
         r.dataset.palette = pal;
+        var lang = 'zh';
+        try {
+          lang = localStorage.getItem('cba-lang') || 'zh';
+        } catch (e) {}
+        if (lang !== 'en') lang = 'zh';
+        r.dataset.lang = lang;
+        r.lang = lang === 'en' ? 'en' : 'zh-CN';
+        if (lang === 'en') r.classList.add('i18n-wait');
         var tc = document.querySelector('[data-theme-color]');
         if (tc) tc.setAttribute('content', PAL_BG[pal][theme]);
 
@@ -146,18 +170,18 @@ const ld = jsonLd ?? defaultLd;
     </script>
   </head>
   <body class={bodyClass} data-pagefind-ignore={skipIndex ? '' : undefined}>
-    <a class="skip" href="#main">跳到正文</a>
+    <a class="skip" href="#main" data-i18n="a11y.skip">跳到正文</a>
     {intro && <Intro />}
     <canvas class="orb" aria-hidden="true" transition:persist="site-orb"></canvas>
     <Header back={back} />
-    <button class="b top-btn" type="button" data-to-top aria-label="返回顶部" title="返回顶部" transition:persist="site-top">
+    <button class="b top-btn" type="button" data-to-top aria-label="返回顶部" title="返回顶部" data-i18n-aria="nav.top" data-i18n-title="nav.top" transition:persist="site-top">
       <ArrowUp size={16} stroke-width={1.5} />
     </button>
     <div id="page">
       <slot />
     </div>
-    <div class="lightbox" hidden role="dialog" aria-modal="true" aria-label="查看大图" transition:persist="site-lightbox">
-      <button class="lb-close" type="button" aria-label="关闭">
+    <div class="lightbox" hidden role="dialog" aria-modal="true" aria-label="查看大图" data-i18n-aria="a11y.lightbox" transition:persist="site-lightbox">
+      <button class="lb-close" type="button" aria-label="关闭" data-i18n-aria="a11y.close">
         <X size={16} stroke-width={1.5} />
       </button>
       <figure><img alt="" /><figcaption hidden></figcaption></figure>

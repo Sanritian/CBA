@@ -148,6 +148,9 @@ html[data-palette="rose"] {
 [hidden] {
   display: none !important;
 }
+html.i18n-wait body {
+  visibility: hidden;
+}
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;

@@ -85,6 +85,8 @@ const jsonLd = {
       aria-expanded="false"
       aria-label="打开文章目录"
       title="文章目录"
+      data-i18n-aria="toc.openArticleAria"
+      data-i18n-title="toc.articleTitle"
     >
       <List size={16} stroke-width={1.5} />
     </button>
@@ -96,7 +98,7 @@ const jsonLd = {
       <header class="a-hero">
         <div class="a-hero-in">
           <p class="label a-kicker">
-            <b data-pagefind-meta="category">{post.data.category}</b>
+            <b data-pagefind-meta="category" data-i18n-cat={post.data.category}>{post.data.category}</b>
             <span data-pagefind-meta={`tags:${post.data.tags.join(' ')}`}>
               {post.data.tags.slice(0, 2).map((t) => `#${t}`).join(' ')}
             </span>
@@ -105,9 +107,9 @@ const jsonLd = {
 
           <div class="a-meta">
             <span data-pagefind-meta="date"><b>{fmtDate(post.data.date)}</b></span>
-            <span>约 {readingTime(post.body)} 分钟</span>
-            <span>{chars} 字</span>
-            <span>{SITE.author}</span>
+            <span data-i18n="unit.approxMinutes" data-i18n-vars={JSON.stringify({ n: readingTime(post.body) })}>约 {readingTime(post.body)} 分钟</span>
+            <span data-i18n="unit.chars" data-i18n-vars={JSON.stringify({ n: chars })}>{chars} 字</span>
+            <span data-i18n="site.author">{SITE.author}</span>
           </div>
 
           <div
@@ -122,8 +124,8 @@ const jsonLd = {
       </header>
 
       <div class="a-wrap g12">
-        <aside class="toc" id="toc" aria-label="目录" data-pagefind-ignore>
-          <p class="toc-h">目录 / {toc.length}</p>
+        <aside class="toc" id="toc" aria-label="目录" data-i18n-aria="toc.aria" data-pagefind-ignore>
+          <p class="toc-h" data-i18n="toc.count" data-i18n-vars={JSON.stringify({ n: toc.length })}>目录 / {toc.length}</p>
           <ol>
             {toc.map((h, n) => (
               <li class:list={[{ 'toc-3': h.depth === 3 }]}>
@@ -152,40 +154,40 @@ const jsonLd = {
         </div>
 
         <div class="a-share">
-          <span class="mono">分享</span>
-          <a class="b chip" href={weibo} target="_blank" rel="noopener noreferrer" aria-label="分享到微博" title="分享到微博">
+          <span class="mono" data-i18n="post.share">分享</span>
+          <a class="b chip" href={weibo} target="_blank" rel="noopener noreferrer" aria-label="分享到微博" title="分享到微博" data-i18n-aria="post.shareWeibo" data-i18n-title="post.shareWeibo">
             <MessageCircle size={16} stroke-width={1.5} />
           </a>
-          <a class="b chip" href={x} target="_blank" rel="noopener noreferrer" aria-label="分享到 X" title="分享到 X">
+          <a class="b chip" href={x} target="_blank" rel="noopener noreferrer" aria-label="分享到 X" title="分享到 X" data-i18n-aria="post.shareX" data-i18n-title="post.shareX">
             <Share2 size={16} stroke-width={1.5} />
           </a>
-          <button class="b chip" type="button" data-share-copy aria-label="复制本文链接" title="复制链接">
+          <button class="b chip" type="button" data-share-copy aria-label="复制本文链接" title="复制链接" data-i18n-aria="post.copyLink" data-i18n-title="post.copyTitle">
             <Link size={16} stroke-width={1.5} />
           </button>
         </div>
       </div>
 
-      <nav class="pn" aria-label="上下篇">
+      <nav class="pn" aria-label="上下篇" data-i18n-aria="post.pnAria">
         {prev ? (
           <a class="b pn-prev" href={`/posts/${prev.id}`}>
-            <span class="mono"><ArrowLeft size={16} stroke-width={1.5} />上一篇</span>
+            <span class="mono"><ArrowLeft size={16} stroke-width={1.5} /><span data-i18n="post.prev">上一篇</span></span>
             <strong>{prev.data.title}</strong>
           </a>
         ) : (
           <span class="b pn-prev pn-none">
-            <span class="mono"><ArrowLeft size={16} stroke-width={1.5} />上一篇</span>
-            <strong>这是最早的一篇</strong>
+            <span class="mono"><ArrowLeft size={16} stroke-width={1.5} /><span data-i18n="post.prev">上一篇</span></span>
+            <strong data-i18n="post.first">这是最早的一篇</strong>
           </span>
         )}
         {next ? (
           <a class="b pn-next" href={`/posts/${next.id}`}>
-            <span class="mono">下一篇<ArrowRight size={16} stroke-width={1.5} /></span>
+            <span class="mono"><span data-i18n="post.next">下一篇</span><ArrowRight size={16} stroke-width={1.5} /></span>
             <strong>{next.data.title}</strong>
           </a>
         ) : (
           <span class="b pn-next pn-none">
-            <span class="mono">下一篇<ArrowRight size={16} stroke-width={1.5} /></span>
-            <strong>这是最新的一篇</strong>
+            <span class="mono"><span data-i18n="post.next">下一篇</span><ArrowRight size={16} stroke-width={1.5} /></span>
+            <strong data-i18n="post.latest">这是最新的一篇</strong>
           </span>
         )}
       </nav>
@@ -194,13 +196,13 @@ const jsonLd = {
     {related.length > 0 && (
       <section class="rel g12" aria-labelledby="rel-h" data-pagefind-ignore>
         <div class="rel-h">
-          <h2 id="rel-h" class="mono">继续读</h2>
-          <span class="mono">{related.length} 篇</span>
+          <h2 id="rel-h" class="mono" data-i18n="post.related">继续读</h2>
+          <span class="mono" data-i18n="unit.posts" data-i18n-vars={JSON.stringify({ n: related.length })}>{related.length} 篇</span>
         </div>
         <div class="rel-grid">
           {related.map((p) => (
             <a class="b rel-card" href={`/posts/${p.id}`} style={`--rt:${tint(p.data.category)}`}>
-              <span class="rc-meta"><i></i>{p.data.category} · {fmtDate(p.data.date)}</span>
+              <span class="rc-meta"><i></i><span data-i18n-cat={p.data.category}>{p.data.category}</span> · {fmtDate(p.data.date)}</span>
               <strong>{p.data.title}</strong>
               <p>{p.data.description}</p>
             </a>
@@ -212,7 +214,7 @@ const jsonLd = {
     <section class="comments" id="comments" aria-labelledby="comments-h" data-pagefind-ignore>
       <div class="g12">
         <div class="c-head">
-          <p class="label" id="comments-h"><b>05</b>评论</p>
+          <p class="label" id="comments-h"><b>05</b><span data-i18n="post.comments">评论</span></p>
           <p class="mono">GitHub Discussions</p>
         </div>
         <div
@@ -231,8 +233,9 @@ const jsonLd = {
         >
           {!GISCUS.repo && (
             <p class="c-note">
-              评论还没有接上。在 <code>src/lib/site.ts</code> 填入 Giscus 的 repo / repoId / category /
-              categoryId 后重新构建即可启用，不需要后端。
+              <span data-i18n="post.commentsNote1">评论还没有接上。在</span>
+              <code data-i18n="post.commentsNoteCode">src/lib/site.ts</code>
+              <span data-i18n="post.commentsNote2">填入 Giscus 的 repo / repoId / category / categoryId 后重新构建即可启用，不需要后端。</span>
             </p>
           )}
         </div>
@@ -241,8 +244,8 @@ const jsonLd = {
 
     <div class="foot" style="padding: var(--u) 0 calc(var(--u) * 2)" data-pagefind-ignore>
       <p class="b" style="grid-column:1 / span 3"><span>© <span data-year>2026</span> CBA.LI</span></p>
-      <a class="b" href="/posts" style="grid-column:4 / span 2">归档</a>
-      <a class="b" href="/" style="grid-column:6 / span 2">首页</a>
+      <a class="b" href="/posts" style="grid-column:4 / span 2" data-i18n="nav.archive">归档</a>
+      <a class="b" href="/" style="grid-column:6 / span 2" data-i18n="nav.home">首页</a>
     </div>
 
   </main>

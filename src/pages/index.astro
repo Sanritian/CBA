@@ -39,16 +39,19 @@ const firstYear = Math.min(...posts.map((p) => p.data.date.getFullYear()));
 const json = carousel.map((p, i) => ({
   name: p.data.title.length > 12 ? p.data.title.slice(0, 12) + '…' : p.data.title,
   meta: `${p.data.category} · ${fmtDate(p.data.date)} · ${readingTime(p.body)} 分钟`,
+  cat: p.data.category,
+  date: fmtDate(p.data.date),
+  min: readingTime(p.body),
   t: [p.data.description, p.data.lead || ''],
   bg: bg(p.data.category),
   href: `/posts/${p.id}`,
 }));
 ---
 
-<Base intro={true} bodyClass="home" skipIndex={true}>
+<Base intro={true} bodyClass="home" skipIndex={true} titleKey="doc.home">
   <main id="main" class="home" data-pagefind-ignore>
     <!-- 01 / 主视觉 -->
-    <section class="sec hero" aria-label="站点介绍">
+    <section class="sec hero" aria-label="站点介绍" data-i18n-aria="home.hero.aria">
       <div class="screen">
         <div
           class="frame"
@@ -61,15 +64,15 @@ const json = carousel.map((p, i) => ({
           <span class="mono readout" data-readout aria-hidden="true"></span>
         </div>
 
-        <p class="label h-lab" data-k="tl"><b>01.</b>设计与工程的笔记</p>
-        <p class="label h-lab r" data-k="tr"><b>02.</b>杭州 · 不定期更新</p>
+        <p class="label h-lab" data-k="tl"><b>01.</b><span data-i18n="home.hero.k1">设计与工程的笔记</span></p>
+        <p class="label h-lab r" data-k="tr"><b>02.</b><span data-i18n="home.hero.k2">杭州 · 不定期更新</span></p>
         <p class="label h-lab" data-k="bl">
           <b>03.</b><span>M: <a href={`mailto:${SITE.email}`}>{SITE.email}</a></span>
         </p>
-        <p class="label h-lab r" data-k="br"><b>04.</b>下一篇正在写</p>
+        <p class="label h-lab r" data-k="br"><b>04.</b><span data-i18n="home.hero.k4">下一篇正在写</span></p>
 
-        <h1 class="hw" data-k="wl"><span>把想法</span><span>排上网格</span></h1>
-        <p class="hw r" data-k="wr"><span>让阅读</span><span>自带节奏</span></p>
+        <h1 class="hw" data-k="wl"><span data-i18n="home.hero.t1a">把想法</span><span data-i18n="home.hero.t1b">排上网格</span></h1>
+        <p class="hw r" data-k="wr"><span data-i18n="home.hero.t2a">让阅读</span><span data-i18n="home.hero.t2b">自带节奏</span></p>
       </div>
     </section>
 
@@ -77,10 +80,10 @@ const json = carousel.map((p, i) => ({
     <section class="sec posts" id="posts" aria-labelledby="posts-h">
       <div class="screen">
         <div class="head" data-k="w-head" data-snap>
-          <p class="sub" data-reveal>按主题挑出来的几篇，适合从任意一篇开始。</p>
-          <h2 id="posts-h" data-reveal style="--d:.08s"><span>精选</span> <span>文章</span></h2>
+          <p class="sub" data-reveal data-i18n="home.posts.sub">按主题挑出来的几篇，适合从任意一篇开始。</p>
+          <h2 id="posts-h" data-reveal style="--d:.08s"><span data-i18n="home.posts.h1a">精选</span> <span data-i18n="home.posts.h1b">文章</span></h2>
         </div>
-        <a class="b btn cta" href="/posts" data-k="w-cta" data-rows="1">全部文章</a>
+        <a class="b btn cta" href="/posts" data-k="w-cta" data-rows="1" data-i18n="nav.allPosts">全部文章</a>
 
         <div
           class="b p-orb"
@@ -130,7 +133,7 @@ const json = carousel.map((p, i) => ({
               class="b"
               data-i={i}
               aria-current={i === 0 ? 'true' : 'false'}
-              aria-label={`查看：${p.data.title}`}
+              aria-label={`查看：${p.data.title}`} data-i18n-aria="home.posts.view" data-i18n-vars={JSON.stringify({ title: p.data.title })}
             >
               {String(i + 1).padStart(2, '0')}
             </button>
@@ -149,16 +152,16 @@ const json = carousel.map((p, i) => ({
         </div>
 
         <div class="pbar">
-          <button class="b btn" type="button" data-k="b-prev" data-p-prev aria-label="上一篇">
+          <button class="b btn" type="button" data-k="b-prev" data-p-prev aria-label="上一篇" data-i18n-aria="home.posts.prev">
             <ArrowLeft size={16} stroke-width={1.5} />
           </button>
-          <a class="b btn" href={json[0].href} data-k="b-link" data-p-link aria-label="阅读这篇">
+          <a class="b btn" href={json[0].href} data-k="b-link" data-p-link aria-label="阅读这篇" data-i18n-aria="home.posts.read">
             <ArrowUpRight size={16} stroke-width={1.5} />
           </a>
           <p class="b pb-name" data-k="b-name" aria-live="polite">
             <span data-p-name>{json[0].name}</span>
           </p>
-          <button class="b btn" type="button" data-k="b-next" data-p-next aria-label="下一篇">
+          <button class="b btn" type="button" data-k="b-next" data-p-next aria-label="下一篇" data-i18n-aria="home.posts.next">
             <ArrowRight size={16} stroke-width={1.5} />
           </button>
         </div>
@@ -169,19 +172,19 @@ const json = carousel.map((p, i) => ({
     <section class="sec topics" id="topics" aria-labelledby="topics-h">
       <div class="screen">
         <div class="head" data-k="s-head" data-snap>
-          <p class="sub" data-reveal>三个分类，一个作者，一条主线。</p>
-          <h2 id="topics-h" data-reveal style="--d:.08s"><span>写什么</span> <span>为什么写</span></h2>
+          <p class="sub" data-reveal data-i18n="home.topics.sub">三个分类，一个作者，一条主线。</p>
+          <h2 id="topics-h" data-reveal style="--d:.08s"><span data-i18n="home.topics.h1a">写什么</span> <span data-i18n="home.topics.h1b">为什么写</span></h2>
         </div>
-        <a class="b btn cta" href="/posts" data-k="s-cta" data-rows="1">按标签浏览</a>
+        <a class="b btn cta" href="/posts" data-k="s-cta" data-rows="1" data-i18n="home.topics.cta">按标签浏览</a>
 
         <div class="b rot" data-k="rot" data-rows="5" data-rot>
           <div class="rot-sq" data-rot-squares></div>
           <p class="rot-w">
-            <span class="rot-w1" data-rot-a>设计</span>
-            <span class="rot-w2" data-rot-b>版式</span>
+            <span class="rot-w1" data-rot-a data-i18n="home.services.notes.a">笔记</span>
+            <span class="rot-w2" data-rot-b data-i18n="home.services.notes.b">思考</span>
           </p>
-          <p class="rot-desc" data-rot-d>
-            网格、留白、字号与行高。看起来是审美，其实是一组可以写下来的约束。
+          <p class="rot-desc" data-rot-d data-i18n="home.services.notes.d">
+            把写代码、做设计和阅读时反复试错的过程记下来，先写清楚，再谈结论。
           </p>
         </div>
 
@@ -197,28 +200,28 @@ const json = carousel.map((p, i) => ({
         </div>
 
         <div class="stats">
-          <div class="b st st-txt" data-k="st">写下去<br />才想得清楚<span class="label">since {firstYear}</span></div>
+          <div class="b st st-txt" data-k="st"><span data-i18n="home.stats.write1">写下去</span><br /><span data-i18n="home.stats.write2">才想得清楚</span><span class="label">since {firstYear}</span></div>
           <div class="b st" data-k="st">
             <p class="num"><span data-count={posts.length}>{posts.length}</span></p>
-            <p class="label">篇文章</p>
+            <p class="label" data-i18n="home.stats.posts">篇文章</p>
           </div>
           <div class="b st" data-k="st">
             <p class="num"><span data-count={Math.round(chars / 1000)}>{Math.round(chars / 1000)}</span>k</p>
-            <p class="label">总字数</p>
+            <p class="label" data-i18n="home.stats.chars">总字数</p>
           </div>
           <div class="b st" data-k="st">
             <p class="num"><span data-count={years}>{years}</span></p>
-            <p class="label">持续写作年数</p>
+            <p class="label" data-i18n="home.stats.years">持续写作年数</p>
           </div>
         </div>
 
-        <div class="quotes" data-k="quotes" data-rows="3" data-slide aria-label="文章摘录">
+        <div class="quotes" data-k="quotes" data-rows="3" data-slide aria-label="文章摘录" data-i18n-aria="home.quotes.aria">
           <div class="track">
             {excerpts.map((e) => (
               <figure class="q">
                 <blockquote>{e.text}</blockquote>
                 <figcaption>
-                  <a href={e.href}>{e.title}</a> <span>· {e.cat}</span>
+                  <a href={e.href}>{e.title}</a> <span>· <span data-i18n-cat={e.cat}>{e.cat}</span></span>
                 </figcaption>
               </figure>
             ))}
@@ -231,11 +234,11 @@ const json = carousel.map((p, i) => ({
     <section class="sec about" id="about" aria-labelledby="about-h">
       <div class="screen">
         <div class="head" data-k="a-head" data-snap>
-          <p class="sub" data-reveal>一个人维护的站点，更新不算勤，但每篇都改过三遍。</p>
-          <h2 id="about-h" data-reveal style="--d:.08s"><span>关于</span> <span>这个站</span></h2>
+          <p class="sub" data-reveal data-i18n="home.about.sub">一个人维护的站点，更新不算勤，但每篇都改过三遍。</p>
+          <h2 id="about-h" data-reveal style="--d:.08s"><span data-i18n="home.about.h1a">关于</span> <span data-i18n="home.about.h1b">这个站</span></h2>
         </div>
 
-        <p class="b a-text" data-k="a-text" data-snap data-words>
+        <p class="b a-text" data-k="a-text" data-snap data-words data-i18n="home.about.text">
           我做前端与版式设计，喜欢把网页当成排印来做：先定网格，再定字号，最后才是内容。这个博客记录我在两者之间反复试错的过程。
         </p>
 
@@ -248,13 +251,13 @@ const json = carousel.map((p, i) => ({
           data-orb-scale=".3"
         ></div>
 
-        <ul class="tools" aria-label="常用工具与关注点">
-          <li class="b" data-k="tool">网格系统</li>
-          <li class="b" data-k="tool">中文排版</li>
+        <ul class="tools" aria-label="常用工具与关注点" data-i18n-aria="home.about.toolsAria">
+          <li class="b" data-k="tool" data-i18n="home.tools.grid">网格系统</li>
+          <li class="b" data-k="tool" data-i18n="home.tools.typography">中文排版</li>
           <li class="b" data-k="tool">Astro</li>
-          <li class="b" data-k="tool">CSS 动效</li>
-          <li class="b" data-k="tool">可访问性</li>
-          <li class="b" data-k="tool">阅读体验</li>
+          <li class="b" data-k="tool" data-i18n="home.tools.motion">CSS 动效</li>
+          <li class="b" data-k="tool" data-i18n="home.tools.a11y">可访问性</li>
+          <li class="b" data-k="tool" data-i18n="home.tools.reading">阅读体验</li>
         </ul>
       </div>
     </section>
@@ -263,8 +266,8 @@ const json = carousel.map((p, i) => ({
     <section class="sec subscribe" id="subscribe" aria-labelledby="sub-h">
       <div class="screen">
         <div class="head" data-k="c-head" data-snap>
-          <p class="sub" data-reveal>新文章大约每月一到两篇，不发广告，随时可以退订。</p>
-          <h2 id="sub-h" data-reveal style="--d:.08s"><span>订阅</span> <span>更新</span></h2>
+          <p class="sub" data-reveal data-i18n="home.sub.sub">新文章大约每月一到两篇，不发广告，随时可以退订。</p>
+          <h2 id="sub-h" data-reveal style="--d:.08s"><span data-i18n="home.sub.h1a">订阅</span> <span data-i18n="home.sub.h1b">更新</span></h2>
         </div>
 
         <div class="c-info">
@@ -274,9 +277,9 @@ const json = carousel.map((p, i) => ({
             <li><a href="/rss.xml">RSS</a></li>
           </ul>
           <div class="b box" data-k="box2" data-snap>
-            <p>杭州，中国</p>
-            <p>回信通常在两天内</p>
-            <p class="mono">GMT+8 · 不定期更新</p>
+            <p data-i18n="home.sub.location">杭州，中国</p>
+            <p data-i18n="home.sub.reply">回信通常在两天内</p>
+            <p class="mono" data-i18n="home.sub.tz">GMT+8 · 不定期更新</p>
           </div>
         </div>
 
@@ -306,11 +309,11 @@ const json = carousel.map((p, i) => ({
             aria-hidden="true"
             style="position:absolute;inset-inline-start:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"
           >
-            <label>请留空<input name="botcheck" tabindex="-1" autocomplete="off" /></label>
+            <label><span data-i18n="home.form.botcheck">请留空</span><input name="botcheck" tabindex="-1" autocomplete="off" /></label>
           </div>
 
           <div class="b f">
-            <label for="f-email">01 / 邮箱</label>
+            <label for="f-email" data-i18n="home.form.email">01 / 邮箱</label>
             <input
               id="f-email"
               name="email"
@@ -322,46 +325,46 @@ const json = carousel.map((p, i) => ({
             />
           </div>
           <div class="b f" data-name-field>
-            <label for="f-name">02 / 称呼（可选）</label>
+            <label for="f-name" data-i18n="home.form.name">02 / 称呼（可选）</label>
             <input
               id="f-name"
               name="name"
               type="text"
               maxlength="40"
               autocomplete="nickname"
-              placeholder="怎么称呼你"
+              placeholder="怎么称呼你" data-i18n-placeholder="home.form.namePlaceholder"
             />
           </div>
           <div class="b f msg">
-            <label for="f-message">03 / 想读什么（可选）</label>
+            <label for="f-message" data-i18n="home.form.message">03 / 想读什么（可选）</label>
             <textarea
               id="f-message"
               name="message"
               maxlength="1000"
-              placeholder="最近在纠结的排版或前端问题"
+              placeholder="最近在纠结的排版或前端问题" data-i18n-placeholder="home.form.messagePlaceholder"
             ></textarea>
           </div>
 
           <div class="b" data-turnstile hidden></div>
 
           <button class="b btn send" type="submit">
-            <span data-send-label>订阅更新</span>
+            <span data-send-label data-i18n="home.form.send">订阅更新</span>
             <span class="arrow" aria-hidden="true"><ArrowRight size={16} stroke-width={1.5} /></span>
           </button>
 
           <p class="status" data-status role="status"></p>
 
           <div class="b sent" tabindex="-1">
-            <p class="label"><Check class="sent-check" size={16} stroke-width={1.5} />已订阅</p>
-            <p>收到，<span data-sent-name>你</span>。下一篇文章发布时会通知你，不会发别的东西。</p>
-            <button type="button" class="b btn again" data-again>换个邮箱再订</button>
+            <p class="label"><Check class="sent-check" size={16} stroke-width={1.5} /><span data-i18n="home.form.sentLabel">已订阅</span></p>
+            <p><span data-i18n="home.form.sentPrefix">收到，</span><span data-sent-name data-i18n="home.form.you">你</span><span data-i18n="home.form.sentSuffix">。下一篇文章发布时会通知你，不会发别的东西。</span></p>
+            <button type="button" class="b btn again" data-again data-i18n="home.form.again">换个邮箱再订</button>
           </div>
         </form>
 
         <div class="foot">
           <p class="b" data-k="f-copy"><span>© <span data-year>2026</span> CBA.LI</span></p>
           <a class="b" href="/rss.xml" data-k="f-priv">RSS</a>
-          <a class="b" href="/posts" data-k="f-terms">归档</a>
+          <a class="b" href="/posts" data-k="f-terms" data-i18n="nav.archive">归档</a>
           <a class="b" href="https://astro.build" rel="noopener" data-k="f-credit">Built with Astro</a>
         </div>
       </div>

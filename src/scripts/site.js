@@ -1,3 +1,5 @@
+import { t, applyI18n, setLang, catLabel } from './i18n.js';
+
 /* ============================================================
    CBA 博客 — 交互
    1. 网格计算：--u / --gut / --cols / --rows，宽屏钉屏、窄屏流式
@@ -55,13 +57,13 @@
     });
     return t;
   }
-  function syncThemeControls(t) {
-    var light = t === 'light';
+  function syncThemeControls(theme) {
+    var light = theme === 'light';
     $$('[data-theme-toggle]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(light));
       if (b.getAttribute('role') === 'switch') b.setAttribute('aria-checked', String(light));
       var label = $('[data-theme-label]', b);
-      if (label) label.textContent = light ? '浅色' : '深色';
+      if (label) label.textContent = t(light ? 'prefs.light' : 'prefs.dark');
     });
   }
   function applyTheme(t, persist) {
@@ -75,7 +77,8 @@
   }
   applyPalette(paletteName(), false);
   applyTheme(themeName(), false);
-  // 偏好设置里的开关和配色选项按需渲染，用事件委托兼容 ClientRouter 换页
+  applyI18n();
+  // 偏好设置里的开关、配色与语言选项按需渲染，用事件委托兼容 ClientRouter 换页
   document.addEventListener('click', function (e) {
     var target = e.target;
     if (!target || !target.closest) return;
@@ -85,7 +88,15 @@
       return;
     }
     var pbtn = target.closest('[data-palette-set]');
-    if (pbtn) applyPalette(pbtn.dataset.paletteSet, true);
+    if (pbtn) {
+      applyPalette(pbtn.dataset.paletteSet, true);
+      return;
+    }
+    var lbtn = target.closest('[data-lang-set]');
+    if (lbtn) {
+      setLang(lbtn.dataset.langSet, true);
+      syncThemeControls(themeName());
+    }
   });
   // 用户没手动选过时，跟随系统切换
   try {
@@ -551,7 +562,11 @@
     var numEl = $('[data-p-num]');
     if (numEl) numEl.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(POSTS.length).padStart(2, '0');
     var kindEl = $('[data-p-kind]');
-    if (kindEl) kindEl.textContent = p.meta;
+    if (kindEl) {
+      kindEl.textContent = p.cat
+        ? t('home.posts.meta', { cat: catLabel(p.cat), date: p.date, min: p.min })
+        : p.meta;
+    }
     var t1 = $('[data-p-t1]'), t2 = $('[data-p-t2]');
     if (t1) t1.textContent = p.t[0];
     if (t2) t2.textContent = p.t[1] || '';
@@ -577,9 +592,9 @@
   }
 
   var SERVICES = [
-    ['笔记', '思考', '把写代码、做设计和阅读时反复试错的过程记下来，先写清楚，再谈结论。'],
-    ['资源', '清单', '排版、字体、网格和前端实践里真正用得上的资料、方法与参考。'],
-    ['作品', '项目', '自己做的站点、界面和实验，连同过程里的取舍一起放在这里。']
+    { a: 'home.services.notes.a', b: 'home.services.notes.b', d: 'home.services.notes.d' },
+    { a: 'home.services.resources.a', b: 'home.services.resources.b', d: 'home.services.resources.d' },
+    { a: 'home.services.works.a', b: 'home.services.works.b', d: 'home.services.works.d' }
   ];
   function initHome() {
     // 精选轮播
@@ -603,13 +618,21 @@
     rot = $('[data-rot]'); squares = $('[data-rot-squares]');
     sIdx = 0;
     if (rot && squares) {
+      var setI18nText = function (el, key) {
+        if (!el) return;
+        el.setAttribute('data-i18n', key);
+        el.textContent = t(key);
+      };
       var showService = function (i) {
         sIdx = (i + SERVICES.length) % SERVICES.length;
         var sv = SERVICES[sIdx];
-        $('[data-rot-a]').textContent = sv[0];
-        $('[data-rot-b]').textContent = sv[1];
-        $('[data-rot-d]').textContent = sv[2];
-        $$('button', squares).forEach(function (b, j) { b.setAttribute('aria-current', String(j === sIdx)); });
+        setI18nText($('[data-rot-a]'), sv.a);
+        setI18nText($('[data-rot-b]'), sv.b);
+        setI18nText($('[data-rot-d]'), sv.d);
+        $$('button', squares).forEach(function (b, j) {
+          b.setAttribute('aria-current', String(j === sIdx));
+          b.setAttribute('aria-label', t('home.services.view', { name: t(SERVICES[j].a) }));
+        });
         if (!RM) replay(rot, 'go');
       };
       var restart = function () {
@@ -619,7 +642,7 @@
       SERVICES.forEach(function (sv, i) {
         var b = document.createElement('button');
         b.type = 'button';
-        b.setAttribute('aria-label', '查看「' + sv[0] + '」');
+        b.setAttribute('aria-label', t('home.services.view', { name: t(sv.a) }));
         b.addEventListener('click', function () { showService(i); restart(); });
         squares.appendChild(b);
       });
@@ -921,7 +944,7 @@
       var seq = ++appSeq;
       var ctrl = new AbortController();
       appAbort = ctrl;
-      setStatus('checking', '正在检测服务状态…');
+      setStatus('checking', t('app.status.checking'));
       var timer = setTimeout(function () { ctrl.abort(); }, 5000);
       fetch(base + '/bilihp', { cache: 'no-store', signal: ctrl.signal })
         .then(function (res) {
@@ -932,11 +955,11 @@
           if (seq !== appSeq) return;
           if (!data || data.status !== 'ok') throw new Error('bad status');
           var cookies = typeof data.cookies === 'number' ? data.cookies : 0;
-          setStatus('ok', '服务在线 · ' + cookies + ' 个 Cookie · 端口 ' + (data.port ?? '—'));
+          setStatus('ok', t('app.status.online', { cookies: cookies, port: data.port ?? '—' }));
         })
         .catch(function () {
           if (seq !== appSeq) return;
-          setStatus('err', '未检测到服务 · 请配置 PUBLIC_BILIURL_API 或同源反代 /biliapi、/bilihp');
+          setStatus('err', t('app.status.offline'));
         })
         .finally(function () {
           clearTimeout(timer);
@@ -953,7 +976,7 @@
         e.preventDefault();
         var raw = input.value.trim();
         if (!/BV[0-9A-Za-z]+/.test(raw)) {
-          setError('请输入包含 BV 号的完整 B 站视频链接');
+          setError(t('app.error.invalid'));
           input.focus();
           return;
         }
@@ -982,7 +1005,7 @@
     });
 
     if (base) checkStatus();
-    else setStatus('', '同源接口 · 点击「检测服务」确认连接');
+    else setStatus('', t('app.status.idle'));
   }
 
   /* ---------------- 返回顶部 ---------------- */
@@ -1000,7 +1023,7 @@
       var timer = null;
       btn.addEventListener('click', function () {
         copyText(location.href, function () {
-          btn.textContent = '已复制';
+          btn.textContent = t('post.copied');
           clearTimeout(timer);
           timer = setTimeout(function () { btn.innerHTML = oldHTML; }, 1600);
         });
@@ -1050,21 +1073,21 @@
     btn.type = 'button';
     btn.className = 'code-copy';
     btn.innerHTML = ICON_COPY;
-    btn.setAttribute('aria-label', '复制代码');
-    btn.title = '复制代码';
+    btn.setAttribute('aria-label', t('code.copyAria'));
+    btn.title = t('code.copyAria');
     var timer = null;
     btn.addEventListener('click', function () {
       copyText(codeText(), function () {
         btn.innerHTML = ICON_CHECK;
         btn.classList.add('done');
-        btn.title = '已复制';
-        btn.setAttribute('aria-label', '已复制');
+        btn.title = t('code.copied');
+        btn.setAttribute('aria-label', t('code.copied'));
         clearTimeout(timer);
         timer = setTimeout(function () {
           btn.innerHTML = ICON_COPY;
           btn.classList.remove('done');
-          btn.title = '复制代码';
-          btn.setAttribute('aria-label', '复制代码');
+          btn.title = t('code.copyAria');
+          btn.setAttribute('aria-label', t('code.copyAria'));
         }, 1600);
       });
     });
@@ -1082,14 +1105,14 @@
       more.className = 'code-more';
       more.setAttribute('aria-expanded', 'false');
       more.innerHTML =
-        '<span class="code-more-label">展开全部 ' + lineCount + ' 行</span>' +
+        '<span class="code-more-label">' + t('code.expand', { n: lineCount }) + '</span>' +
         '<span class="code-more-ico">' + ICON_DOWN + '</span>';
       foot.appendChild(more);
       wrap.appendChild(foot);
       more.addEventListener('click', function () {
         var collapsed = wrap.classList.toggle('is-collapsed');
         more.setAttribute('aria-expanded', String(!collapsed));
-        $('.code-more-label', more).textContent = collapsed ? '展开全部 ' + lineCount + ' 行' : '收起代码';
+        $('.code-more-label', more).textContent = t(collapsed ? 'code.expand' : 'code.collapse', { n: lineCount });
         $('.code-more-ico', more).innerHTML = collapsed ? ICON_DOWN : ICON_UP;
         fitCode(wrap);
       });
@@ -1614,14 +1637,14 @@
     form.addEventListener('submit', function (event) {
       event.preventDefault();
       send.disabled = true;
-      sendLabel.textContent = '发送中…';
+      sendLabel.textContent = t('home.form.sending');
       status.textContent = '';
       status.classList.remove('err');
       var nameEl = form.elements.namedItem('name');
       var name = nameEl ? (nameEl.value || '').trim() : '';
 
       var succeed = function () {
-        $('[data-sent-name]', form).textContent = name || '你';
+        $('[data-sent-name]', form).textContent = name || t('home.form.you');
         form.reset();
         form.classList.add('is-sent');
         $('.sent', form).focus();
@@ -1641,12 +1664,12 @@
           if (result && result.success === true) {
             succeed();
           } else {
-            status.textContent = (result && result.message) || '发送失败，请稍后再试。';
+            status.textContent = (result && result.message) || t('home.form.errServer');
             status.classList.add('err');
           }
         })
         .catch(function () {
-          status.textContent = '发送失败，请检查网络后重试。';
+          status.textContent = t('home.form.errNetwork');
           status.classList.add('err');
         })
         .finally(function () {
@@ -1783,17 +1806,14 @@
     var isDisc = location.pathname === '/discover' || location.pathname.startsWith('/discover/');
     var disc = $('.discover-btn');
     if (disc) {
-      if (isDisc) {
-        disc.setAttribute('aria-current', 'page');
-        disc.setAttribute('aria-label', '关闭发现');
-        disc.setAttribute('title', '关闭发现');
-        disc.setAttribute('href', '/');
-      } else {
-        disc.removeAttribute('aria-current');
-        disc.setAttribute('aria-label', '发现');
-        disc.setAttribute('title', '发现');
-        disc.setAttribute('href', '/discover');
-      }
+      var dkey = isDisc ? 'nav.closeDiscover' : 'nav.discover';
+      disc.setAttribute('data-i18n-aria', dkey);
+      disc.setAttribute('data-i18n-title', dkey);
+      disc.setAttribute('aria-label', t(dkey));
+      disc.setAttribute('title', t(dkey));
+      disc.setAttribute('href', isDisc ? '/' : '/discover');
+      if (isDisc) disc.setAttribute('aria-current', 'page');
+      else disc.removeAttribute('aria-current');
     }
     if (nextHeader) {
       var bar = $('body > header.bar');
@@ -1802,28 +1822,43 @@
         var back = $('.back', bar);
         if (back && nextHeader.back) {
           back.hidden = nextHeader.back.hidden;
-          if (nextHeader.back.href) back.setAttribute('href', nextHeader.back.href);
-          if (nextHeader.back.label) back.setAttribute('aria-label', nextHeader.back.label);
-          else back.removeAttribute('aria-label');
-          if (nextHeader.back.title) back.setAttribute('title', nextHeader.back.title);
-          else back.removeAttribute('title');
+          var href = nextHeader.back.href || '/';
+          back.setAttribute('href', href);
+          var bkey = '';
+          if (!back.hidden) bkey = href === '/' ? 'nav.backHome' : href === '/posts' ? 'nav.backPosts' : '';
+          if (bkey) {
+            back.setAttribute('data-i18n-aria', bkey);
+            back.setAttribute('data-i18n-title', bkey);
+            back.setAttribute('aria-label', t(bkey));
+            back.setAttribute('title', t(bkey));
+          } else {
+            back.setAttribute('data-i18n-aria', 'nav.back');
+            back.removeAttribute('data-i18n-title');
+            back.setAttribute('aria-label', t('nav.back'));
+            if (nextHeader.back.title) back.setAttribute('title', nextHeader.back.title);
+            else back.removeAttribute('title');
+          }
         }
       }
       nextHeader = null;
     }
   }
   function restoreRoot() {
-    var t = '', p = '';
+    var t = '', p = '', lang = '';
     try {
       t = localStorage.getItem('cba-theme') || '';
       p = localStorage.getItem('cba-palette') || '';
+      lang = localStorage.getItem('cba-lang') || '';
     } catch (e) {}
     if (t !== 'light' && t !== 'dark') {
       t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     }
     if (PALETTES.indexOf(p) < 0) p = paletteName();
+    if (lang !== 'en' && lang !== 'zh') lang = root.dataset.lang === 'en' ? 'en' : 'zh';
+    root.dataset.lang = lang;
     applyPalette(p, false);
     applyTheme(t, false);
+    applyI18n();
     root.classList.add('js');
     if (!RM && 'IntersectionObserver' in window) root.classList.add('lines');
   }

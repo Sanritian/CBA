@@ -264,3 +264,49 @@
     display: none;
   }
 }
+
+/* ---------- 语言设置 ---------- */
+.disc-lang-row .dr-name {
+  width: auto;
+}
+.lang-picker {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.lang-opt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  min-width: 42px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  font: 11px/1 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.25s;
+}
+.lang-opt:hover,
+.lang-opt[aria-checked="true"] {
+  color: var(--accent);
+}
+.lang-opt[aria-checked="true"] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+@media (max-width: 860px) {
+  .disc-lang-row .dr-desc {
+    display: none;
+  }
+  .lang-opt {
+    min-width: 38px;
+    padding: 0 8px;
+    font-size: 10.5px;
+  }
+}

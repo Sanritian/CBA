@@ -16,26 +16,28 @@ const total = posts.length;
   back={{ href: '/', label: '首页' }}
   bodyClass="page-archive"
   skipIndex={true}
+  titleKey="doc.posts"
 >
   <main id="main" data-pagefind-ignore>
     <header class="archive-head">
       <div class="g12">
         <p class="label" style="grid-column:1 / span 3">
-          <b>ARCHIVE</b> 按时间倒序
+          <b>ARCHIVE</b> <span data-i18n="posts.kicker">按时间倒序</span>
         </p>
         <p class="a-crumb" style="grid-column:-4 / -1">
-          {total} 篇 · {groups.length} 年
+          <span data-i18n="unit.posts" data-i18n-vars={JSON.stringify({ n: total })}>{total} 篇</span> ·
+          <span data-i18n="unit.years" data-i18n-vars={JSON.stringify({ n: groups.length })}>{groups.length} 年</span>
         </p>
-        <h1 class="archive-title" style="grid-column:1 / span var(--head)">
+        <h1 class="archive-title" style="grid-column:1 / span var(--head)" data-i18n="nav.allPosts">
           全部文章
         </h1>
-        <p class="archive-sub" style="grid-column:1 / span var(--read)">
+        <p class="archive-sub" style="grid-column:1 / span var(--read)" data-i18n="posts.sub">
           没有订阅按钮的打扰，这里就是全部。按年份分组，点标题进入正文。
         </p>
         <div class="filters" style="grid-column:1 / -1">
-          <a class="b chip on" href="/posts">全部 {total}</a>
+          <a class="b chip on" href="/posts"><span data-i18n="nav.all">全部</span> {total}</a>
           {categories.map(([c, n]) => (
-            <a class="b chip" href={`/categories/${encodeURIComponent(c)}`}>{c} {n}</a>
+            <a class="b chip cat-chip" href={`/categories/${encodeURIComponent(c)}`}><span data-i18n-cat={c}>{c}</span> {n}</a>
           ))}
         </div>
       </div>
@@ -46,14 +48,14 @@ const total = posts.length;
         <>
           <div class="year" style="grid-column:1 / -1">
             <b>{year}</b>
-            <span>{list.length} 篇</span>
+            <span data-i18n="unit.posts" data-i18n-vars={JSON.stringify({ n: list.length })}>{list.length} 篇</span>
           </div>
           {list.map((p) => (
             <a class="b row" href={`/posts/${p.id}`} style="grid-column:1 / -1">
               <span class="r-date">{fmtDate(p.data.date)}</span>
               <span class="r-title">{p.data.title}</span>
-              <span class="r-cat">{p.data.category}</span>
-              <span class="r-time">{readingTime(p.body)} 分钟</span>
+              <span class="r-cat" data-i18n-cat={p.data.category}>{p.data.category}</span>
+              <span class="r-time" data-i18n="unit.minutes" data-i18n-vars={JSON.stringify({ n: readingTime(p.body) })}>{readingTime(p.body)} 分钟</span>
               <span class="r-arrow" aria-hidden="true"><ArrowRight size={16} stroke-width={1.5} /></span>
             </a>
           ))}
@@ -63,7 +65,7 @@ const total = posts.length;
 
     <div class="foot" style="padding-bottom: calc(var(--u) * 2)">
       <p class="b" style="grid-column:1 / span 3"><span>© <span data-year>2026</span> CBA.LI</span></p>
-      <a class="b" href="/" style="grid-column:4 / span 2">首页</a>
+      <a class="b" href="/" style="grid-column:4 / span 2" data-i18n="nav.home">首页</a>
       <a class="b" href="/rss.xml" style="grid-column:6 / span 2">RSS</a>
     </div>
   </main>

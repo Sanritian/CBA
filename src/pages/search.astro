@@ -11,14 +11,15 @@ import { X } from '@lucide/astro';
   bodyClass="page-archive page-search"
   noindex={true}
   skipIndex={true}
+  titleKey="doc.search"
 >
   <main id="main" data-search-root>
     <header class="archive-head">
       <div class="g12">
-        <p class="label" style="grid-column:1 / span 3"><b>SEARCH</b> 全文检索</p>
-        <p class="a-crumb" style="grid-column:-4 / -1">Pagefind · 本地索引</p>
-        <h1 class="archive-title" style="grid-column:1 / span var(--head)">搜索</h1>
-        <p class="archive-sub" style="grid-column:1 / span var(--read)">
+        <p class="label" style="grid-column:1 / span 3"><b>SEARCH</b> <span data-i18n="search.fulltext">全文检索</span></p>
+        <p class="a-crumb" style="grid-column:-4 / -1" data-i18n="search.localIndex">Pagefind · 本地索引</p>
+        <h1 class="archive-title" style="grid-column:1 / span var(--head)" data-i18n="search.title">搜索</h1>
+        <p class="archive-sub" style="grid-column:1 / span var(--read)" data-i18n="search.sub">
           输入关键词，匹配标题、摘要与正文。索引在构建时生成，查询不经过服务器。
         </p>
       </div>
@@ -26,23 +27,23 @@ import { X } from '@lucide/astro';
 
     <div class="g12" style="padding-bottom: calc(var(--u) * 2)">
       <form class="search-form" role="search" action="/search" method="get">
-        <label class="visually-hidden" for="q">搜索文章</label>
+        <label class="visually-hidden" for="q" data-i18n="nav.searchAria">搜索文章</label>
         <div class="sf-field">
           <input
             id="q"
             name="q"
             type="search"
-            placeholder="例如：网格、Astro、行高"
+            placeholder="例如：网格、Astro、行高" data-i18n-placeholder="search.placeholder"
             autocomplete="off"
             spellcheck="false"
           />
-          <button class="s-clear" type="button" data-clear aria-label="清空搜索" title="清空" hidden>
+          <button class="s-clear" type="button" data-clear aria-label="清空搜索" title="清空" data-i18n-aria="search.clearAria" data-i18n-title="search.clearTitle" hidden>
             <X size={16} stroke-width={1.5} />
           </button>
         </div>
-        <button class="btn" type="submit">搜索</button>
+        <button class="btn" type="submit" data-i18n="nav.search">搜索</button>
       </form>
-      <p class="search-meta" data-search-meta role="status">输入关键词开始搜索</p>
+      <p class="search-meta" data-search-meta role="status" data-i18n="search.prompt">输入关键词开始搜索</p>
       <ol class="search-list" data-search-results></ol>
       <p class="search-empty" data-search-empty hidden></p>
     </div>
