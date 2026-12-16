@@ -36,7 +36,7 @@ const CAT_DESC: Record<string, string> = {
 
 <Base
   title="发现"
-  description="站点导航：按分类、我的项目、标签和站点入口浏览 CBA.LI。"
+  description="站点导航：按分类、我的项目、标签、站点入口与偏好设置浏览 CBA.LI。"
   bodyClass="page-archive page-discover"
   skipIndex={true}
 >
@@ -59,20 +59,21 @@ const CAT_DESC: Record<string, string> = {
         <p class="a-crumb" style="grid-column:-4 / -1">{posts.length} 篇文章 · {tags.length} 个标签</p>
         <h1 class="archive-title" style="grid-column:1 / span var(--head)">发现</h1>
         <p class="archive-sub" style="grid-column:1 / span var(--read)">
-          左侧是目录，右侧按分类、我的项目、最近文章、标签和站点入口逐项展开。
+          左侧是目录，右侧按分类、我的项目、最近文章、标签、站点入口和偏好逐项展开。
         </p>
       </div>
     </header>
 
     <div class="disc-wrap">
       <aside class="disc-nav toc" id="disc-toc" aria-label="发现页目录">
-        <p class="toc-h">目录 / 5</p>
+        <p class="toc-h">目录 / 6</p>
         <ol>
           <li><a class="active" href="#categories"><b>01</b><span>分类</span></a></li>
           <li><a href="#projects"><b>02</b><span>我的项目</span></a></li>
           <li><a href="#recent"><b>03</b><span>最近文章</span></a></li>
           <li><a href="#tags"><b>04</b><span>标签</span></a></li>
           <li><a href="#sites"><b>05</b><span>站点入口</span></a></li>
+          <li><a href="#prefs"><b>06</b><span>偏好</span></a></li>
         </ol>
       </aside>
 
@@ -164,6 +165,32 @@ const CAT_DESC: Record<string, string> = {
             <a class="b chip" href="/rss.xml">RSS</a>
             <a class="b chip" href={SITE.github} rel="noopener noreferrer">GitHub</a>
             <a class="b chip" href={`mailto:${SITE.email}`}>邮箱</a>
+          </div>
+        </section>
+
+        <section class="disc-sec" id="prefs" aria-labelledby="disc-prefs-h">
+          <div class="disc-sec-h">
+            <p class="label" id="disc-prefs-h"><b>06</b>偏好</p>
+            <span class="mono">外观</span>
+          </div>
+          <div class="disc-list">
+            <div class="b disc-row disc-pref-row">
+              <span class="dr-index"><b>01</b></span>
+              <span class="dr-name pref-name">外观</span>
+              <span class="dr-desc">在深色与浅色主题之间切换。</span>
+              <button
+                class="pref-toggle"
+                type="button"
+                role="switch"
+                aria-checked="false"
+                aria-label="浅色模式"
+                title="切换明暗主题"
+                data-theme-toggle
+              >
+                <span class="pref-label" data-theme-label>深色</span>
+                <span class="pref-track" aria-hidden="true"><span class="pref-knob"></span></span>
+              </button>
+            </div>
           </div>
         </section>
       </div>

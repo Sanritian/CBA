@@ -8,7 +8,7 @@ Astro + Markdown 内容集合，零客户端框架，构建产物是纯静态页
 - 断点 860px：宽屏钉屏，窄屏自动切成流式单列
 - 暗色 / 浅色双主题，跟随系统或手动切换，首帧不闪
 - 应用宣传页：`/apps/biliurl` 展示 BiliURL（B 站视频直链解析服务），支持在线解析跳转、服务状态检测、能力卡片、接口说明与部署命令（`src/pages/apps/biliurl.astro` / `src/styles/app.css`）
-- 顶栏 Logo 旁的指南针按钮进入「发现」页（`/discover`），PC 端左侧 4 格粘性目录 + 空 2 格 + 右侧分类、我的项目、最近文章、标签和站点入口；发现页的指南针按钮变为关闭按钮（回到上一页，直接打开时回落首页），不再显示返回首页按钮；窄屏目录收进右下角抽屉，与文章目录共用 `.toc` 交互与样式（`src/styles/discover.css`）
+- 顶栏 Logo 旁的指南针按钮进入「发现」页（`/discover`），PC 端左侧 4 格粘性目录 + 空 2 格 + 右侧分类、我的项目、最近文章、标签、站点入口和偏好设置（明暗主题开关）；发现页的指南针按钮变为关闭按钮（回到上一页，直接打开时回落首页），不再显示返回首页按钮；窄屏目录收进右下角抽屉，与文章目录共用 `.toc` 交互与样式（`src/styles/discover.css`）
 - 搜索、RSS、sitemap、每篇文章的 OG 分享图都在构建时生成，没有服务端
 - 全站页面切换使用 Astro 官方 `<ClientRouter />`（View Transitions）：顶栏 / 发现入口 / 搜索浮层 / 粒子画布 / 灯箱通过 `transition:persist` 常驻，`site.js` 监听 `astro:before-swap` / `astro:after-swap` / `astro:page-load` 同步主题、顶栏返回状态并重新初始化 `#page` 内容
 
@@ -116,7 +116,7 @@ export const GISCUS = {
   `src/styles/base.css` 的 `:root` 与 `html[data-theme="light"]` 里
 - 首帧内联脚本（`src/layouts/Base.astro`）先读 `localStorage` 的 `cba-theme`，
   没有就用系统偏好，避免刷新闪白 / 闪黑
-- 顶栏右侧的圆形按钮手动切换；切换后同步 `<meta name="theme-color">` 和粒子球颜色
+- 在发现页「06 偏好」里用外观开关手动切换；顶栏不再放主题按钮，后续可在偏好区继续追加开关；切换后同步 `<meta name="theme-color">` 和粒子球颜色
 - 首页预览卡、灯箱固定为深色；代码块跟随主题切换（浅色主题为浅纸底 + 青 / 琥珀语法色，深色主题为深底 + 同色系高亮）
 - 新增颜色别直接写死，优先用 `--text` / `--line` / `--tint-*` 等语义 token
 
@@ -127,7 +127,7 @@ export const GISCUS = {
 | 站点域名（RSS / sitemap / OG 用） | `astro.config.mjs` 的 `site` |
 | 站点名、作者、邮箱、Giscus | `src/lib/site.ts` |
 | 首页文案、统计、关于、订阅 | `src/pages/index.astro` |
-| 顶栏、发现入口、搜索 / 主题入口 | `src/components/Header.astro` |
+| 顶栏、发现入口、搜索入口 | `src/components/Header.astro` |
 | 颜色 / 字号 / 网格 | `src/styles/base.css` 顶部的 `:root` |
 | 首页各区块版式 | `src/styles/home.css` |
 | 文章、归档、搜索、评论排版 | `src/styles/post.css` |

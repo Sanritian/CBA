@@ -16,7 +16,6 @@
   function replay(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 
   /* ---------------- 主题 ---------------- */
-  var themeBtns = $$('[data-theme-toggle]');
   var themeMeta = $('[data-theme-color]');
   function themeName() { return root.dataset.theme === 'light' ? 'light' : 'dark'; }
   function giscusTheme() {
@@ -31,20 +30,30 @@
     });
     return t;
   }
+  function syncThemeControls(t) {
+    var light = t === 'light';
+    $$('[data-theme-toggle]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(light));
+      if (b.getAttribute('role') === 'switch') b.setAttribute('aria-checked', String(light));
+      var label = $('[data-theme-label]', b);
+      if (label) label.textContent = light ? '浅色' : '深色';
+    });
+  }
   function applyTheme(t, persist) {
     root.dataset.theme = t;
     if (themeMeta) themeMeta.setAttribute('content', t === 'light' ? '#f4f4f1' : '#1c1c1c');
-    themeBtns.forEach(function (b) { b.setAttribute('aria-pressed', t === 'light' ? 'true' : 'false'); });
+    syncThemeControls(t);
     if (persist) {
       try { localStorage.setItem('cba-theme', t); } catch (e) {}
     }
     syncGiscus();
   }
   applyTheme(themeName(), false);
-  themeBtns.forEach(function (b) {
-    b.addEventListener('click', function () {
-      applyTheme(themeName() === 'light' ? 'dark' : 'light', true);
-    });
+  // 主题开关在发现页按需渲染，用事件委托兼容 ClientRouter 换页
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('[data-theme-toggle]') : null;
+    if (!btn) return;
+    applyTheme(themeName() === 'light' ? 'dark' : 'light', true);
   });
   // 用户没手动选过时，跟随系统切换
   try {

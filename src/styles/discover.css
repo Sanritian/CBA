@@ -171,7 +171,8 @@
     width: 3.4em;
     font-size: 18px;
   }
-  .disc-proj-row .dr-name {
+  .disc-proj-row .dr-name,
+  .disc-pref-row .dr-name {
     width: auto;
   }
   .dr-count {
@@ -184,5 +185,61 @@
   }
   .dr-title {
     font-size: 13.5px;
+  }
+}
+
+/* ---------- 06 偏好 ---------- */
+.disc-pref-row:hover .dr-name {
+  color: var(--soft);
+}
+.pref-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  height: calc(var(--u) + 1px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: 11.5px/1 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--soft);
+  cursor: pointer;
+  transition: color 0.25s;
+}
+.pref-toggle:hover {
+  color: var(--accent);
+}
+.pref-label {
+  min-width: 2.4em;
+  text-align: right;
+}
+.pref-track {
+  position: relative;
+  display: block;
+  width: 44px;
+  height: 26px;
+  border: 1px solid var(--line);
+  background: transparent;
+}
+.pref-knob {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 16px;
+  height: 16px;
+  background: var(--dim);
+  transition: transform 0.25s var(--ease), background-color 0.25s;
+}
+.pref-toggle[aria-checked="true"] .pref-knob {
+  transform: translateX(18px);
+  background: var(--accent);
+}
+
+/* 窄屏：发现页底部多留两格，避免右下角目录 / 返回顶部按钮压住最后的偏好开关 */
+@media (max-width: 989px) {
+  .page-discover .disc-wrap {
+    padding-bottom: calc(var(--u) * 4);
   }
 }
