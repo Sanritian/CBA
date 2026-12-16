@@ -489,8 +489,8 @@
     drawable.forEach(function (el) {
       if (el.classList.contains('drawn')) return;
       var r = el.getBoundingClientRect(), sx;
-      if (el.classList.contains('frame') || el.parentElement.closest('.b') ||
-          getComputedStyle(el.parentElement).overflow !== 'visible') sx = 0;
+      if (el.classList.contains('frame') || el.classList.contains('toc-btn') || el.classList.contains('top-btn') ||
+          el.parentElement.closest('.b') || getComputedStyle(el.parentElement).overflow !== 'visible') sx = 0;
       else if (r.width > innerWidth * 0.6) {
         var sec = el.closest('.sec') || document.body, n = perSection.get(sec) || 0;
         perSection.set(sec, n + 1);
