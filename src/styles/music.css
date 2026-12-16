@@ -128,6 +128,23 @@ html.lines .music-panel.drawn {
   letter-spacing: 0.06em;
   color: var(--accent);
 }
+.music-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.music-art.has-cover::before {
+  display: none;
+}
+.music-art.has-cover .mono {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  padding: 1px 3px;
+  background: var(--bg);
+}
 .music-info {
   flex: 1;
   min-width: 0;

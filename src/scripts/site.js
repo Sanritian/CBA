@@ -1757,18 +1757,25 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     var audio = $('[data-music-audio]', musicPanel);
     var dataEl = $('#music-data');
     if (!audio || !dataEl) return;
-    var tracks = [];
+    var conf = {};
     try {
-      tracks = JSON.parse(dataEl.textContent || '[]');
+      conf = JSON.parse(dataEl.textContent || '{}');
     } catch (e) {
-      tracks = [];
+      conf = {};
     }
-    if (!Array.isArray(tracks) || !tracks.length) return;
+    var localTracks = Array.isArray(conf) ? conf : Array.isArray(conf.local) ? conf.local : [];
+    var metingUrl = !Array.isArray(conf) && conf.meting ? String(conf.meting) : '';
+    var tracks = localTracks.slice();
+    if (!tracks.length && !metingUrl) return;
 
     var titleEl = $('[data-music-title]', musicPanel);
     var artistEl = $('[data-music-artist]', musicPanel);
+    var artEl = $('[data-music-art]', musicPanel);
+    var coverEl = $('[data-music-cover]', musicPanel);
     var indexEl = $('[data-music-index]', musicPanel);
     var posEl = $('[data-music-pos]', musicPanel);
+    var countEl = $('[data-music-count]', musicPanel);
+    var totalEl = $('[data-music-total]', musicPanel);
     var curEl = $('[data-music-cur]', musicPanel);
     var durEl = $('[data-music-dur]', musicPanel);
     var rangeEl = $('[data-music-range]', musicPanel);
@@ -1779,8 +1786,8 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     var mainEl = $('[data-music-main]', musicPanel);
     var listEl = $('[data-music-list]', musicPanel);
     var listBtn = $('[data-music-list-toggle]', musicPanel);
-    var rows = $$('[data-music-track]', musicPanel);
-    var musicIdx = 0, loaded = false;
+    var rows = [];
+    var musicIdx = 0, loaded = false, started = false;
 
     function pad(n) {
       return String(n).padStart(2, '0');
@@ -1789,6 +1796,103 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       if (!isFinite(sec) || sec < 0) sec = 0;
       var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
       return m + ':' + (s < 10 ? '0' : '') + s;
+    }
+    function absUrl(u) {
+      if (!u) return '';
+      try {
+        return new URL(String(u), location.href).href;
+      } catch (e) {
+        return String(u);
+      }
+    }
+    function mapMeting(data) {
+      var arr = Array.isArray(data)
+        ? data
+        : data && Array.isArray(data.data)
+          ? data.data
+          : data && Array.isArray(data.songs)
+            ? data.songs
+            : [];
+      return arr
+        .map(function (item, i) {
+          return {
+            title: String(item.title || item.name || 'Track ' + (i + 1)),
+            artist: String(item.author || item.artist || ''),
+            src: absUrl(item.url || item.src || ''),
+            cover: absUrl(item.pic || item.cover || ''),
+          };
+        })
+        .filter(function (tr) {
+          return !!tr.src;
+        });
+    }
+    function syncRows() {
+      rows.forEach(function (row) {
+        row.setAttribute('aria-current', String(Number(row.dataset.musicTrack) === musicIdx));
+      });
+    }
+    function renderRows() {
+      if (countEl) countEl.textContent = pad(tracks.length);
+      if (totalEl) totalEl.textContent = pad(tracks.length);
+      if (!listEl) return;
+      listEl.textContent = '';
+      rows = [];
+      tracks.forEach(function (tr, i) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'music-row';
+        btn.setAttribute('role', 'listitem');
+        btn.dataset.musicTrack = String(i);
+        btn.setAttribute('aria-current', i === musicIdx ? 'true' : 'false');
+        var n = document.createElement('span');
+        n.className = 'music-row-i mono';
+        n.textContent = pad(i + 1);
+        var title = document.createElement('span');
+        title.className = 'music-row-title';
+        title.textContent = tr.title || '';
+        var artist = document.createElement('span');
+        artist.className = 'music-row-artist mono';
+        artist.textContent = tr.artist || '';
+        btn.appendChild(n);
+        btn.appendChild(title);
+        btn.appendChild(artist);
+        btn.addEventListener('click', function () {
+          started = true;
+          loadTrack(i, true);
+        });
+        listEl.appendChild(btn);
+        rows.push(btn);
+      });
+    }
+    function setTrackInfo(i) {
+      if (!tracks.length) return;
+      musicIdx = (i + tracks.length) % tracks.length;
+      var tr = tracks[musicIdx] || {};
+      if (titleEl) titleEl.textContent = tr.title || '';
+      if (artistEl) artistEl.textContent = tr.artist || '';
+      if (indexEl) indexEl.textContent = pad(musicIdx + 1);
+      if (posEl) posEl.textContent = pad(musicIdx + 1);
+      if (artEl && coverEl) {
+        if (tr.cover) {
+          artEl.classList.add('has-cover');
+          coverEl.hidden = false;
+          coverEl.onerror = function () {
+            coverEl.hidden = true;
+            coverEl.removeAttribute('src');
+            artEl.classList.remove('has-cover');
+          };
+          coverEl.src = tr.cover;
+        } else {
+          coverEl.onerror = null;
+          coverEl.hidden = true;
+          coverEl.removeAttribute('src');
+          artEl.classList.remove('has-cover');
+        }
+      }
+      if (rangeEl) rangeEl.value = '0';
+      if (curEl) curEl.textContent = '0:00';
+      if (durEl) durEl.textContent = '0:00';
+      syncRows();
     }
     function setPlayUi() {
       var playing = !audio.paused && !audio.ended;
@@ -1801,21 +1905,10 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       playBtn.setAttribute('title', t(key));
     }
     function loadTrack(i, autoplay) {
-      musicIdx = (i + tracks.length) % tracks.length;
-      var tr = tracks[musicIdx] || {};
+      if (!tracks.length) return;
+      setTrackInfo(i);
       loaded = true;
-      audio.src = tr.src || '';
-      if (titleEl) titleEl.textContent = tr.title || '';
-      if (artistEl) artistEl.textContent = tr.artist || '';
-      var num = pad(musicIdx + 1);
-      if (indexEl) indexEl.textContent = num;
-      if (posEl) posEl.textContent = num;
-      rows.forEach(function (row) {
-        row.setAttribute('aria-current', String(Number(row.dataset.musicTrack) === musicIdx));
-      });
-      if (rangeEl) rangeEl.value = '0';
-      if (curEl) curEl.textContent = '0:00';
-      if (durEl) durEl.textContent = '0:00';
+      audio.src = tracks[musicIdx].src || '';
       setPlayUi();
       if (autoplay) {
         var p = audio.play();
@@ -1823,7 +1916,37 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       }
     }
     function ensureLoaded() {
-      if (!loaded) loadTrack(0, false);
+      if (!loaded && tracks.length) loadTrack(0, false);
+    }
+    function applyTracks(newTracks) {
+      if (!newTracks.length || started) return;
+      tracks = newTracks;
+      musicIdx = 0;
+      loaded = false;
+      if (!audio.paused) audio.pause();
+      audio.removeAttribute('src');
+      try { audio.load(); } catch (e) {}
+      renderRows();
+      setTrackInfo(0);
+      setPlayUi();
+    }
+    function fetchMeting(url) {
+      fetch(url, { cache: 'no-store' })
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function (data) {
+          var mapped = mapMeting(data);
+          if (!mapped.length) throw new Error('empty playlist');
+          applyTracks(mapped);
+        })
+        .catch(function (err) {
+          // 请求失败时保留本地示例歌单
+          try {
+            console.warn('[CBA music] Meting playlist failed, using local fallback:', err && err.message ? err.message : err);
+          } catch (e) {}
+        });
     }
     function setListView(open) {
       if (!mainEl || !listEl || !listBtn) return;
@@ -1844,6 +1967,8 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     }
 
     musicPanel.classList.add('drawn');
+    renderRows();
+    if (tracks.length) setTrackInfo(0);
     musicBtn.addEventListener('click', function () {
       openMusic(musicPanel.hidden);
     });
@@ -1855,6 +1980,8 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     }
     if (playBtn) {
       playBtn.addEventListener('click', function () {
+        if (!tracks.length) return;
+        started = true;
         ensureLoaded();
         if (audio.paused) {
           var p = audio.play();
@@ -1866,6 +1993,8 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     }
     if (prevBtn) {
       prevBtn.addEventListener('click', function () {
+        if (!tracks.length) return;
+        started = true;
         var was = !audio.paused;
         ensureLoaded();
         loadTrack(musicIdx - 1, was);
@@ -1873,6 +2002,8 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     }
     if (nextBtn) {
       nextBtn.addEventListener('click', function () {
+        if (!tracks.length) return;
+        started = true;
         var was = !audio.paused;
         ensureLoaded();
         loadTrack(musicIdx + 1, was);
@@ -1883,11 +2014,6 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
         setListView(!musicPanel.classList.contains('list-open'));
       });
     }
-    rows.forEach(function (row) {
-      row.addEventListener('click', function () {
-        loadTrack(Number(row.dataset.musicTrack) || 0, true);
-      });
-    });
     if (rangeEl) {
       rangeEl.addEventListener('input', function () {
         if (!loaded || !isFinite(audio.duration) || audio.duration <= 0) return;
@@ -1910,7 +2036,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     audio.addEventListener('pause', setPlayUi);
     audio.addEventListener('ended', function () {
       if (tracks.length > 1) loadTrack(musicIdx + 1, true);
-      else {
+      else if (tracks.length) {
         audio.currentTime = 0;
         setPlayUi();
       }
@@ -1928,6 +2054,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       musicBtn.focus();
     });
     setPlayUi();
+    if (metingUrl) fetchMeting(metingUrl);
   }
 
   /* ---------------- 进场绘制 / 页面初始化 ---------------- */

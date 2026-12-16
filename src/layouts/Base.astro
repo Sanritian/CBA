@@ -6,7 +6,7 @@ import Header from '../components/Header.astro';
 import Intro from '../components/Intro.astro';
 import { SITE } from '../lib/site';
 import { ArrowUp, X, AudioLines, Play, Pause, SkipBack, SkipForward, ListMusic } from '@lucide/astro';
-import { TRACKS } from '../lib/music';
+import { TRACKS, METING_URL } from '../lib/music';
 import { ClientRouter } from 'astro:transitions';
 
 interface Props {
@@ -179,7 +179,7 @@ const ld = jsonLd ?? defaultLd;
     <button class="b top-btn" type="button" data-to-top aria-label="返回顶部" title="返回顶部" data-i18n-aria="nav.top" data-i18n-title="nav.top" transition:persist="site-top">
       <ArrowUp size={16} stroke-width={1.5} />
     </button>
-    {TRACKS.length > 0 && (
+    {TRACKS.length > 0 || METING_URL ? (
       <>
         <button
           class="b music-btn"
@@ -206,7 +206,7 @@ const ld = jsonLd ?? defaultLd;
           transition:persist="site-music-panel"
         >
           <div class="music-head">
-            <span class="mono">PLAYER / {String(TRACKS.length).padStart(2, '0')}</span>
+            <span class="mono">PLAYER / <span data-music-count>{String(TRACKS.length).padStart(2, '0')}</span></span>
             <button
               class="music-close"
               type="button"
@@ -220,12 +220,13 @@ const ld = jsonLd ?? defaultLd;
             </button>
           </div>
           <div class="music-main" data-music-main>
-            <div class="music-art" aria-hidden="true">
+            <div class="music-art" data-music-art aria-hidden="true">
+              <img class="music-cover" data-music-cover alt="" hidden decoding="async" referrerpolicy="no-referrer" />
               <span class="mono" data-music-index>01</span>
             </div>
             <div class="music-info">
-              <p class="music-title" data-music-title>{TRACKS[0].title}</p>
-              <p class="music-artist mono" data-music-artist>{TRACKS[0].artist}</p>
+              <p class="music-title" data-music-title>{TRACKS[0]?.title || '—'}</p>
+              <p class="music-artist mono" data-music-artist>{TRACKS[0]?.artist || ''}</p>
             </div>
           </div>
           <div class="music-list" id="music-list" data-music-list role="list" aria-label="播放列表" data-i18n-aria="music.listAria" hidden>
@@ -305,13 +306,13 @@ const ld = jsonLd ?? defaultLd;
             >
               <ListMusic size={16} stroke-width={1.5} />
             </button>
-            <span class="music-pos mono"><span data-music-pos>01</span> / {String(TRACKS.length).padStart(2, '0')}</span>
+            <span class="music-pos mono"><span data-music-pos>01</span> / <span data-music-total>{String(TRACKS.length).padStart(2, '0')}</span></span>
           </div>
           <audio data-music-audio preload="metadata"></audio>
-          <script type="application/json" id="music-data" is:inline set:html={JSON.stringify(TRACKS)}></script>
+          <script type="application/json" id="music-data" is:inline set:html={JSON.stringify({ local: TRACKS, meting: METING_URL })}></script>
         </div>
       </>
-    )}
+    ) : null}
     <div id="page">
       <slot />
     </div>
