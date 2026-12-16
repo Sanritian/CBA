@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import '../../styles/post.css';
 import { getCollection, render } from 'astro:content';
 import { allPosts, fmtDate, readingTime, tint, type Post } from '../../lib/posts';
-import { SITE, GISCUS } from '../../lib/site';
+import { SITE } from '../../lib/site';
 import { List, ArrowLeft, ArrowRight, MessageCircle, Share2, Link } from '@lucide/astro';
 
 export async function getStaticPaths() {
@@ -20,7 +20,6 @@ const i = posts.findIndex((p) => p.id === post.id);
 const prev = i > 0 ? posts[i - 1] : null;
 const next = i < posts.length - 1 ? posts[i + 1] : null;
 const chars = (post.body || '').replace(/\s/g, '').length;
-const giscusReady = Boolean(GISCUS.repo && GISCUS.repoId && GISCUS.categoryId);
 
 // 相关文章：标签重合优先，同分类其次，最后按日期
 const related = posts
@@ -211,38 +210,6 @@ const jsonLd = {
         </div>
       </section>
     )}
-
-    <section class="comments" id="comments" aria-labelledby="comments-h" data-pagefind-ignore>
-      <div class="g12">
-        <div class="c-head">
-          <p class="label" id="comments-h"><b>05</b><span data-i18n="post.comments">评论</span></p>
-          <p class="mono">GitHub Discussions</p>
-        </div>
-        <div
-          class="giscus"
-          data-giscus
-          data-giscus-ready={giscusReady ? '1' : '0'}
-          data-repo={GISCUS.repo}
-          data-repo-id={GISCUS.repoId}
-          data-category={GISCUS.category}
-          data-category-id={GISCUS.categoryId}
-          data-mapping={GISCUS.mapping}
-          data-strict={GISCUS.strict}
-          data-reactions-enabled={GISCUS.reactionsEnabled}
-          data-emit-metadata={GISCUS.emitMetadata}
-          data-input-position={GISCUS.inputPosition}
-          data-lang={GISCUS.lang}
-        >
-          {!giscusReady && (
-            <p class="c-note">
-              <span data-i18n="post.commentsNote1">评论还没有接上。在</span>
-              <code data-i18n="post.commentsNoteCode">src/lib/site.ts</code>
-              <span data-i18n="post.commentsNote2">填入 Giscus 的 repo / repoId / category / categoryId 后重新构建即可启用，不需要后端。</span>
-            </p>
-          )}
-        </div>
-      </div>
-    </section>
 
     <div class="foot" style="padding: var(--u) 0 calc(var(--u) * 2)" data-pagefind-ignore>
       <p class="b" style="grid-column:1 / span 3"><span>© <span data-year>2026</span> CBA.LI</span></p>

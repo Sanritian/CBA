@@ -15,24 +15,6 @@ export const SITE = {
 };
 
 /**
- * Giscus 评论（基于 GitHub Discussions，零后端）。
- * 填好 repo、repoId、categoryId 并重新构建即可启用；缺项时显示配置提示。
- * 参数在 https://giscus.app 选完仓库后复制。
- */
-export const GISCUS = {
-  repo: 'Sanritian/CBA',
-  repoId: 'R_kgDOWVbjnA',
-  category: 'Announcements',
-  categoryId: 'DIC_kwDOWVbjnM4DNmp3',
-  mapping: 'pathname',
-  strict: '0',
-  reactionsEnabled: '1',
-  emitMetadata: '0',
-  inputPosition: 'top',
-  lang: 'zh-CN',
-};
-
-/**
  * 应用宣传页配置。
  * BiliURL 的在线解析 / 健康检查地址：
  * - 构建时设置环境变量 PUBLIC_BILIURL_API=https://bili.example.com

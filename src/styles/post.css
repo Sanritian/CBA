@@ -1159,62 +1159,9 @@ html.lb-open body {
   color: var(--accent);
 }
 
-/* ---------- 评论 ---------- */
-.comments {
-  padding-top: var(--u);
-}
-.comments .c-head {
-  grid-column: 1 / var(--art-line, 13);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  height: calc(var(--u) + 1px);
-  padding: 0;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 0;
-}
-.c-note {
-  grid-column: 1 / var(--art-line, 13);
-  margin-top: -1px;
-  padding: 18px 20px;
-  border: 1px solid var(--line);
-  font-size: 13.5px;
-  line-height: 1.85;
-  color: var(--muted);
-}
-.c-note code {
-  font: 12px var(--mono);
-  padding: 1px 5px;
-  background: var(--inline-code);
-  color: var(--text);
-}
-.giscus {
-  grid-column: 1 / var(--art-line, 13);
-  min-height: 80px;
-}
-.giscus[data-giscus-ready="1"] {
-  margin-top: -1px;
-  border: 1px solid var(--line);
-}
-.giscus iframe {
-  display: block;
-  width: 100%;
-  min-height: 0;
-}
-.giscus[data-giscus-ready="1"]:not([data-giscus-themed="1"]) iframe {
-  visibility: hidden;
-}
-.giscus:has(.c-note) {
-  min-height: 0;
-}
-
 @media (max-width: 860px) {
   .rel-h,
   .rel-grid,
-  .comments .c-head,
-  .c-note,
-  .giscus,
   .a-share {
     grid-column: auto;
   }

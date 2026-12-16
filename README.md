@@ -8,8 +8,6 @@
   <img alt="Astro 5" src="https://img.shields.io/badge/Astro-5-FF5D01?logo=astro&logoColor=white" />
   <img alt="Pagefind" src="https://img.shields.io/badge/Search-Pagefind-4B8BBE" />
   <img alt="Sveltia CMS" src="https://img.shields.io/badge/CMS-Sveltia-6E56CF" />
-  <img alt="Giscus" src="https://img.shields.io/badge/Comments-Giscus-181717?logo=github" />
-  <img alt="Zero backend" src="https://img.shields.io/badge/Backend-Zero-2ea44f" />
 </p>
 
 ---
@@ -25,7 +23,6 @@ CBA.LI 是一个把内容排上网格的中文技术 / 设计博客。视觉语�
 - [项目结构](#项目结构)
 - [写文章](#写文章)
 - [内容后台](#内容后台)
-- [评论](#评论)
 - [搜索](#搜索)
 - [SEO 与分享](#seo-与分享)
 - [主题与多语言](#主题与多语言)
@@ -69,7 +66,6 @@ npm run dev
 | 内容 | Markdown / MDX 双集合，frontmatter 与 `src/content.config.ts` 对齐 |
 | 后台 | Sveltia CMS，本地 / 线上工作流，中文界面，手机可写 |
 | 搜索 | Pagefind + 手写浮动面板，顶栏放大镜与 `/` 快捷键 |
-| 评论 | Giscus，基于 GitHub Discussions，零后端 |
 | 主题 | 深 / 浅双主题 + 4 套配色 + 中英界面 |
 | 部署 | 纯静态，可部署到 Cloudflare Pages / Vercel / Netlify / 对象存储 |
 | 应用页 | `/apps/biliurl` 展示 BiliURL，支持在线解析与服务状态检测 |
@@ -238,57 +234,6 @@ npm run dev
 - Sveltia 的脚本、中文语言包、代码高亮等按需 chunk 仍从 `unpkg.com` 加载（字体已本地化），需要能访问 `unpkg.com`。网络不通时后台会一直空白，可把 `@sveltia/cms` 装成本地依赖再改成同源路径
 - 如果图标显示成 `add` / `edit` 之类的文字，说明图标字体没加载成功：检查 `/admin/fonts/material-symbols-outlined.woff2` 是否可访问
 
-## 评论
-
-评论使用 [Giscus](https://giscus.app)，数据存在 GitHub Discussions 里，不需要后端或数据库。
-
-### 开启步骤
-
-1. **公开仓库**：Giscus 读不到私有仓库
-2. **开启 Discussions**：仓库 `Settings → General → Features → Discussions`
-3. **选分类**：直接用 Discussions 自带的 `Announcements`（Giscus 官方推荐，只有维护者能建讨论），也可以自建分类；`category` 和 `categoryId` 必须对应同一个分类
-4. **安装 Giscus App**：打开 [github.com/apps/giscus](https://github.com/apps/giscus)，授权给博客仓库
-5. **生成参数**：打开 [giscus.app/zh-CN](https://giscus.app/zh-CN)，选择仓库、分类和 `pathname` 映射，复制 `data-repo-id` 与 `data-category-id`
-
-把参数填进 `src/lib/site.ts`：
-
-```ts
-export const GISCUS = {
-  repo: 'Sanritian/CBA',
-  repoId: 'R_kgDOWVbjnA',
-  category: 'Announcements',
-  categoryId: 'DIC_kwDOWVbjnM4DNmp3',
-  mapping: 'pathname',
-  strict: '0',
-  reactionsEnabled: '1',
-  emitMetadata: '0',
-  inputPosition: 'top',
-  lang: 'zh-CN',
-};
-```
-
-重新构建即可启用。`repo`、`repoId`、`categoryId` 没填全时，文章页只显示“尚未配置”的说明块，不会加载第三方 iframe。
-
-### 评论外观
-
-Giscus 默认的 GitHub 样式和 Lattice 网格不搭，站内用的是运行时注入的自定义主题：
-
-- `src/lib/giscus-theme.ts` 按 4 套配色 × 深 / 浅主题生成 Giscus CSS，样式语言对齐站内 Lattice：1px 描边、直角、mono 标签、悬浮只亮主题色
-- `site.js` 在 iframe 就绪后通过 `setConfig` 把主题 CSS 以 data URL 注入 Giscus，同时把站内字体转成 base64 内联进去；深浅色或配色切换时实时重发
-- 因为 CSS 和字体都不经过跨域网络请求，本地 `npm run dev` / `preview` 和线上表现一致，也不需要在 `_headers` 里加 CORS 头
-- 改配色时，`src/styles/base.css` 与 `src/lib/giscus-theme.ts` 里的色值要一起改
-
-> [!NOTE]
-> 读者需要 GitHub 账号登录才能评论。映射使用 `pathname`，文章 slug 变更后旧评论会对不上。
-
-如果读者大多没有 GitHub 账号，可以换 [Waline](https://waline.js.org/) 或 [Twikoo](https://twikoo.js.org/)。它们支持昵称 / 邮箱匿名评论，但需要部署一个 Serverless 服务 + 数据库：
-
-| 方案 | 存储 | 登录 | 后端 |
-| --- | --- | --- | --- |
-| Giscus | GitHub Discussions | GitHub | 无 |
-| Waline | LeanCloud / MySQL / PostgreSQL / SQLite | 昵称 / 邮箱 | Serverless + 数据库 |
-| Twikoo | MongoDB / 腾讯云开发 | 昵称 / 邮箱 | Serverless + 数据库 |
-
 ## 搜索
 
 搜索默认是 **浮动面板**（`#search-float`，在 `Header.astro` 里）：顶栏放大镜（桌面和移动端都有）以及 `/` 快捷键都会在当前位置打开，不跳转页面。独立页面 `/search` 仍然保留，用于直接链接、无 JS 回退和 `?q=` 查询。
@@ -421,15 +366,14 @@ sudo cloudflared service install
 | 要改的东西 | 位置 |
 | --- | --- |
 | 站点域名（RSS / sitemap / OG） | `astro.config.mjs` 的 `site` |
-| 站点名、作者、邮箱、Giscus、BiliURL | `src/lib/site.ts` |
+| 站点名、作者、邮箱、BiliURL | `src/lib/site.ts` |
 | 文章分类、色调、阅读时长 | `src/lib/posts.ts` |
 | 文章 schema | `src/content.config.ts` |
 | 首页文案、统计、关于、订阅 | `src/pages/index.astro` |
 | 顶栏、发现入口、搜索入口 | `src/components/Header.astro` |
 | 颜色 / 字号 / 网格 | `src/styles/base.css` |
 | 首页版式 | `src/styles/home.css` |
-| 文章、归档、搜索、评论排版 | `src/styles/post.css` |
-| Giscus 自定义主题（配色 × 深浅） | `src/lib/giscus-theme.ts` |
+| 文章、归档、搜索排版 | `src/styles/post.css` |
 | 发现页 | `src/styles/discover.css` |
 | 交互与网格计算 | `src/scripts/site.js` |
 | 搜索页逻辑 | `src/scripts/search.js` |
@@ -449,7 +393,6 @@ sudo cloudflared service install
 | `hi@cba.li` | `src/lib/site.ts`（换成真实邮箱） |
 | `https://github.com/` | `src/lib/site.ts`（换成真实主页） |
 | 作者名 | `src/lib/site.ts` 的 `SITE.author` |
-| Giscus 仓库 / 分类 ID | `src/lib/site.ts` |
 | Formgong `access_key` | `src/pages/index.astro` |
 | BiliURL API | `.env` 的 `PUBLIC_BILIURL_API` |
 | BiliVideo API | `.env` 的 `PUBLIC_BILI_VIDEO_API` |
@@ -537,7 +480,7 @@ import BiliVideo from '../../components/BiliVideo.astro';
 
 `--u` 是单元格边长，`--cols` / `--rows` 由脚本按视口计算。所有盒子用 `grid-area` 落到整格上，描边压在网格线上。
 
-内容页（文章 / 归档 / 标签 / 搜索）的网格随正文一起滚动，不固定在视口上，长文像铺在一张连续的坐标纸上。内容页是普通文档流，文字高度会不断把盒子推离格线；`site.js` 的 `snapDoc()` 会在渲染、字体 / 图片加载和窗口缩放后，把 `.a-meta`、`h2` 分隔线、代码块、图片、相关卡片、上下篇、评论框、归档行和搜索结果分隔线重新吸附到 `--u` 的整数倍，并在原地保留 1px 描边压线。
+内容页（文章 / 归档 / 标签 / 搜索）的网格随正文一起滚动，不固定在视口上，长文像铺在一张连续的坐标纸上。内容页是普通文档流，文字高度会不断把盒子推离格线；`site.js` 的 `snapDoc()` 会在渲染、字体 / 图片加载和窗口缩放后，把 `.a-meta`、`h2` 分隔线、代码块、图片、相关卡片、上下篇、归档行和搜索结果分隔线重新吸附到 `--u` 的整数倍，并在原地保留 1px 描边压线。
 
 ### 响应式
 
@@ -578,7 +521,6 @@ import BiliVideo from '../../components/BiliVideo.astro';
 - 框架：[Astro](https://astro.build/)
 - 搜索：[Pagefind](https://pagefind.app/)
 - 后台：[Sveltia CMS](https://sveltiacms.com/)
-- 评论：[Giscus](https://giscus.app/)
 - 图标：[Lucide](https://lucide.dev/)
 - OG 图：[sharp](https://sharp.pixelplumbing.com/)
 - 字体：Montserrat、IBM Plex Mono、Source Sans 3、Noto Mono、Material Symbols
