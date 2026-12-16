@@ -1,6 +1,5 @@
 ---
 import { Play, Pause, Volume2, VolumeX, Maximize, Minimize, RotateCw } from '@lucide/astro';
-import { BILI_VIDEO_API } from '../lib/site';
 import '../styles/bili-video.css';
 
 interface Props {
@@ -20,7 +19,7 @@ interface Props {
 }
 
 const { url, api, page, title = 'Bilibili 视频', poster, preload = 'none', class: className } = Astro.props;
-const base = (api || BILI_VIDEO_API).replace(/\/+$/, '');
+const apiBase = api ? api.trim().replace(/\/+$/, '') : undefined;
 
 let target = url.trim();
 if (page) {
@@ -30,11 +29,14 @@ if (page) {
     target = u.href;
   } catch (e) {}
 }
-const sep = base.includes('?') ? '&' : '?';
-const endpoint = `${base}${sep}url=${encodeURIComponent(target)}`;
 ---
 
-<figure class:list={['b', 'bili-video', className]} data-bili-video>
+<figure
+  class:list={['b', 'bili-video', className]}
+  data-bili-video
+  data-bili-url={target}
+  data-bili-api={apiBase}
+>
   <div class="bili-video-stage">
     <video
       class="bili-video-player"
@@ -42,7 +44,6 @@ const endpoint = `${base}${sep}url=${encodeURIComponent(target)}`;
       playsinline
       preload={preload}
       poster={poster}
-      src={endpoint}
       title={title}
     >
       <span data-i18n="bili.unsupported">你的浏览器不支持 HTML5 视频。</span>

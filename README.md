@@ -174,7 +174,7 @@ import BiliVideo from '../../components/BiliVideo.astro';
 ```
 
 - 组件：`src/components/BiliVideo.astro`，样式在 `src/styles/bili-video.css`
-- 默认请求 `https://bili-api.example.com/biliapi?url=...`，可用组件 `api` 属性或环境变量 `PUBLIC_BILI_VIDEO_API` 覆盖
+- 默认请求构建时配置的 BiliURL 解析接口（`PUBLIC_BILI_VIDEO_API` / `BILIURL.apiBase`），可用组件 `api` 属性单独覆盖；解析接口地址不会渲染进文章 HTML，点击封面后才由脚本拼出请求地址
 - `page` 属性可指定分 P；默认 `preload="none"`，点击封面时才调用 `video.play()` 并触发 BiliURL 的 302 解析
 - 不使用浏览器原生控制条，改为站点自定义控制条（播放/暂停、进度拖动、时间、音量图标与音量滑块、静音、全屏），颜色跟随日夜主题与配色，支持中英文无障碍标签；双击画面也可切换全屏，横屏全屏时画面会铺满屏幕（竖屏保持完整画面不裁切）；播放时约 2.6 秒无操作会自动平滑下滑淡出控件条，鼠标移入 / 移动会平滑滑入呼出、移出画面隐藏，鼠标停留在控件条上不会自动隐藏；隐藏时视频底部保留一条细进度条显示播放进度，暂停时或键盘聚焦控件时控件条保持显示
 - 视频交互脚本独立在 `src/scripts/bili-video.js`，只在包含 BiliVideo 的文章页按需动态加载，不增加其他页面首屏脚本体积

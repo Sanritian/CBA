@@ -1,4 +1,5 @@
 import { t } from './i18n.js';
+import { BILI_VIDEO_API } from '../lib/site';
 
 function $(s, r) { return (r || document).querySelector(s); }
 function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -58,6 +59,17 @@ export function initBiliVideos() {
     var hideTimer = null;
     var dragging = false;
     var HIDE_DELAY = 2600;
+    var endpoint = '';
+
+    function ensureSrc() {
+      if (video.getAttribute('src')) return;
+      if (!endpoint) {
+        var raw = fig.dataset.biliUrl || '';
+        var base = (fig.dataset.biliApi || BILI_VIDEO_API || '').replace(/\/+$/, '');
+        endpoint = base + (base.indexOf('?') >= 0 ? '&' : '?') + 'url=' + encodeURIComponent(raw);
+      }
+      if (endpoint) video.src = endpoint;
+    }
 
     function clearHide() {
       if (hideTimer) {
@@ -154,6 +166,7 @@ export function initBiliVideos() {
       setLabel(muteBtn, muted ? 'bili.unmute' : 'bili.mute');
     }
     function tryPlay(retry) {
+      ensureSrc();
       fig.classList.remove('is-error');
       syncErrorUi();
       if (retry) {
@@ -294,6 +307,7 @@ export function initBiliVideos() {
       syncPlay();
       syncErrorUi();
     });
+    if (video.getAttribute('preload') !== 'none') ensureSrc();
     syncPlay();
     syncMute();
     syncErrorUi();
