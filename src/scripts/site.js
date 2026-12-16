@@ -2089,6 +2089,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       var curEl = $('[data-bili-cur]', fig);
       var durEl = $('[data-bili-dur]', fig);
       var volRange = $('[data-bili-volume]', fig);
+      var progressFill = $('[data-bili-progress-fill]', fig);
       var muteBtn = $('[data-bili-mute]', fig);
       var fsBtn = $('[data-bili-fullscreen]', fig);
       var lastVol = 1;
@@ -2133,6 +2134,16 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
         if (!isFinite(sec) || sec < 0) sec = 0;
         var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
         return m + ':' + (s < 10 ? '0' : '') + s;
+      }
+      function syncProgress() {
+        var ratio = 0;
+        if (isFinite(video.duration) && video.duration > 0) {
+          ratio = Math.min(1, Math.max(0, video.currentTime / video.duration));
+        }
+        if (progressFill) progressFill.style.width = (ratio * 100).toFixed(2) + '%';
+        if (range && isFinite(video.duration) && video.duration > 0) {
+          range.value = String(Math.round(ratio * 1000));
+        }
       }
       function setBtnLabel(btn, key) {
         if (!btn) return;
@@ -2252,6 +2263,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
           if (!isFinite(video.duration) || video.duration <= 0) return;
           video.currentTime = (Number(range.value) / 1000) * video.duration;
           if (curEl) curEl.textContent = fmt(video.currentTime);
+          syncProgress();
         });
         range.addEventListener('pointerdown', function () {
           dragging = true;
@@ -2304,19 +2316,22 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       }
       video.addEventListener('loadedmetadata', function () {
         if (durEl) durEl.textContent = fmt(video.duration);
+        syncProgress();
       });
       video.addEventListener('durationchange', function () {
         if (durEl) durEl.textContent = fmt(video.duration);
+        syncProgress();
       });
       video.addEventListener('timeupdate', function () {
         if (curEl) curEl.textContent = fmt(video.currentTime);
-        if (range && isFinite(video.duration) && video.duration > 0) {
-          range.value = String(Math.round((video.currentTime / video.duration) * 1000));
-        }
+        syncProgress();
       });
       video.addEventListener('play', syncPlay);
       video.addEventListener('pause', syncPlay);
-      video.addEventListener('ended', syncPlay);
+      video.addEventListener('ended', function () {
+        syncPlay();
+        syncProgress();
+      });
       video.addEventListener('volumechange', syncMute);
       video.addEventListener('error', function () {
         clearHide();
@@ -2329,6 +2344,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       syncMute();
       syncFull();
       syncErrorUi();
+      syncProgress();
     });
   }
 

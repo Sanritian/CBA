@@ -35,6 +35,7 @@
 .bili-video-stage {
   position: relative;
   aspect-ratio: 16 / 9;
+  overflow: hidden;
   background: #0b0b0b;
 }
 .bili-video-player {
@@ -50,6 +51,7 @@
   left: 0;
   right: 0;
   bottom: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -61,19 +63,44 @@
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.2s var(--ease), visibility 0s 0.2s;
+  transform: translateY(100%);
+  transition: opacity 0.38s var(--ease), transform 0.38s var(--ease), visibility 0s 0.38s;
 }
 .bili-video.is-started .bili-video-controls {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transition: opacity 0.2s var(--ease);
+  transform: translateY(0);
+  transition: opacity 0.38s var(--ease), transform 0.38s var(--ease);
 }
 .bili-video.is-started.controls-idle .bili-video-controls {
   opacity: 0;
   visibility: visible;
   pointer-events: none;
-  transition: opacity 0.25s var(--ease);
+  transform: translateY(100%);
+  transition: opacity 0.38s var(--ease), transform 0.38s var(--ease);
+}
+.bili-video-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  height: 2px;
+  background: color-mix(in srgb, var(--line) 60%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.38s var(--ease);
+}
+.bili-video-progress span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.12s linear;
+}
+.bili-video.is-started.controls-idle:not(.is-error) .bili-video-progress {
+  opacity: 1;
 }
 .bili-video.is-started.controls-idle .bili-video-stage,
 .bili-video.is-started.controls-idle .bili-video-player {

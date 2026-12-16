@@ -139,6 +139,9 @@ const endpoint = `${base}${sep}url=${encodeURIComponent(target)}`;
         <Minimize class="i-fs-off" size={16} stroke-width={1.5} />
       </button>
     </div>
+    <div class="bili-video-progress" data-bili-progress aria-hidden="true">
+      <span data-bili-progress-fill></span>
+    </div>
   </div>
   {caption && (
     <figcaption class="bili-video-cap">
