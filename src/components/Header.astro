@@ -12,8 +12,10 @@ const isDiscover = path === '/discover' || path.startsWith('/discover/');
 <header class:list={['bar', { 'has-back': back }]} transition:persist="site-header">
   <a class="b logo" href="/" aria-label="CBA.LI 首页">
     <span class="logo-mark-wrap">
-      <img class="logo-mark logo-mark-dark" src="/logo-dark.png" width="120" height="52" alt="" aria-hidden="true" />
-      <img class="logo-mark logo-mark-light" src="/logo-light.png" width="120" height="52" alt="" aria-hidden="true" />
+      <span class="logo-mark" aria-hidden="true">
+        <span class="logo-part logo-part-mark"></span>
+        <span class="logo-part logo-part-letter"></span>
+      </span>
       <span class="logo-badge"><span>BETA</span><span>1.0.0</span></span>
     </span>
   </a>

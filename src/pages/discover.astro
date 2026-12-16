@@ -213,11 +213,11 @@ const CAT_DESC: Record<string, string> = {
                     title={`${p.name} · 含日夜两版`}
                     data-palette-set={p.id}
                   >
-                    <span class="palette-chips" aria-hidden="true">
-                      <i style={`--sw:${p.dark}`}></i>
-                      <i style={`--sw:${p.light}`}></i>
-                    </span>
-                    <span class="palette-name">{p.name}</span>
+                    <span
+                      class="palette-sw"
+                      style={`--sw-dark:${p.dark};--sw-light:${p.light}`}
+                      aria-hidden="true"
+                    ></span>
                   </button>
                 ))}
               </div>
