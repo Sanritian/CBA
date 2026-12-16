@@ -2,7 +2,8 @@
 import Base from '../layouts/Base.astro';
 import '../styles/post.css';
 import '../styles/discover.css';
-import { ArrowRight, List } from '@lucide/astro';
+import { ArrowRight, List, ChevronDown } from '@lucide/astro';
+import LangFlag from '../components/LangFlag.astro';
 import {
   allPosts,
   allTags,
@@ -230,9 +231,33 @@ const CAT_DESC: Record<string, string> = {
             <div class="b disc-row disc-pref-row disc-lang-row">
               <span class="dr-name pref-name" data-i18n="prefs.language">语言</span>
               <span class="dr-desc" data-i18n="prefs.languageDesc">界面语言</span>
-              <div class="lang-picker" role="radiogroup" aria-label="语言" data-i18n-aria="prefs.languageGroup">
-                <button class="lang-opt" type="button" role="radio" aria-checked="true" data-lang-set="zh" aria-label="中文">中文</button>
-                <button class="lang-opt" type="button" role="radio" aria-checked="false" data-lang-set="en" aria-label="English">EN</button>
+              <div class="lang-select" data-lang-select>
+                <button
+                  class="lang-trigger"
+                  type="button"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                  aria-controls="lang-menu"
+                  aria-label="语言"
+                  data-i18n-aria="prefs.languageGroup"
+                  data-lang-trigger
+                >
+                  <LangFlag code="zh" />
+                  <LangFlag code="en" />
+                  <span class="lang-val-zh">中文</span>
+                  <span class="lang-val-en">English</span>
+                  <ChevronDown class="lang-chevron" size={16} stroke-width={1.5} />
+                </button>
+                <div class="lang-menu" id="lang-menu" role="listbox" aria-label="语言" data-i18n-aria="prefs.languageGroup" data-lang-menu hidden>
+                  <button class="lang-option" type="button" role="option" aria-selected="true" data-lang-option="zh">
+                    <LangFlag code="zh" />
+                    <span>中文</span>
+                  </button>
+                  <button class="lang-option" type="button" role="option" aria-selected="false" data-lang-option="en">
+                    <LangFlag code="en" />
+                    <span>English</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>

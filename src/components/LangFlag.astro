@@ -1,0 +1,38 @@
+---
+interface Props {
+  code: 'zh' | 'en';
+}
+const { code } = Astro.props;
+
+function star(cx: number, cy: number, r: number) {
+  const pts: string[] = [];
+  for (let i = 0; i < 10; i++) {
+    const rad = i % 2 ? r * 0.382 : r;
+    const a = ((-90 + i * 36) * Math.PI) / 180;
+    pts.push(`${(cx + Math.cos(a) * rad).toFixed(2)},${(cy + Math.sin(a) * rad).toFixed(2)}`);
+  }
+  return pts.join(' ');
+}
+const stars = [
+  star(5, 5, 2.6),
+  star(10.1, 1.9, 0.9),
+  star(12.2, 4.3, 0.9),
+  star(12.2, 7.7, 0.9),
+  star(10.1, 10.1, 0.9),
+];
+---
+
+{code === 'zh' ? (
+  <svg class={`lang-flag lang-flag-${code}`} viewBox="0 0 30 20" aria-hidden="true">
+    <rect width="30" height="20" fill="#de2910"></rect>
+    {stars.map((p) => <polygon points={p} fill="#ffde00"></polygon>)}
+  </svg>
+) : (
+  <svg class={`lang-flag lang-flag-${code}`} viewBox="0 0 30 20" aria-hidden="true">
+    <rect width="30" height="20" fill="#012169"></rect>
+    <path d="M0 0 L30 20 M30 0 L0 20" stroke="#ffffff" stroke-width="4"></path>
+    <path d="M0 0 L30 20 M30 0 L0 20" stroke="#c8102e" stroke-width="1.7"></path>
+    <path d="M15 0 V20 M0 10 H30" stroke="#ffffff" stroke-width="6"></path>
+    <path d="M15 0 V20 M0 10 H30" stroke="#c8102e" stroke-width="3.4"></path>
+  </svg>
+)}

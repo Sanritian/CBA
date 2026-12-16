@@ -573,9 +573,11 @@ function parseVars(el) {
 }
 
 function syncLangControls(lang) {
-  var list = document.querySelectorAll('[data-lang-set]');
-  Array.prototype.forEach.call(list, function (btn) {
+  Array.prototype.forEach.call(document.querySelectorAll('[data-lang-set]'), function (btn) {
     btn.setAttribute('aria-checked', String(btn.dataset.langSet === lang));
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-lang-option]'), function (btn) {
+    btn.setAttribute('aria-selected', String(btn.dataset.langOption === lang));
   });
 }
 

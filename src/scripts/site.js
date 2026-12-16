@@ -17,6 +17,15 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
   function clamp(v, a, b) { return Math.min(b === undefined ? 1 : b, Math.max(a || 0, v)); }
   function replay(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 
+  function closeLangSelect(sel) {
+    if (!sel) return;
+    sel.classList.remove('open');
+    var tr = $('[data-lang-trigger]', sel);
+    if (tr) tr.setAttribute('aria-expanded', 'false');
+    var menu = $('[data-lang-menu]', sel);
+    if (menu) menu.hidden = true;
+  }
+
   /* ---------------- 主题与配色 ---------------- */
   var PALETTES = ['teal', 'amber', 'indigo', 'rose'];
   function themeName() { return root.dataset.theme === 'light' ? 'light' : 'dark'; }
@@ -82,21 +91,58 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
   document.addEventListener('click', function (e) {
     var target = e.target;
     if (!target || !target.closest) return;
-    var btn = target.closest('[data-theme-toggle]');
-    if (btn) {
-      applyTheme(themeName() === 'light' ? 'dark' : 'light', true);
+    var sel = target.closest('[data-lang-select]');
+    if (!sel) {
+      $$('.lang-select.open').forEach(closeLangSelect);
+    }
+    var ltrigger = target.closest('[data-lang-trigger]');
+    if (ltrigger) {
+      var box = ltrigger.closest('[data-lang-select]');
+      var isOpen = box.classList.contains('open');
+      $$('.lang-select.open').forEach(function (other) {
+        if (other !== box) closeLangSelect(other);
+      });
+      if (isOpen) {
+        closeLangSelect(box);
+      } else {
+        box.classList.add('open');
+        ltrigger.setAttribute('aria-expanded', 'true');
+        var menu = $('[data-lang-menu]', box);
+        if (menu) menu.hidden = false;
+      }
       return;
     }
-    var pbtn = target.closest('[data-palette-set]');
-    if (pbtn) {
-      applyPalette(pbtn.dataset.paletteSet, true);
+    var lopt = target.closest('[data-lang-option]');
+    if (lopt) {
+      var box2 = lopt.closest('[data-lang-select]');
+      setLang(lopt.dataset.langOption, true);
+      syncThemeControls(themeName());
+      closeLangSelect(box2);
+      var tr = box2 && $('[data-lang-trigger]', box2);
+      if (tr) tr.focus();
       return;
     }
     var lbtn = target.closest('[data-lang-set]');
     if (lbtn) {
       setLang(lbtn.dataset.langSet, true);
       syncThemeControls(themeName());
+      return;
     }
+    var btn = target.closest('[data-theme-toggle]');
+    if (btn) {
+      applyTheme(themeName() === 'light' ? 'dark' : 'light', true);
+      return;
+    }
+    var pbtn = target.closest('[data-palette-set]');
+    if (pbtn) applyPalette(pbtn.dataset.paletteSet, true);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    $$('.lang-select.open').forEach(function (sel) {
+      closeLangSelect(sel);
+      var tr = $('[data-lang-trigger]', sel);
+      if (tr) tr.focus();
+    });
   });
   // 用户没手动选过时，跟随系统切换
   try {
