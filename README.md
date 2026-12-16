@@ -170,16 +170,13 @@ export const GISCUS = {
 ```mdx
 import BiliVideo from '../../components/BiliVideo.astro';
 
-<BiliVideo
-  url="https://www.bilibili.com/video/BV1zs41147qk/"
-  caption="视频说明"
-/>
+<BiliVideo url="https://www.bilibili.com/video/BV1zs41147qk/" />
 ```
 
 - 组件：`src/components/BiliVideo.astro`，样式在 `src/styles/bili-video.css`
 - 默认请求 `https://bili-api.example.com/biliapi?url=...`，可用组件 `api` 属性或环境变量 `PUBLIC_BILI_VIDEO_API` 覆盖
 - `page` 属性可指定分 P；默认 `preload="none"`，点击封面时才调用 `video.play()` 并触发 BiliURL 的 302 解析
-- 解析或播放失败会在封面内显示错误提示；右上角提供「在 B 站打开」外链
+- 解析或播放失败会在封面内显示错误提示
 - 示例文章：`src/content/posts/bili-video-test.mdx`
 - 注意：站点部署在 HTTPS 时，`BiliVideo` 使用的 BiliURL 接口也必须是 HTTPS，否则会被浏览器按混合内容拦截
 

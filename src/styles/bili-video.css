@@ -4,34 +4,6 @@
 .prose .bili-video {
   background: var(--code-bg);
 }
-.bili-video-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  height: var(--lh);
-  padding: 0 14px;
-  border-bottom: 1px solid var(--line);
-  background: var(--code-head);
-  color: var(--dim);
-}
-.bili-video-head .mono {
-  font-size: 10px;
-  letter-spacing: 0.08em;
-}
-.bili-video-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font: 10px/1 var(--mono);
-  letter-spacing: 0.04em;
-  color: var(--dim);
-  white-space: nowrap;
-  transition: color 0.25s;
-}
-.bili-video-link:hover {
-  color: var(--accent);
-}
 .bili-video-stage {
   position: relative;
   aspect-ratio: 16 / 9;
@@ -85,20 +57,4 @@
 }
 .bili-video.is-playing .bili-video-cover {
   display: none;
-}
-.prose .bili-video-cap {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 0;
-  padding: 10px 14px;
-  border-top: 1px solid var(--line);
-  font: 11px/1.6 var(--mono);
-  letter-spacing: 0.04em;
-  color: var(--dim);
-}
-.bili-video-cap b {
-  flex: none;
-  font-weight: 400;
-  color: var(--accent);
 }

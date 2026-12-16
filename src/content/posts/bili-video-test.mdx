@@ -17,7 +17,6 @@ import BiliVideo from '../../components/BiliVideo.astro';
 <BiliVideo
   url="https://www.bilibili.com/video/BV1zs41147qk/?spm_id_from=333.337.search-card.all.click"
   title="在文章里用 BiliVideo 播放 B 站视频"
-  caption="测试视频：通过 BiliURL 解析的 B 站视频"
 />
 
 ## 在 MDX 文章里使用
@@ -27,10 +26,7 @@ import BiliVideo from '../../components/BiliVideo.astro';
 ```mdx
 import BiliVideo from '../../components/BiliVideo.astro';
 
-<BiliVideo
-  url="https://www.bilibili.com/video/BV1zs41147qk/"
-  caption="视频说明"
-/>
+<BiliVideo url="https://www.bilibili.com/video/BV1zs41147qk/" />
 ```
 
 也支持指定分 P：
@@ -50,4 +46,4 @@ import BiliVideo from '../../components/BiliVideo.astro';
 - 视频采用 `preload="none"`，只有点击封面后才会请求 BiliURL 和视频流，不会拖慢文章首次打开
 - BiliURL 返回的直链有时效性，每次播放都会重新走一次 302 解析；如果页面停留很久后解析失败，刷新页面即可
 - 没有配置 Cookie 时只能解析基础清晰度，高画质需要在 BiliURL 里配置 `COOKIE1` 到 `COOKIE6`
-- BiliVideo 不提供弹幕、字幕和清晰度切换；需要完整体验时，可以点击视频右上角的「在 B 站打开」
+- BiliVideo 不提供弹幕、字幕和清晰度切换；需要完整体验时，可以直接在 B 站打开视频链接
