@@ -54,6 +54,13 @@ const fullTitle = title ? `${title} · ${SITE.name}` : SITE.title;
 const siteUrl = Astro.site ?? new URL('https://cba.blog');
 const canonical = new URL(Astro.url.pathname, siteUrl);
 const ogImage = new URL(image ?? '/og-default.png', siteUrl);
+const metingOrigin = (() => {
+  try {
+    return METING_URL ? new URL(METING_URL).origin : '';
+  } catch (e) {
+    return '';
+  }
+})();
 
 const defaultLd = {
   '@context': 'https://schema.org',
@@ -123,6 +130,7 @@ const ld = jsonLd ?? defaultLd;
 
     <!-- 字体本地自托管（public/fonts），不请求 Google Fonts，国内网络下也不会阻塞首屏 -->
     <link rel="preload" href="/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin />
+    {metingOrigin && <link rel="preconnect" href={metingOrigin} crossorigin />}
 
     <script is:inline>
       // 首帧之前定好版式与主题：L = 钉屏，F = 流式

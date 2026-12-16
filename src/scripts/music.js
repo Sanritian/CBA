@@ -2,6 +2,9 @@ import { t } from './i18n.js';
 
 function $(s, r) { return (r || document).querySelector(s); }
 
+var CACHE_KEY = 'cba-meting-tracks-v1';
+var CACHE_TTL = 2 * 60 * 60 * 1000;
+
 var panelEl = null;
 var btnEl = null;
 var toggleFn = null;
@@ -110,6 +113,34 @@ export function initMusic(options) {
       .filter(function (tr) {
         return !!tr.src;
       });
+  }
+  function readCache() {
+    if (!metingUrl) return null;
+    try {
+      var raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      var data = JSON.parse(raw);
+      if (!data || data.url !== metingUrl || !Array.isArray(data.tracks) || !data.t) return null;
+      var cached = data.tracks
+        .filter(function (tr) { return tr && typeof tr === 'object' && typeof tr.src === 'string' && tr.src; })
+        .map(function (tr, i) {
+          return {
+            title: String(tr.title || 'Track ' + (i + 1)),
+            artist: String(tr.artist || ''),
+            src: String(tr.src),
+            cover: tr.cover ? String(tr.cover) : '',
+          };
+        });
+      return cached.length ? { t: Number(data.t) || 0, tracks: cached } : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function writeCache(list) {
+    if (!metingUrl) return;
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ url: metingUrl, t: Date.now(), tracks: list }));
+    } catch (e) {}
   }
   function syncRows() {
     rows.forEach(function (row) {
@@ -247,6 +278,7 @@ export function initMusic(options) {
       .then(function (data) {
         var mapped = mapMeting(data);
         if (!mapped.length) throw new Error('empty playlist');
+        writeCache(mapped);
         applyTracks(mapped);
       })
       .catch(function (err) {
@@ -366,4 +398,13 @@ export function initMusic(options) {
     btn.focus();
   });
   setPlayUi();
+  // 先读本地缓存：有缓存立即替换本地示例；过期时后台刷新（stale-while-revalidate）
+  var cached = readCache();
+  if (cached) {
+    applyTracks(cached.tracks);
+    if (Date.now() - cached.t > CACHE_TTL) loadMeting();
+    else metingStarted = true;
+  } else {
+    loadMeting();
+  }
 }

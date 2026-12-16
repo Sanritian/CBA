@@ -1792,6 +1792,15 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
         musicPendingToggle = false;
       });
     });
+    // 页面加载完成后的空闲时间预热：提前把音乐模块和歌单拉回来
+    if (!(navigator.connection && navigator.connection.saveData)) {
+      var schedule = function () {
+        if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 1500 });
+        else setTimeout(warm, 800);
+      };
+      if (document.readyState === 'complete') schedule();
+      else window.addEventListener('load', schedule, { once: true });
+    }
   }
 
   /* ---------------- 进场绘制 / 页面初始化 ---------------- */
