@@ -225,6 +225,18 @@ export const MESSAGES = {
     'code.expand': '展开全部 {n} 行',
     'code.collapse': '收起代码',
 
+    // 音乐播放器
+    'music.toggleAria': '音乐播放器',
+    'music.title': '音乐',
+    'music.panelAria': '音乐播放器',
+    'music.closeAria': '关闭音乐播放器',
+    'music.closeTitle': '关闭',
+    'music.progressAria': '播放进度',
+    'music.prevAria': '上一首',
+    'music.nextAria': '下一首',
+    'music.playAria': '播放',
+    'music.pauseAria': '暂停',
+
     // BiliURL 宣传页
     'app.kicker': '项目 / BILIURL',
     'app.crumb': 'v{version} · 302 直链',
@@ -482,6 +494,17 @@ export const MESSAGES = {
     'code.copied': 'Copied',
     'code.expand': 'Expand all {n} lines',
     'code.collapse': 'Collapse code',
+
+    'music.toggleAria': 'Music player',
+    'music.title': 'Music',
+    'music.panelAria': 'Music player',
+    'music.closeAria': 'Close music player',
+    'music.closeTitle': 'Close',
+    'music.progressAria': 'Playback progress',
+    'music.prevAria': 'Previous track',
+    'music.nextAria': 'Next track',
+    'music.playAria': 'Play',
+    'music.pauseAria': 'Pause',
 
     'app.kicker': 'Project / BILIURL',
     'app.crumb': 'v{version} · 302 direct link',

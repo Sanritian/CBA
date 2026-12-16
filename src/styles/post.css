@@ -800,7 +800,7 @@
     justify-content: center;
     position: fixed;
     right: 0;
-    bottom: var(--corner-b, calc(var(--u) * 0.5));
+    bottom: calc(var(--corner-b, calc(var(--u) * 0.5)) + var(--fab-h) + var(--fab-gap));
     z-index: 29;
     width: var(--fab-w);
     height: var(--fab-h);
@@ -812,7 +812,7 @@
     transition: bottom 0.35s var(--ease), color 0.25s;
   }
   html.top-on .toc-btn {
-    bottom: calc(var(--corner-b, calc(var(--u) * 0.5)) + var(--fab-h) + var(--fab-gap));
+    bottom: calc(var(--corner-b, calc(var(--u) * 0.5)) + var(--fab-h) * 2 + var(--fab-gap));
   }
   .toc-btn[aria-expanded="true"],
   .toc-btn:hover {
@@ -834,7 +834,7 @@
     left: var(--gut);
     right: auto;
     top: auto;
-    bottom: calc(var(--corner-b, calc(var(--u) * 0.5)) + var(--u) - 1px);
+    bottom: calc(var(--corner-b, calc(var(--u) * 0.5)) + var(--u) * 2 - 1px);
     width: calc(var(--cols) * var(--u) + 1px);
     z-index: 28;
     padding: 0;
@@ -847,7 +847,7 @@
     overscroll-behavior: contain;
   }
   html.top-on .toc.open {
-    bottom: calc(var(--corner-b, calc(var(--u) * 0.5)) + var(--u) * 2 - 1px);
+    bottom: calc(var(--corner-b, calc(var(--u) * 0.5)) + var(--u) * 3 - 1px);
   }
   .toc.open .toc-h {
     height: var(--u);
