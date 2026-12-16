@@ -335,9 +335,13 @@ npm run build
 | `PUBLIC_METING_TYPE` | `playlist` |
 | `PUBLIC_METING_ID` | `7783760543` |
 | `PUBLIC_BILIURL_API` | `https://bili-api.cba.li` |
-| `PUBLIC_BILI_VIDEO_API` | `https://bili-api.cba.li/biliapi` |
+| `PUBLIC_BILI_VIDEO_API` | 可选，通常留空；仅 BiliVideo 要单独用别的接口时填 |
 
-`PUBLIC_*` 会打进客户端 bundle，这里只能放公开地址；BiliAPI 的真实 IP 和端口不要写进仓库。没配 `PUBLIC_BILI_VIDEO_API` 时，组件退回同源 `/biliapi`。
+`PUBLIC_*` 会打进客户端 bundle，这里只能放公开地址；BiliAPI 的真实 IP 和端口不要写进仓库。
+
+- `PUBLIC_BILIURL_API` 是 BiliURL 服务的**基地址**（不带 `/biliapi`），宣传页会自己拼 `/biliapi` 和 `/bilihp`
+- `PUBLIC_BILI_VIDEO_API` 是 `<BiliVideo>` 用的**完整解析地址**；留空时自动用 `PUBLIC_BILIURL_API + /biliapi`，两者都没配才退回同源 `/biliapi`
+- 所以一般只填 `PUBLIC_BILIURL_API` 就够了，BiliVideo 会自动复用
 
 ### 视频接口
 
