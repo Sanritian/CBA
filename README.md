@@ -271,12 +271,12 @@ export const GISCUS = {
 
 ### 评论外观
 
-Giscus 默认的 GitHub 样式和 Lattice 网格不搭，站内用的是外挂自定义主题：
+Giscus 默认的 GitHub 样式和 Lattice 网格不搭，站内用的是运行时注入的自定义主题：
 
-- `src/pages/giscus/[theme].css.ts` 在构建期按 4 套配色 × 深 / 浅主题生成 8 份静态 CSS（`dist/giscus/teal-dark.css` 等）
-- `site.js` 的 `giscusTheme()` 按 `cba-theme` 与 `cba-palette` 拼出主题 URL 传给 Giscus，切换深浅色或配色时通过 `setConfig` 同步
-- iframe 在 `giscus.app` 源下加载这些样式和站内字体，所以 `public/_headers` 给 `/giscus/*` 与 `/fonts/*` 加了 `Access-Control-Allow-Origin: *`，部署时不要删掉
-- 改配色时，`src/styles/base.css` 与 `src/pages/giscus/[theme].css.ts` 里的色值要一起改
+- `src/lib/giscus-theme.ts` 按 4 套配色 × 深 / 浅主题生成 Giscus CSS，样式语言对齐站内 Lattice：1px 描边、直角、mono 标签、悬浮只亮主题色
+- `site.js` 在 iframe 就绪后通过 `setConfig` 把主题 CSS 以 data URL 注入 Giscus，同时把站内字体转成 base64 内联进去；深浅色或配色切换时实时重发
+- 因为 CSS 和字体都不经过跨域网络请求，本地 `npm run dev` / `preview` 和线上表现一致，也不需要在 `_headers` 里加 CORS 头
+- 改配色时，`src/styles/base.css` 与 `src/lib/giscus-theme.ts` 里的色值要一起改
 
 > [!NOTE]
 > 读者需要 GitHub 账号登录才能评论。映射使用 `pathname`，文章 slug 变更后旧评论会对不上。
@@ -429,7 +429,7 @@ sudo cloudflared service install
 | 颜色 / 字号 / 网格 | `src/styles/base.css` |
 | 首页版式 | `src/styles/home.css` |
 | 文章、归档、搜索、评论排版 | `src/styles/post.css` |
-| Giscus 自定义主题（配色 × 深浅） | `src/pages/giscus/[theme].css.ts` |
+| Giscus 自定义主题（配色 × 深浅） | `src/lib/giscus-theme.ts` |
 | 发现页 | `src/styles/discover.css` |
 | 交互与网格计算 | `src/scripts/site.js` |
 | 搜索页逻辑 | `src/scripts/search.js` |

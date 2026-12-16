@@ -1,13 +1,11 @@
-import type { APIRoute, GetStaticPaths } from 'astro';
-
 /**
- * Giscus 自定义主题（外挂 CSS）。
- * 按 4 套配色 × 深浅主题生成静态 CSS，供 giscus.app iframe 通过 data-theme 的 URL 加载。
- * 样式语言对齐站内 Lattice 网格版式：1px 描边、直角、mono 标签、悬浮只亮主题色。
- * 字体用相对路径 ../fonts/*，因此在本地预览与 cba.li 下都能取到同一份字体。
+ * Giscus 自定义主题（运行时注入）。
+ * 按 4 套配色 × 深浅主题生成 CSS，由 site.js 以 data URL 通过 setConfig 传给 giscus.app iframe，
+ * 不依赖跨域 CSS 请求，本地预览与线上都能加载；字体也内联成 data URL。
  */
 
 type Tokens = {
+  // 与 src/styles/base.css 的配色变量一一对应
   bg: string;
   line: string;
   text: string;
@@ -118,25 +116,32 @@ const PALETTES: Record<string, { dark: Tokens; light: Tokens }> = {
   },
 };
 
-function renderCss(mode: 'dark' | 'light', c: Tokens): string {
-  const tint = mode === 'dark' ? 'rgba(255, 255, 255, 0.035)' : 'rgba(0, 0, 0, 0.035)';
-  const tintStrong = mode === 'dark' ? 'rgba(255, 255, 255, 0.07)' : 'rgba(0, 0, 0, 0.06)';
-  return `/* CBA.LI — Giscus 主题（${mode}） */
-@font-face {
+export type GiscusFonts = { sans?: string; mono?: string };
+
+function fontFaceCss(fonts?: GiscusFonts): string {
+  if (!fonts || !fonts.sans || !fonts.mono) return '';
+  return `@font-face {
   font-family: "Montserrat";
   font-style: normal;
   font-weight: 100 600;
   font-display: swap;
-  src: url("../fonts/montserrat-latin.woff2") format("woff2");
+  src: url("${fonts.sans}") format("woff2");
 }
 @font-face {
   font-family: "IBM Plex Mono";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("../fonts/plex-mono-latin.woff2") format("woff2");
+  src: url("${fonts.mono}") format("woff2");
+}
+`;
 }
 
+function renderCss(mode: 'dark' | 'light', c: Tokens, fontFaces: string): string {
+  const tint = mode === 'dark' ? 'rgba(255, 255, 255, 0.035)' : 'rgba(0, 0, 0, 0.035)';
+  const tintStrong = mode === 'dark' ? 'rgba(255, 255, 255, 0.07)' : 'rgba(0, 0, 0, 0.06)';
+  return `/* CBA.LI — Giscus 主题（${mode}） */
+${fontFaces}
 html {
   color-scheme: ${mode};
   --font-family-sans: "Montserrat", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC",
@@ -974,22 +979,12 @@ main {
 `;
 }
 
-export const getStaticPaths = (() => {
-  const paths: { params: { theme: string }; props: { mode: 'dark' | 'light'; tokens: Tokens } }[] = [];
-  for (const [name, pair] of Object.entries(PALETTES)) {
-    paths.push({ params: { theme: `${name}-dark` }, props: { mode: 'dark', tokens: pair.dark } });
-    paths.push({ params: { theme: `${name}-light` }, props: { mode: 'light', tokens: pair.light } });
-  }
-  return paths;
-}) satisfies GetStaticPaths;
+export function giscusThemeCss(palette: string, mode: 'dark' | 'light', fonts?: GiscusFonts): string {
+  const pair = PALETTES[palette] || PALETTES.teal;
+  const tokens = mode === 'light' ? pair.light : pair.dark;
+  return renderCss(mode, tokens, fontFaceCss(fonts));
+}
 
-export const GET: APIRoute = ({ props }) => {
-  const { mode, tokens } = props as { mode: 'dark' | 'light'; tokens: Tokens };
-  return new Response(renderCss(mode, tokens), {
-    headers: {
-      'Content-Type': 'text/css; charset=utf-8',
-      'Access-Control-Allow-Origin': '*',
-      'Cache-Control': 'public, max-age=3600',
-    },
-  });
-};
+export function giscusThemeDataUrl(palette: string, mode: 'dark' | 'light', fonts?: GiscusFonts): string {
+  return 'data:text/css;charset=utf-8,' + encodeURIComponent(giscusThemeCss(palette, mode, fonts));
+}

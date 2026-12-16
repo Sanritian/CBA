@@ -55,19 +55,85 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     syncThemeColor();
     syncGiscus();
   }
-  function giscusTheme() {
-    // 站点自绘 Giscus 主题：/giscus/<配色>-<深浅>.css，由 src/pages/giscus/[theme].css.ts 生成
-    return location.origin + '/giscus/' + paletteName() + '-' + themeName() + '.css';
+  var giscusModulePromise = null;
+  var giscusFontsPromise = null;
+  var giscusThemeSeq = 0;
+  function giscusBaseTheme() {
+    return themeName() === 'light' ? 'light' : 'dark_dimmed';
+  }
+  function loadGiscusModule() {
+    if (!giscusModulePromise) {
+      giscusModulePromise = import('../lib/giscus-theme').catch(function (e) {
+        giscusModulePromise = null;
+        throw e;
+      });
+    }
+    return giscusModulePromise;
+  }
+  function bufferToDataUrl(buf) {
+    var bytes = new Uint8Array(buf), binary = '', step = 0x8000;
+    for (var i = 0; i < bytes.length; i += step) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+    }
+    return 'data:font/woff2;base64,' + btoa(binary);
+  }
+  function loadGiscusFonts() {
+    if (giscusFontsPromise) return giscusFontsPromise;
+    function readFont(url) {
+      if (!window.fetch) return Promise.resolve('');
+      return fetch(url).then(function (r) {
+        return r.ok ? r.arrayBuffer() : null;
+      }).then(function (buf) {
+        return buf ? bufferToDataUrl(buf) : '';
+      }).catch(function () { return ''; });
+    }
+    giscusFontsPromise = Promise.all([
+      readFont('/fonts/montserrat-latin.woff2'),
+      readFont('/fonts/plex-mono-latin.woff2'),
+    ]).then(function (pair) {
+      return { sans: pair[0], mono: pair[1] };
+    });
+    return giscusFontsPromise;
+  }
+  function sendGiscusTheme(box) {
+    if (!box || !box.isConnected) return;
+    var frame = $('iframe.giscus-frame', box);
+    if (!frame || !frame.contentWindow) return;
+    var seq = ++giscusThemeSeq;
+    Promise.all([loadGiscusModule(), loadGiscusFonts()]).then(function (res) {
+      if (seq !== giscusThemeSeq || !box.isConnected || !frame.contentWindow) return;
+      // 主题 CSS 与字体都内联成 data URL 注入 iframe，避免 giscus.app 跨域加载 localhost / cba.li 资源
+      var url = res[0].giscusThemeDataUrl(paletteName(), themeName(), res[1]);
+      try {
+        frame.contentWindow.postMessage({ giscus: { setConfig: { theme: url } } }, 'https://giscus.app');
+      } catch (e) { return; }
+      if (box.dataset.giscusThemed !== '1') {
+        setTimeout(function () {
+          if (box.isConnected) box.dataset.giscusThemed = '1';
+        }, 160);
+      }
+    }).catch(function () {
+      if (box.isConnected) box.dataset.giscusThemed = '1';
+    });
+  }
+  function onGiscusFrame(box, frame) {
+    if (!box || box.dataset.giscusFrame === '1') return;
+    box.dataset.giscusFrame = '1';
+    sendGiscusTheme(box);
   }
   function syncGiscus() {
-    var t = giscusTheme();
-    $$('iframe.giscus-frame').forEach(function (f) {
-      try {
-        f.contentWindow.postMessage({ giscus: { setConfig: { theme: t } } }, 'https://giscus.app');
-      } catch (e) {}
-    });
-    return t;
+    var box = $('[data-giscus]');
+    if (!box || box.dataset.giscusReady !== '1' || box.dataset.giscusFrame !== '1') return;
+    sendGiscusTheme(box);
   }
+  // giscus iframe 发回 resizeHeight 时也说明它已就绪，兜底处理 load 事件错过的情况
+  window.addEventListener('message', function (e) {
+    if (e.origin !== 'https://giscus.app' || !e.data || !e.data.giscus) return;
+    var box = $('[data-giscus]');
+    if (!box || box.dataset.giscusReady !== '1') return;
+    var frame = $('iframe.giscus-frame', box);
+    if (frame && e.source === frame.contentWindow) onGiscusFrame(box, frame);
+  });
   function syncThemeControls(theme) {
     var light = theme === 'light';
     $$('[data-theme-toggle]').forEach(function (b) {
@@ -1505,6 +1571,9 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
   function initGiscus() {
     var giscusBox = $('[data-giscus]');
     if (!giscusBox || giscusBox.dataset.giscusReady !== '1') return;
+    // 尽早开始取主题模块与字体，等 iframe 就绪后就能立即套上主题
+    loadGiscusModule().catch(function () {});
+    loadGiscusFonts();
     var gs = document.createElement('script');
     gs.src = 'https://giscus.app/client.js';
     gs.async = true;
@@ -1519,7 +1588,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       'data-reactions-enabled': giscusBox.dataset.reactionsEnabled || '1',
       'data-emit-metadata': giscusBox.dataset.emitMetadata || '0',
       'data-input-position': giscusBox.dataset.inputPosition || 'top',
-      'data-theme': giscusTheme(),
+      'data-theme': giscusBaseTheme(),
       'data-lang': giscusBox.dataset.lang || 'zh-CN',
       'data-loading': 'lazy',
     };
@@ -1527,6 +1596,16 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       if (ga[k]) gs.setAttribute(k, ga[k]);
     });
     giscusBox.appendChild(gs);
+    // giscus client.js 会清空容器并插入 iframe，插入后挂 load 监听
+    var mo = new MutationObserver(function () {
+      var frame = $('iframe.giscus-frame', giscusBox);
+      if (!frame) return;
+      mo.disconnect();
+      frame.addEventListener('load', function () {
+        onGiscusFrame(giscusBox, frame);
+      });
+    });
+    mo.observe(giscusBox, { childList: true });
   }
 
   /* ---------------- 粒子球 ---------------- */

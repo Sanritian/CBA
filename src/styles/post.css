@@ -1202,6 +1202,9 @@ html.lb-open body {
   width: 100%;
   min-height: 0;
 }
+.giscus[data-giscus-ready="1"]:not([data-giscus-themed="1"]) iframe {
+  visibility: hidden;
+}
 .giscus:has(.c-note) {
   min-height: 0;
 }
