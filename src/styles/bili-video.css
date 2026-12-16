@@ -254,6 +254,6 @@
 .bili-video.is-error .bili-video-err {
   display: block;
 }
-.bili-video.is-playing .bili-video-cover {
+.bili-video.is-started:not(.is-error) .bili-video-cover {
   display: none;
 }
