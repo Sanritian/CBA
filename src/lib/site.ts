@@ -37,6 +37,17 @@ export const BILIURL = {
 };
 
 /**
+ * Artalk 评论（自建服务，环境变量可覆盖）。
+ * 服务地址与站点名默认按 cba.li 的部署填写；本地联调可用 .env 覆盖。
+ */
+const artalkServerEnv = (import.meta.env.PUBLIC_ARTALK_SERVER || 'https://pl.cba.li').trim();
+const artalkSiteEnv = (import.meta.env.PUBLIC_ARTALK_SITE || 'CBA.LI').trim();
+export const ARTALK = {
+  server: artalkServerEnv.replace(/\/+$/, ''),
+  site: artalkSiteEnv,
+};
+
+/**
  * <BiliVideo> 组件默认使用的 BiliURL 解析接口（完整地址，可用 PUBLIC_BILI_VIDEO_API 覆盖）。
  * 没有配置时退回同源 /biliapi，不把私有服务地址打进客户端 bundle。
  */

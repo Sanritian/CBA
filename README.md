@@ -8,6 +8,7 @@
   <img alt="Astro 5" src="https://img.shields.io/badge/Astro-5-FF5D01?logo=astro&logoColor=white" />
   <img alt="Pagefind" src="https://img.shields.io/badge/Search-Pagefind-4B8BBE" />
   <img alt="Sveltia CMS" src="https://img.shields.io/badge/CMS-Sveltia-6E56CF" />
+  <img alt="Artalk" src="https://img.shields.io/badge/Comments-Artalk-4B8BBE" />
 </p>
 
 ---
@@ -23,6 +24,7 @@ CBA.LI 是一个把内容排上网格的中文技术 / 设计博客。视觉语�
 - [项目结构](#项目结构)
 - [写文章](#写文章)
 - [内容后台](#内容后台)
+- [评论](#评论)
 - [搜索](#搜索)
 - [SEO 与分享](#seo-与分享)
 - [主题与多语言](#主题与多语言)
@@ -66,6 +68,7 @@ npm run dev
 | 内容 | Markdown / MDX 双集合，frontmatter 与 `src/content.config.ts` 对齐 |
 | 后台 | Sveltia CMS，本地 / 线上工作流，中文界面，手机可写 |
 | 搜索 | Pagefind + 手写浮动面板，顶栏放大镜与 `/` 快捷键 |
+| 评论 | 自建 Artalk，页面内渲染，样式对齐 Lattice |
 | 主题 | 深 / 浅双主题 + 4 套配色 + 中英界面 |
 | 部署 | 纯静态，可部署到 Cloudflare Pages / Vercel / Netlify / 对象存储 |
 | 应用页 | `/apps/biliurl` 展示 BiliURL，支持在线解析与服务状态检测 |
@@ -234,6 +237,31 @@ npm run dev
 - Sveltia 的脚本、中文语言包、代码高亮等按需 chunk 仍从 `unpkg.com` 加载（字体已本地化），需要能访问 `unpkg.com`。网络不通时后台会一直空白，可把 `@sveltia/cms` 装成本地依赖再改成同源路径
 - 如果图标显示成 `add` / `edit` 之类的文字，说明图标字体没加载成功：检查 `/admin/fonts/material-symbols-outlined.woff2` 是否可访问
 
+## 评论
+
+评论使用自建 [Artalk](https://artalk.js.org/)，服务在 `https://pl.cba.li`，站点名 `CBA.LI`。
+
+| 配置项 | 默认值 | 覆盖方式 |
+| --- | --- | --- |
+| 服务地址 | `https://pl.cba.li` | `.env` 的 `PUBLIC_ARTALK_SERVER` |
+| 站点名 | `CBA.LI` | `.env` 的 `PUBLIC_ARTALK_SITE` |
+
+### 服务端要求
+
+在 Artalk 控制台打开 **Site Management → 站点 `CBA.LI` → Site URLs**，填入博客域名（多个用逗号分隔），否则浏览器会因 CORS 拦住评论请求：
+
+- `https://cba.li`
+- 本地联调再加 `http://localhost:4321`
+
+Artalk 的数据保存在服务器本地的数据库里（Docker 部署通常是 SQLite），记得定期备份。
+
+### 前端接入
+
+- 文章页底部的 `[data-artalk]` 容器由 `src/scripts/artalk.js` 初始化，Artalk 的 JS 和 CSS 只在文章页按需加载
+- `pageKey` 取 `Astro.url.pathname`，`pageTitle` 取文章标题；文章 slug 改了旧评论会对不上
+- `src/styles/artalk.css` 把 Artalk 默认样式覆盖成 Lattice：1px 压线、直角、mono 标签、透明底、悬浮只亮主题色；配色直接读站点的 CSS 变量，深浅色与 4 套配色自动跟随
+- 关闭了表情包 CDN、图片上传和版本检查，减少外部依赖；需要时在 `artalk.js` 里改选项
+
 ## 搜索
 
 搜索默认是 **浮动面板**（`#search-float`，在 `Header.astro` 里）：顶栏放大镜（桌面和移动端都有）以及 `/` 快捷键都会在当前位置打开，不跳转页面。独立页面 `/search` 仍然保留，用于直接链接、无 JS 回退和 `?q=` 查询。
@@ -377,6 +405,9 @@ sudo cloudflared service install
 | 发现页 | `src/styles/discover.css` |
 | 交互与网格计算 | `src/scripts/site.js` |
 | 搜索页逻辑 | `src/scripts/search.js` |
+| 评论服务地址 / 站点名 | `src/lib/site.ts`（或 `.env` 的 `PUBLIC_ARTALK_*`） |
+| 评论区交互 | `src/scripts/artalk.js` |
+| 评论区样式 | `src/styles/artalk.css` |
 | 音乐播放器 | `src/scripts/music.js` + `src/styles/music.css` |
 | BiliVideo | `src/components/BiliVideo.astro` + `src/scripts/bili-video.js` |
 | 中英文文案 | `src/scripts/i18n.js` |
@@ -521,6 +552,7 @@ import BiliVideo from '../../components/BiliVideo.astro';
 - 框架：[Astro](https://astro.build/)
 - 搜索：[Pagefind](https://pagefind.app/)
 - 后台：[Sveltia CMS](https://sveltiacms.com/)
+- 评论：[Artalk](https://artalk.js.org/)
 - 图标：[Lucide](https://lucide.dev/)
 - OG 图：[sharp](https://sharp.pixelplumbing.com/)
 - 字体：Montserrat、IBM Plex Mono、Source Sans 3、Noto Mono、Material Symbols

@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import '../../styles/post.css';
+import '../../styles/artalk.css';
 import { getCollection, render } from 'astro:content';
 import { allPosts, fmtDate, readingTime, tint, type Post } from '../../lib/posts';
 import { SITE } from '../../lib/site';
@@ -210,6 +211,21 @@ const jsonLd = {
         </div>
       </section>
     )}
+
+    <section class="comments" id="comments" aria-labelledby="comments-h" data-pagefind-ignore>
+      <div class="g12">
+        <div class="c-head">
+          <p class="label" id="comments-h"><b>05</b><span data-i18n="post.comments">评论</span></p>
+          <p class="mono">Artalk</p>
+        </div>
+        <div
+          class="artalk-host"
+          data-artalk
+          data-page-key={Astro.url.pathname}
+          data-page-title={post.data.title}
+        ></div>
+      </div>
+    </section>
 
     <div class="foot" style="padding: var(--u) 0 calc(var(--u) * 2)" data-pagefind-ignore>
       <p class="b" style="grid-column:1 / span 3"><span>© <span data-year>2026</span> CBA.LI</span></p>

@@ -70,6 +70,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     if (persist) {
       try { localStorage.setItem('cba-theme', t); } catch (e) {}
     }
+    if (artalkMod) artalkMod.updateArtalkTheme();
   }
   applyPalette(paletteName(), false);
   applyTheme(themeName(), false);
@@ -206,6 +207,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
   var discLinks = [], discSections = [], discLock = null;
   var appAbort = null, appSeq = 0;
   var biliMod = null, biliLoading = null;
+  var artalkMod = null, artalkLoading = null;
   var musicMod = null, musicLoading = null, musicPendingToggle = false;
 
   /* ---------------- 网格 ---------------- */
@@ -1776,6 +1778,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     appSeq++;
     if (appAbort) { appAbort.abort(); appAbort = null; }
     if (biliMod) biliMod.cleanupBiliVideos();
+    if (artalkMod) artalkMod.cleanupArtalk();
     if (revealIO) { revealIO.disconnect(); revealIO = null; }
     if (tocIO) { tocIO.disconnect(); tocIO = null; }
     discLinks = []; discSections = []; discLock = null;
@@ -1795,6 +1798,18 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
         })));
     p.then(function (m) {
       if (m && $('[data-bili-video]')) m.initBiliVideos();
+    });
+  }
+
+  function loadArtalk() {
+    var p = artalkMod
+      ? Promise.resolve(artalkMod)
+      : (artalkLoading || (artalkLoading = import('./artalk.js').then(function (m) {
+          artalkMod = m;
+          return m;
+        })));
+    p.then(function (m) {
+      if (m && $('[data-artalk]')) m.initArtalk();
     });
   }
 
@@ -1831,6 +1846,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     }
     if ($('.app-page')) initApp();
     if ($('[data-bili-video]')) loadBiliVideos();
+    if ($('[data-artalk]')) loadArtalk();
     $$('.prose .code').forEach(fitCode);
     initDraw();
     update();

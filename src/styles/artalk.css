@@ -1,0 +1,917 @@
+/* ============================================================
+   Artalk 评论区
+   视觉语言对齐 Lattice：1px 压线、直角、mono 标签、悬浮只亮主题色
+   Artalk 默认 CSS 由 artalk.js 动态加载，这里用更高优先级的选择器覆盖
+   ============================================================ */
+
+.comments {
+  padding-top: var(--u);
+}
+.comments .c-head {
+  grid-column: 1 / var(--art-line, 13);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: calc(var(--u) + 1px);
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 0;
+}
+.artalk-host {
+  grid-column: 1 / var(--art-line, 13);
+  min-height: 160px;
+  margin-top: -1px;
+  border: 1px solid var(--line);
+  background: transparent;
+}
+
+/* ---------- 变量与基础 ---------- */
+.comments .artalk-host.artalk,
+.comments .artalk-host.artalk.atk-dark-mode,
+.atk-layer-wrap,
+.atk-layer-wrap.atk-dark-mode {
+  --at-color-font: var(--text);
+  --at-color-deep: var(--text);
+  --at-color-sub: var(--muted);
+  --at-color-grey: var(--dim);
+  --at-color-meta: var(--dim);
+  --at-color-border: var(--line);
+  --at-color-light: var(--accent);
+  --at-color-main: var(--accent);
+  --at-color-bg: transparent;
+  --at-color-bg-transl: var(--bg);
+  --at-color-bg-grey: transparent;
+  --at-color-bg-grey-transl: transparent;
+  --at-color-bg-light: transparent;
+  --at-color-red: var(--rose);
+  --at-color-pink: var(--rose);
+  --at-color-yellow: var(--amber);
+  --at-color-green: var(--accent);
+  --at-color-gradient: linear-gradient(180deg, transparent, var(--bg));
+  width: 100%;
+  min-height: 0;
+  color: var(--soft);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+.comments .artalk-host.artalk *,
+.comments .artalk-host.artalk *::before,
+.comments .artalk-host.artalk *::after,
+.atk-layer-wrap *,
+.atk-layer-wrap *::before,
+.atk-layer-wrap *::after {
+  box-sizing: border-box;
+  font-family: var(--font);
+}
+.comments .artalk-host.artalk a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--link-line);
+  text-underline-offset: 3px;
+  transition: color 0.2s;
+}
+.comments .artalk-host.artalk a:hover {
+  color: var(--accent);
+}
+.comments .artalk-host.artalk pre,
+.comments .artalk-host.artalk code,
+.comments .artalk-host.artalk kbd,
+.comments .artalk-host.artalk samp,
+.comments .artalk-host.artalk .atk-content code,
+.comments .artalk-host.artalk .atk-editor-plug-preview code {
+  font-family: var(--mono);
+}
+.comments .artalk-host.artalk :focus-visible,
+.atk-layer-wrap :focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -3px;
+}
+.comments .artalk-host.artalk ::selection,
+.atk-layer-wrap ::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+/* ---------- 编辑器 ---------- */
+.comments .artalk-host.artalk .atk-main-editor {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+.comments .artalk-host.artalk .atk-main-editor.editor-traveling {
+  margin: 12px 14px 14px 44px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--bg);
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-header {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-header input {
+  height: 44px;
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: 400 11px/1.4 var(--mono);
+  letter-spacing: 0.02em;
+  box-shadow: none;
+  transition: color 0.2s;
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-header input:last-child {
+  border-right: 0;
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-header input::placeholder {
+  color: var(--dim);
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-header input:focus {
+  outline: 1px solid var(--accent);
+  outline-offset: -4px;
+  box-shadow: none;
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-textarea-wrap {
+  position: relative;
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-textarea-wrap > .atk-textarea {
+  display: block;
+  width: 100%;
+  min-height: 112px;
+  margin: 0;
+  padding: 16px 14px;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: 400 15px/1.8 var(--font);
+  letter-spacing: 0.005em;
+  resize: vertical;
+  box-shadow: none;
+  overflow: auto;
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-textarea-wrap > .atk-textarea::placeholder {
+  color: var(--dim);
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-textarea-wrap > .atk-textarea:focus {
+  outline: none;
+  box-shadow: none;
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-textarea-wrap > .atk-comment-closed {
+  display: flex;
+  align-items: center;
+  min-height: 112px;
+  padding: 16px 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--dim);
+  font: 400 11px/1.5 var(--mono);
+  letter-spacing: 0.03em;
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-plug-panel-wrap {
+  border-top: 1px solid var(--line);
+  background: transparent;
+}
+.comments .artalk-host.artalk .atk-main-editor .atk-editor-plug-preview {
+  min-height: 112px;
+  padding: 16px 14px;
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.75;
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--line);
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-plug-btn-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-plug-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  font: 400 11px/1 var(--mono);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-plug-btn svg {
+  display: none;
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-plug-btn i {
+  color: inherit;
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-plug-btn i::before {
+  content: attr(aria-label);
+  font: inherit;
+  letter-spacing: inherit;
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-state-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--dim);
+  font: 400 10.5px/1.4 var(--mono);
+  letter-spacing: 0.02em;
+  overflow: visible;
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-state-btn .atk-text-wrap {
+  display: inline;
+  max-width: none;
+  padding: 0;
+  color: var(--muted);
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-state-btn .atk-cancel {
+  height: auto;
+  padding: 0 2px;
+  background: transparent;
+  color: var(--dim);
+  font-weight: 400;
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-state-btn .atk-cancel:hover {
+  background: transparent;
+  color: var(--accent);
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-plug-btn.active,
+.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-plug-btn:hover {
+  color: var(--accent);
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-state-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--dim);
+  font: 400 10.5px/1.4 var(--mono);
+  letter-spacing: 0.02em;
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-send-btn {
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font: 400 11px/1.2 var(--mono);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-send-btn:hover {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--accent);
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-send-btn:active {
+  opacity: 1;
+}
+.comments .artalk-host.artalk .atk-main-editor > .atk-bottom .atk-send-btn:disabled {
+  color: var(--dim);
+  cursor: not-allowed;
+}
+/* 编辑器内的轻提示浮层：默认仅占位，错误/成功提示用细框显示 */
+.comments .artalk-host.artalk .atk-main-editor > .atk-notify-wrap {
+  right: 14px;
+  bottom: 48px;
+  width: auto;
+  max-width: min(320px, calc(100% - 28px));
+  border: 0;
+  background: transparent;
+  opacity: 1;
+  z-index: 4;
+}
+.comments .artalk-host.artalk .atk-main-editor .atk-notify {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--bg);
+  box-shadow: none;
+  color: var(--text);
+  font: 400 11px/1.5 var(--mono);
+  letter-spacing: 0.02em;
+}
+.comments .artalk-host.artalk .atk-main-editor .atk-notify .atk-notify-content {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.comments .artalk-host.artalk .atk-main-editor .atk-notify:not(:last-child) {
+  margin-bottom: 4px;
+}
+
+/* ---------- 预览 / 评论正文 Markdown ---------- */
+.comments .artalk-host.artalk .atk-comment > .atk-main > .atk-body > .atk-content,
+.comments .artalk-host.artalk .atk-editor-plug-preview {
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.75;
+  letter-spacing: 0.005em;
+  overflow-wrap: break-word;
+}
+.comments .artalk-host.artalk .atk-content p,
+.comments .artalk-host.artalk .atk-editor-plug-preview p {
+  margin: 0 0 0.75em;
+}
+.comments .artalk-host.artalk .atk-content p:last-child,
+.comments .artalk-host.artalk .atk-editor-plug-preview p:last-child {
+  margin-bottom: 0;
+}
+.comments .artalk-host.artalk .atk-content strong,
+.comments .artalk-host.artalk .atk-editor-plug-preview strong {
+  color: var(--text);
+  font-weight: 500;
+}
+.comments .artalk-host.artalk .atk-content blockquote,
+.comments .artalk-host.artalk .atk-editor-plug-preview blockquote {
+  margin: 0.75em 0;
+  padding: 0 0 0 14px;
+  border-left: 1px solid var(--accent);
+  color: var(--soft);
+}
+.comments .artalk-host.artalk .atk-content blockquote p:last-child,
+.comments .artalk-host.artalk .atk-editor-plug-preview blockquote p:last-child {
+  margin-bottom: 0;
+}
+.comments .artalk-host.artalk .atk-content code:not(pre code),
+.comments .artalk-host.artalk .atk-editor-plug-preview code:not(pre code) {
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: var(--inline-code);
+  color: var(--inline-text);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.comments .artalk-host.artalk .atk-content pre,
+.comments .artalk-host.artalk .atk-editor-plug-preview pre {
+  margin: 0.75em 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+  overflow-x: auto;
+}
+.comments .artalk-host.artalk .atk-content pre code,
+.comments .artalk-host.artalk .atk-editor-plug-preview pre code {
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+}
+.comments .artalk-host.artalk .atk-content img,
+.comments .artalk-host.artalk .atk-editor-plug-preview img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 0;
+}
+.comments .artalk-host.artalk .atk-content ul,
+.comments .artalk-host.artalk .atk-content ol,
+.comments .artalk-host.artalk .atk-editor-plug-preview ul,
+.comments .artalk-host.artalk .atk-editor-plug-preview ol {
+  margin: 0.6em 0;
+  padding-left: 1.4em;
+}
+.comments .artalk-host.artalk .atk-content ul {
+  list-style: disc;
+}
+.comments .artalk-host.artalk .atk-content ol {
+  list-style: decimal;
+}
+.comments .artalk-host.artalk .atk-content li,
+.comments .artalk-host.artalk .atk-editor-plug-preview li {
+  margin: 0.15em 0;
+}
+.comments .artalk-host.artalk .atk-content hr,
+.comments .artalk-host.artalk .atk-editor-plug-preview hr {
+  height: 1px;
+  margin: 1.2em 0;
+  border: 0;
+  background: var(--line);
+}
+.comments .artalk-host.artalk .atk-content table,
+.comments .artalk-host.artalk .atk-editor-plug-preview table {
+  width: 100%;
+  margin: 0.75em 0;
+  border-collapse: collapse;
+  border: 1px solid var(--line);
+  font-size: 13px;
+}
+.comments .artalk-host.artalk .atk-content th,
+.comments .artalk-host.artalk .atk-content td,
+.comments .artalk-host.artalk .atk-editor-plug-preview th,
+.comments .artalk-host.artalk .atk-editor-plug-preview td {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+.comments .artalk-host.artalk .atk-content th,
+.comments .artalk-host.artalk .atk-editor-plug-preview th {
+  color: var(--text);
+  font-weight: 500;
+}
+.comments .artalk-host.artalk .atk-content h1,
+.comments .artalk-host.artalk .atk-content h2,
+.comments .artalk-host.artalk .atk-content h3,
+.comments .artalk-host.artalk .atk-content h4,
+.comments .artalk-host.artalk .atk-editor-plug-preview h1,
+.comments .artalk-host.artalk .atk-editor-plug-preview h2,
+.comments .artalk-host.artalk .atk-editor-plug-preview h3,
+.comments .artalk-host.artalk .atk-editor-plug-preview h4 {
+  margin: 1em 0 0.4em;
+  color: var(--text);
+  font-weight: 500;
+  line-height: 1.4;
+}
+.comments .artalk-host.artalk .atk-content h1:first-child,
+.comments .artalk-host.artalk .atk-content h2:first-child,
+.comments .artalk-host.artalk .atk-content h3:first-child,
+.comments .artalk-host.artalk .atk-editor-plug-preview h1:first-child,
+.comments .artalk-host.artalk .atk-editor-plug-preview h2:first-child,
+.comments .artalk-host.artalk .atk-editor-plug-preview h3:first-child {
+  margin-top: 0;
+}
+
+/* ---------- 列表骨架 ---------- */
+.comments .artalk-host.artalk > .atk-list {
+  background: transparent;
+}
+.comments .artalk-host.artalk .atk-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+}
+.comments .artalk-host.artalk .atk-list-header .atk-comment-count {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.comments .artalk-host.artalk .atk-list-header .atk-comment-count .atk-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--dim);
+  font: 400 11px/1.4 var(--mono);
+  letter-spacing: 0.04em;
+}
+.comments .artalk-host.artalk .atk-list-header .atk-comment-count .atk-comment-count-num {
+  color: var(--text);
+  font: 400 11px/1.4 var(--mono);
+}
+.comments .artalk-host.artalk .atk-list-header .atk-dropdown-wrap .atk-arrow-down-icon {
+  border-top-color: var(--dim);
+  transition: border-color 0.2s;
+}
+.comments .artalk-host.artalk .atk-list-header .atk-dropdown-wrap:hover .atk-arrow-down-icon {
+  border-top-color: var(--accent);
+}
+.comments .artalk-host.artalk .atk-list .atk-list-header .atk-dropdown-wrap .atk-dropdown {
+  z-index: 20;
+  min-width: 84px;
+  margin-top: 2px;
+  padding: 4px 0;
+  border: 1px solid var(--line) !important;
+  border-radius: 0;
+  background: var(--bg) !important;
+  box-shadow: none;
+}
+.comments .artalk-host.artalk .atk-list .atk-list-header .atk-dropdown-wrap .atk-dropdown .atk-dropdown-item {
+  padding: 0;
+  background: transparent !important;
+}
+.comments .artalk-host.artalk .atk-list .atk-list-header .atk-dropdown-wrap .atk-dropdown .atk-dropdown-item span {
+  display: block;
+  padding: 7px 12px;
+  background: transparent !important;
+  color: var(--muted);
+  font: 400 11px/1.3 var(--mono);
+  letter-spacing: 0.03em;
+  transition: color 0.2s;
+}
+.comments .artalk-host.artalk .atk-list .atk-list-header .atk-dropdown-wrap .atk-dropdown .atk-dropdown-item:hover span {
+  background: transparent !important;
+  color: var(--accent);
+}
+.comments .artalk-host.artalk .atk-list .atk-list-header .atk-dropdown-wrap .atk-dropdown .atk-dropdown-item.active span {
+  background: transparent !important;
+  color: var(--text);
+}
+.comments .artalk-host.artalk .atk-list-header .atk-right-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.comments .artalk-host.artalk .atk-list-header .atk-right-action > span {
+  color: var(--dim);
+  font: 400 10.5px/1.4 var(--mono);
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.comments .artalk-host.artalk .atk-list-header .atk-right-action > span:hover {
+  color: var(--accent);
+}
+.comments .artalk-host.artalk .atk-list .atk-list-body {
+  background: transparent;
+}
+.comments .artalk-host.artalk .atk-list-comments-wrap {
+  background: transparent;
+}
+.comments .artalk-host.artalk .atk-list-comments-wrap > .atk-comment-wrap + .atk-comment-wrap {
+  border-top: 1px solid var(--line);
+}
+.comments .artalk-host.artalk .atk-list-no-comment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 128px;
+  padding: 0 14px;
+  color: var(--dim);
+  font: 400 11px/1.6 var(--mono);
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+.comments .artalk-host.artalk > .atk-list > .atk-list-footer {
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  background: transparent;
+}
+.comments .artalk-host.artalk .atk-list-footer .atk-copyright {
+  color: var(--dim);
+  font: 400 10px/1.4 var(--mono);
+  letter-spacing: 0.02em;
+  text-align: right;
+}
+.comments .artalk-host.artalk .atk-list-footer .atk-copyright a {
+  color: var(--dim);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.comments .artalk-host.artalk .atk-list-footer .atk-copyright a:hover {
+  color: var(--accent);
+}
+
+/* ---------- 单条评论 ---------- */
+.comments .artalk-host.artalk .atk-comment {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 14px;
+}
+.comments .artalk-host.artalk .atk-comment > .atk-avatar {
+  flex: 0 0 auto;
+  float: none;
+  padding: 0;
+}
+.comments .artalk-host.artalk .atk-comment > .atk-avatar img {
+  display: block;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  filter: grayscale(0.15);
+}
+.comments .artalk-host.artalk .atk-comment > .atk-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: 0;
+}
+.comments .artalk-host.artalk .atk-comment > .atk-main > .atk-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-bottom: 5px;
+  color: var(--dim);
+  font: 400 11px/1.4 var(--mono);
+  letter-spacing: 0.02em;
+}
+.comments .artalk-host.artalk .atk-comment > .atk-main > .atk-header .atk-item {
+  color: var(--dim);
+  font: inherit;
+}
+.comments .artalk-host.artalk .atk-comment > .atk-main > .atk-header .atk-nick,
+.comments .artalk-host.artalk .atk-comment > .atk-main > .atk-header .atk-nick a {
+  color: var(--text);
+  font: 400 12px/1.4 var(--mono);
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.comments .artalk-host.artalk .atk-comment > .atk-main > .atk-header .atk-nick a:hover {
+  color: var(--accent);
+}
+.comments .artalk-host.artalk .atk-comment > .atk-main > .atk-header .atk-date {
+  color: var(--dim);
+  font: 400 10.5px/1.4 var(--mono);
+}
+.comments .artalk-host.artalk .atk-comment > .atk-main > .atk-header .atk-badge-wrap,
+.comments .artalk-host.artalk .atk-comment > .atk-main > .atk-header .atk-ua-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.comments .artalk-host.artalk .atk-comment > .atk-main > .atk-header .atk-badge,
+.comments .artalk-host.artalk .atk-comment > .atk-main > .atk-header .atk-pinned-badge,
+.comments .artalk-host.artalk .atk-comment > .atk-main > .atk-header .atk-region-badge,
+.comments .artalk-host.artalk .atk-comment > .atk-main > .atk-header .atk-ua {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent !important;
+  color: var(--dim) !important;
+  font: 400 9.5px/1 var(--mono);
+  letter-spacing: 0.04em;
+}
+.comments .artalk-host.artalk .atk-comment > .atk-main > .atk-header .atk-badge {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent) !important;
+}
+.comments .artalk-host.artalk .atk-comment > .atk-main > .atk-header .atk-pinned-badge {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent) !important;
+}
+.comments .artalk-host.artalk .atk-comment > .atk-main > .atk-header .atk-reply-at {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--dim);
+  font: 400 10.5px/1.4 var(--mono);
+}
+.comments .artalk-host.artalk .atk-comment > .atk-main > .atk-header .atk-reply-at .atk-nick {
+  color: var(--muted);
+  font: 400 10.5px/1.4 var(--mono);
+}
+.comments .artalk-host.artalk .atk-comment > .atk-main > .atk-header .atk-reply-at > .atk-arrow:before {
+  border-right-color: var(--dim);
+}
+.comments .artalk-host.artalk .atk-comment > .atk-main > .atk-body {
+  position: relative;
+  overflow: visible;
+}
+.comments .artalk-host.artalk .atk-comment > .atk-main > .atk-body > .atk-reply-to {
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border-left: 1px solid var(--line);
+  color: var(--dim);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.comments .artalk-host.artalk .atk-comment > .atk-main > .atk-body > .atk-pending {
+  margin-bottom: 6px;
+  color: var(--amber);
+  font: 400 10.5px/1.4 var(--mono);
+}
+.comments .artalk-host.artalk .atk-comment > .atk-main > .atk-footer {
+  margin-top: 8px;
+}
+.comments .artalk-host.artalk .atk-comment > .atk-main > .atk-footer .atk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  color: var(--dim);
+}
+.comments .artalk-host.artalk .atk-comment > .atk-main > .atk-footer .atk-actions .atk-common-action-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--dim);
+  font: 400 10.5px/1.4 var(--mono);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.comments .artalk-host.artalk .atk-comment > .atk-main > .atk-footer .atk-actions .atk-common-action-btn:hover {
+  background: transparent;
+  color: var(--accent);
+}
+.comments .artalk-host.artalk .atk-comment .atk-height-limit-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  font: 400 10.5px/1.4 var(--mono);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.comments .artalk-host.artalk .atk-comment .atk-height-limit-btn:hover {
+  color: var(--accent);
+}
+.comments .artalk-host.artalk .atk-comment .atk-collapsed {
+  color: var(--dim);
+}
+
+/* ---------- 回复线程 ---------- */
+.comments .artalk-host.artalk .atk-comment-children {
+  margin-top: 14px;
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+}
+.comments .artalk-host.artalk .atk-comment-children > .atk-comment-wrap + .atk-comment-wrap {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.comments .artalk-host.artalk .atk-comment-children > .atk-comment-wrap > .atk-comment {
+  padding: 0;
+}
+.comments .artalk-host.artalk .atk-comment-children > .atk-comment-wrap > .atk-comment > .atk-avatar img {
+  width: 24px;
+  height: 24px;
+}
+.comments .artalk-host.artalk .atk-comment-children .atk-comment > .atk-main > .atk-body > .atk-content {
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+.comments .artalk-host.artalk .atk-comment-children .atk-comment-children {
+  margin-top: 12px;
+}
+.comments .artalk-host.artalk .atk-comment-children .atk-main-editor.editor-traveling {
+  margin: 12px 0 4px;
+  background: var(--bg);
+}
+
+/* ---------- 加载 / 更多 / 错误 ---------- */
+.comments .artalk-host.artalk .atk-list-read-more {
+  margin: 0;
+  padding: 0 14px 14px;
+  border: 0;
+  background: transparent;
+}
+.comments .artalk-host.artalk .atk-list-read-more .atk-list-read-more-inner {
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 400 11px/1.2 var(--mono);
+  letter-spacing: 0.04em;
+  transition: color 0.2s;
+}
+.comments .artalk-host.artalk .atk-list-read-more .atk-list-read-more-inner:hover {
+  background: transparent;
+  color: var(--accent);
+}
+.comments .artalk-host.artalk .atk-list-read-more .atk-list-read-more-inner .atk-text {
+  color: inherit;
+  font: inherit;
+}
+.comments .artalk-host.artalk .atk-list-read-more.atk-err .atk-text {
+  color: var(--rose) !important;
+}
+.comments .artalk-host.artalk .atk-loading {
+  background: transparent;
+}
+.comments .artalk-host.artalk .atk-loading-spinner svg circle {
+  stroke: var(--accent);
+}
+.comments .artalk-host.artalk .atk-loading-text {
+  color: var(--dim);
+  font: 400 11px/1.4 var(--mono);
+}
+.comments .artalk-host.artalk .atk-error-layer {
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--muted);
+  font: 400 11px/1.6 var(--mono);
+}
+.comments .artalk-host.artalk .atk-error-layer .atk-error-title {
+  color: var(--rose);
+  font: 400 11px/1.6 var(--mono);
+  letter-spacing: 0.03em;
+}
+.comments .artalk-host.artalk .atk-error-layer .atk-error-text,
+.comments .artalk-host.artalk .atk-error-layer .atk-error-text * {
+  color: var(--muted);
+  font: inherit;
+}
+.comments .artalk-host.artalk .atk-error-layer .atk-error-text a {
+  color: var(--accent);
+}
+.comments .artalk-host.artalk .atk-notify {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* ---------- 弹层（验证码 / 提示等） ---------- */
+.atk-layer-wrap .atk-layer-mask {
+  background: rgba(0, 0, 0, 0.45);
+}
+.atk-layer-wrap .atk-layer-dialog {
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--soft);
+  box-shadow: none;
+}
+.atk-layer-wrap .atk-layer-dialog .atk-layer-dialog-content,
+.atk-layer-wrap .atk-layer-dialog .atk-layer-dialog-actions {
+  color: var(--soft);
+  font-family: var(--font);
+}
+.atk-layer-wrap .atk-layer-dialog .atk-layer-dialog-actions button {
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font: 400 11px/1.2 var(--mono);
+  letter-spacing: 0.04em;
+  transition: color 0.2s;
+}
+.atk-layer-wrap .atk-layer-dialog .atk-layer-dialog-actions button:hover {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--accent);
+}
+
+@media (max-width: 860px) {
+  .comments .c-head,
+  .artalk-host {
+    grid-column: auto;
+  }
+  .comments .artalk-host.artalk .atk-main-editor > .atk-header input {
+    height: 42px;
+    padding: 0 10px;
+    font-size: 10.5px;
+  }
+  .comments .artalk-host.artalk .atk-main-editor > .atk-textarea-wrap > .atk-textarea {
+    padding: 14px 12px;
+    font-size: 14.5px;
+  }
+  .comments .artalk-host.artalk .atk-main-editor > .atk-bottom {
+    padding: 8px 12px;
+  }
+  .comments .artalk-host.artalk .atk-list-header {
+    padding: 0 12px;
+  }
+  .comments .artalk-host.artalk .atk-comment {
+    gap: 10px;
+    padding: 16px 12px;
+  }
+  .comments .artalk-host.artalk .atk-comment > .atk-avatar img {
+    width: 28px;
+    height: 28px;
+  }
+  .comments .artalk-host.artalk .atk-comment-children {
+    padding-left: 10px;
+  }
+  .comments .artalk-host.artalk .atk-main-editor.editor-traveling {
+    margin-left: 38px;
+  }
+}

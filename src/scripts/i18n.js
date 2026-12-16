@@ -204,6 +204,7 @@ export const MESSAGES = {
     'tag.sub': '同一个标签下的文章，通常可以按顺序读。',
 
     // 文章页
+    'post.comments': '评论',
     'post.share': '分享',
     'post.shareWeibo': '分享到微博',
     'post.shareX': '分享到 X',
@@ -486,6 +487,7 @@ export const MESSAGES = {
     'category.sub': 'Posts in this category, newest first.',
     'tag.sub': 'Posts under the same tag usually read well in order.',
 
+    'post.comments': 'Comments',
     'post.share': 'Share',
     'post.shareWeibo': 'Share on Weibo',
     'post.shareX': 'Share on X',
