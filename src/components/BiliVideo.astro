@@ -1,5 +1,5 @@
 ---
-import { Play, ExternalLink } from '@lucide/astro';
+import { Play, Pause, ExternalLink, Volume2, VolumeX, Maximize, Minimize } from '@lucide/astro';
 import { BILI_VIDEO_API } from '../lib/site';
 import '../styles/bili-video.css';
 
@@ -55,7 +55,6 @@ const endpoint = `${base}${sep}url=${encodeURIComponent(target)}`;
     <video
       class="bili-video-player"
       data-bili-player
-      controls
       playsinline
       preload={preload}
       poster={poster}
@@ -75,6 +74,56 @@ const endpoint = `${base}${sep}url=${encodeURIComponent(target)}`;
       <span class="bili-video-icon"><Play size={56} stroke-width={1} /></span>
       <span class="bili-video-err mono" data-i18n="bili.error">视频解析失败，请检查 BiliURL 服务或网络</span>
     </button>
+    <div class="bili-video-controls" data-bili-controls>
+      <button
+        class="bili-ctrl bili-ctrl-play"
+        type="button"
+        data-bili-play-toggle
+        aria-label="播放"
+        title="播放"
+        data-i18n-aria="bili.ctrlPlay"
+        data-i18n-title="bili.ctrlPlay"
+      >
+        <Play class="i-play" size={16} stroke-width={1.5} />
+        <Pause class="i-pause" size={16} stroke-width={1.5} />
+      </button>
+      <input
+        class="bili-range"
+        type="range"
+        min="0"
+        max="1000"
+        step="1"
+        value="0"
+        aria-label="播放进度"
+        data-i18n-aria="bili.progress"
+        data-bili-range
+      />
+      <span class="bili-time mono"><span data-bili-cur>0:00</span> / <span data-bili-dur>0:00</span></span>
+      <button
+        class="bili-ctrl"
+        type="button"
+        data-bili-mute
+        aria-label="静音"
+        title="静音"
+        data-i18n-aria="bili.mute"
+        data-i18n-title="bili.mute"
+      >
+        <Volume2 class="i-vol-on" size={16} stroke-width={1.5} />
+        <VolumeX class="i-vol-off" size={16} stroke-width={1.5} />
+      </button>
+      <button
+        class="bili-ctrl"
+        type="button"
+        data-bili-fullscreen
+        aria-label="全屏"
+        title="全屏"
+        data-i18n-aria="bili.fullscreen"
+        data-i18n-title="bili.fullscreen"
+      >
+        <Maximize class="i-fs-on" size={16} stroke-width={1.5} />
+        <Minimize class="i-fs-off" size={16} stroke-width={1.5} />
+      </button>
+    </div>
   </div>
   {caption && (
     <figcaption class="bili-video-cap">

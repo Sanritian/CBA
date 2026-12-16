@@ -43,6 +43,140 @@
   height: 100%;
   object-fit: contain;
   background: #000;
+  cursor: pointer;
+}
+.bili-video-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 40px;
+  padding: 0 8px;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease), visibility 0s 0.2s;
+}
+.bili-video.is-started .bili-video-controls {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.2s var(--ease);
+}
+.bili-video.is-error .bili-video-controls {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.bili-ctrl {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.25s;
+}
+.bili-ctrl:hover {
+  color: var(--accent);
+}
+.bili-ctrl .i-pause,
+.bili-ctrl .i-vol-off,
+.bili-ctrl .i-fs-off {
+  display: none;
+}
+.bili-video.is-playing .bili-ctrl-play .i-play {
+  display: none;
+}
+.bili-video.is-playing .bili-ctrl-play .i-pause {
+  display: block;
+}
+.bili-video.is-muted .bili-ctrl .i-vol-on {
+  display: none;
+}
+.bili-video.is-muted .bili-ctrl .i-vol-off {
+  display: block;
+}
+.bili-video.is-fullscreen .bili-ctrl .i-fs-on {
+  display: none;
+}
+.bili-video.is-fullscreen .bili-ctrl .i-fs-off {
+  display: block;
+}
+.bili-range {
+  flex: 1;
+  min-width: 0;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+.bili-range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--line);
+}
+.bili-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 10px;
+  height: 10px;
+  margin-top: -4px;
+  border: 0;
+  border-radius: 0;
+  background: var(--accent);
+}
+.bili-range::-moz-range-track {
+  height: 2px;
+  background: var(--line);
+}
+.bili-range::-moz-range-progress {
+  height: 2px;
+  background: var(--accent);
+}
+.bili-range::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 0;
+  border-radius: 0;
+  background: var(--accent);
+}
+.bili-time {
+  flex: none;
+  font-size: 9.5px;
+  letter-spacing: 0.02em;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.bili-video:fullscreen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100vw;
+  height: 100vh;
+  background: #000;
+}
+.bili-video:fullscreen .bili-video-head,
+.bili-video:fullscreen .bili-video-cap {
+  display: none;
+}
+.bili-video:fullscreen .bili-video-stage {
+  flex: 1;
+  aspect-ratio: auto;
+  width: 100%;
+  height: 100%;
 }
 .bili-video-cover {
   position: absolute;

@@ -187,43 +187,21 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     });
   }
 
-  // <BiliVideo>：点击封面才触发 play()，由 BiliURL 解析 302 直链
-  document.addEventListener('click', function (e) {
-    var target = e.target;
-    if (!target || !target.closest) return;
-    var btn = target.closest('[data-bili-play]');
-    if (!btn) return;
-    var fig = btn.closest('[data-bili-video]');
-    var video = fig && $('video[data-bili-player]', fig);
-    if (!video) return;
-    fig.classList.remove('is-error');
-    try {
-      var p = video.play();
-      if (p && p.catch) {
-        p.catch(function () { fig.classList.add('is-error'); });
+  // <BiliVideo>：全屏状态同步（每个视频的事件在 initBiliVideos 中绑定）
+  document.addEventListener('fullscreenchange', function () {
+    $$('[data-bili-video]').forEach(function (fig) {
+      var on = document.fullscreenElement === fig;
+      fig.classList.toggle('is-fullscreen', on);
+      var btn = $('[data-bili-fullscreen]', fig);
+      if (btn) {
+        var key = on ? 'bili.exitFullscreen' : 'bili.fullscreen';
+        btn.setAttribute('data-i18n-aria', key);
+        btn.setAttribute('data-i18n-title', key);
+        btn.setAttribute('aria-label', t(key));
+        btn.setAttribute('title', t(key));
       }
-    } catch (err) {
-      fig.classList.add('is-error');
-    }
+    });
   });
-  document.addEventListener('play', function (e) {
-    var v = e.target;
-    if (!v || !v.matches || !v.matches('video[data-bili-player]')) return;
-    var fig = v.closest('[data-bili-video]');
-    if (fig) {
-      fig.classList.add('is-playing');
-      fig.classList.remove('is-error');
-    }
-  }, true);
-  document.addEventListener('error', function (e) {
-    var v = e.target;
-    if (!v || !v.matches || !v.matches('video[data-bili-player]')) return;
-    var fig = v.closest('[data-bili-video]');
-    if (fig) {
-      fig.classList.add('is-error');
-      fig.classList.remove('is-playing');
-    }
-  }, true);
 
   var G = {};
   var K = {};
@@ -2097,6 +2075,141 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     if (metingUrl) fetchMeting(metingUrl);
   }
 
+  /* ---------------- 文章内 BiliVideo 自定义控件 ---------------- */
+  function initBiliVideos() {
+    $$('[data-bili-video]').forEach(function (fig) {
+      if (fig.dataset.biliReady === '1') return;
+      var video = $('video[data-bili-player]', fig);
+      if (!video) return;
+      fig.dataset.biliReady = '1';
+      var cover = $('[data-bili-play]', fig);
+      var toggle = $('[data-bili-play-toggle]', fig);
+      var range = $('[data-bili-range]', fig);
+      var curEl = $('[data-bili-cur]', fig);
+      var durEl = $('[data-bili-dur]', fig);
+      var muteBtn = $('[data-bili-mute]', fig);
+      var fsBtn = $('[data-bili-fullscreen]', fig);
+
+      function fmt(sec) {
+        if (!isFinite(sec) || sec < 0) sec = 0;
+        var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+        return m + ':' + (s < 10 ? '0' : '') + s;
+      }
+      function setBtnLabel(btn, key) {
+        if (!btn) return;
+        btn.setAttribute('data-i18n-aria', key);
+        btn.setAttribute('data-i18n-title', key);
+        btn.setAttribute('aria-label', t(key));
+        btn.setAttribute('title', t(key));
+      }
+      function syncPlay() {
+        var playing = !video.paused && !video.ended;
+        fig.classList.toggle('is-playing', playing);
+        if (playing) {
+          fig.classList.add('is-started');
+          fig.classList.remove('is-error');
+        }
+        setBtnLabel(toggle, playing ? 'bili.ctrlPause' : 'bili.ctrlPlay');
+      }
+      function syncMute() {
+        var muted = video.muted || video.volume === 0;
+        fig.classList.toggle('is-muted', muted);
+        setBtnLabel(muteBtn, muted ? 'bili.unmute' : 'bili.mute');
+      }
+      function syncFull() {
+        var on = document.fullscreenElement === fig;
+        fig.classList.toggle('is-fullscreen', on);
+        setBtnLabel(fsBtn, on ? 'bili.exitFullscreen' : 'bili.fullscreen');
+      }
+      function tryPlay() {
+        fig.classList.remove('is-error');
+        var p;
+        try {
+          p = video.play();
+        } catch (e) {
+          fig.classList.add('is-error');
+          return;
+        }
+        if (p && p.catch) {
+          p.catch(function () {
+            if (video.error || video.networkState === 3) fig.classList.add('is-error');
+            syncPlay();
+          });
+        }
+      }
+      function togglePlay() {
+        if (video.paused || video.ended) tryPlay();
+        else video.pause();
+      }
+
+      if (cover) {
+        cover.addEventListener('click', function () {
+          tryPlay();
+        });
+      }
+      if (toggle) toggle.addEventListener('click', togglePlay);
+      video.addEventListener('click', function () {
+        if (!fig.classList.contains('is-started')) return;
+        togglePlay();
+      });
+      video.addEventListener('dblclick', function () {
+        if (!document.fullscreenElement) {
+          var p = fig.requestFullscreen && fig.requestFullscreen();
+          if (p && p.catch) p.catch(function () {});
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      });
+      if (range) {
+        range.addEventListener('input', function () {
+          if (!isFinite(video.duration) || video.duration <= 0) return;
+          video.currentTime = (Number(range.value) / 1000) * video.duration;
+          if (curEl) curEl.textContent = fmt(video.currentTime);
+        });
+      }
+      if (muteBtn) {
+        muteBtn.addEventListener('click', function () {
+          video.muted = !video.muted;
+          syncMute();
+        });
+      }
+      if (fsBtn) {
+        fsBtn.addEventListener('click', function () {
+          if (!document.fullscreenElement) {
+            var p = fig.requestFullscreen && fig.requestFullscreen();
+            if (p && p.catch) p.catch(function () {});
+          } else if (document.exitFullscreen) {
+            document.exitFullscreen();
+          }
+        });
+      }
+      video.addEventListener('loadedmetadata', function () {
+        if (durEl) durEl.textContent = fmt(video.duration);
+      });
+      video.addEventListener('durationchange', function () {
+        if (durEl) durEl.textContent = fmt(video.duration);
+      });
+      video.addEventListener('timeupdate', function () {
+        if (curEl) curEl.textContent = fmt(video.currentTime);
+        if (range && isFinite(video.duration) && video.duration > 0) {
+          range.value = String(Math.round((video.currentTime / video.duration) * 1000));
+        }
+      });
+      video.addEventListener('play', syncPlay);
+      video.addEventListener('pause', syncPlay);
+      video.addEventListener('ended', syncPlay);
+      video.addEventListener('volumechange', syncMute);
+      video.addEventListener('error', function () {
+        fig.classList.add('is-error');
+        fig.classList.remove('is-playing');
+        syncPlay();
+      });
+      syncPlay();
+      syncMute();
+      syncFull();
+    });
+  }
+
   /* ---------------- 进场绘制 / 页面初始化 ---------------- */
   function initDraw() {
     if (drawIO) { drawIO.disconnect(); drawIO = null; }
@@ -2169,6 +2282,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       initDiscover();
     }
     if ($('.app-page')) initApp();
+    initBiliVideos();
     $$('.prose .code').forEach(fitCode);
     initDraw();
     update();
