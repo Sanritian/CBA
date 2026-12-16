@@ -4,6 +4,8 @@ import { ARTALK } from '../lib/site';
 
 var instance = null;
 var toolbarObserver = null;
+var sizeObserver = null;
+var snapFrame = 0;
 
 function isDark() {
   return document.documentElement.dataset.theme !== 'light';
@@ -16,6 +18,14 @@ export function cleanupArtalk() {
   if (toolbarObserver) {
     toolbarObserver.disconnect();
     toolbarObserver = null;
+  }
+  if (sizeObserver) {
+    sizeObserver.disconnect();
+    sizeObserver = null;
+  }
+  if (snapFrame) {
+    cancelAnimationFrame(snapFrame);
+    snapFrame = 0;
   }
   if (!instance) return;
   try { instance.destroy(); } catch (e) {}
@@ -35,8 +45,11 @@ function labelToolbar(el) {
     if (!icon) return;
     var label = icon.getAttribute('aria-label') || '';
     if (label) {
-      btn.setAttribute('aria-label', label);
-      btn.setAttribute('title', label);
+      var text = /预览|preview/i.test(label)
+        ? (isEn() ? 'Markdown preview' : 'Markdown 预览')
+        : label;
+      btn.setAttribute('aria-label', text);
+      btn.setAttribute('title', text);
     }
   });
   var send = bottom.querySelector('.atk-send-btn');
@@ -57,6 +70,42 @@ function placeToolbar(el) {
   // 把工具栏搬进输入框底部，让它看起来贴在 textarea 里
   if (bottom.parentElement !== wrap) wrap.appendChild(bottom);
   labelToolbar(el);
+  scheduleCommentSnap(el);
+}
+
+// 把评论展示区吸回背景网格：每条根评论的高度都补到 --u 的整数倍，下线压在格线上
+function snapComments(el) {
+  if (!el || !el.isConnected) return;
+  var u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 75;
+  var section = el.closest('.comments');
+  if (section) {
+    var head = section.querySelector('.c-head');
+    if (head) {
+      var pt = parseFloat(getComputedStyle(section).paddingTop) || 0;
+      var top = head.getBoundingClientRect().top + window.scrollY;
+      var d = Math.round(top / u) * u - top;
+      if (Math.abs(d) > 0.5) section.style.paddingTop = (pt + d) + 'px';
+    }
+  }
+  var wraps = el.querySelectorAll('.atk-list-comments-wrap > .atk-comment-wrap');
+  for (var i = 0; i < wraps.length; i++) {
+    var wrap = wraps[i];
+    var pb = parseFloat(getComputedStyle(wrap).paddingBottom) || 0;
+    var h = wrap.getBoundingClientRect().height;
+    var content = Math.max(0, h - pb);
+    var target = Math.max(1, Math.ceil((content - 0.25) / u)) * u;
+    var next = Math.max(0, target - content);
+    if (Math.abs(next - pb) > 0.05) wrap.style.paddingBottom = next.toFixed(3) + 'px';
+  }
+  if (window.__cbaSnap) window.__cbaSnap();
+}
+
+function scheduleCommentSnap(el) {
+  if (snapFrame) cancelAnimationFrame(snapFrame);
+  snapFrame = requestAnimationFrame(function () {
+    snapFrame = 0;
+    snapComments(el);
+  });
 }
 
 export function initArtalk() {
@@ -74,7 +123,7 @@ export function initArtalk() {
     locale: en ? 'en-US' : 'zh-CN',
     darkMode: isDark(),
     emoticons: location.origin + '/artalk-emoticons.json',
-    preview: false,
+    preview: true,
     imgUpload: false,
     versionCheck: false,
     placeholder: en ? 'Write a comment…' : '写下你的想法…',
@@ -90,4 +139,10 @@ export function initArtalk() {
     labelToolbar(el);
   });
   toolbarObserver.observe(el, { childList: true, subtree: true });
+  if (typeof ResizeObserver !== 'undefined') {
+    if (sizeObserver) sizeObserver.disconnect();
+    sizeObserver = new ResizeObserver(function () { scheduleCommentSnap(el); });
+    sizeObserver.observe(el);
+  }
+  scheduleCommentSnap(el);
 }

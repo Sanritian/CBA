@@ -25,6 +25,9 @@
   border: 1px solid var(--line);
   background: transparent;
 }
+.artalk-host.artalk {
+  border-bottom: 0;
+}
 
 /* ---------- 变量与基础 ---------- */
 .comments .artalk-host.artalk,
@@ -112,11 +115,12 @@
 .comments .artalk-host.artalk .atk-main-editor > .atk-header {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  height: var(--u);
   padding: 0;
   border-bottom: 1px solid var(--line);
 }
 .comments .artalk-host.artalk .atk-main-editor > .atk-header input {
-  height: 44px;
+  height: 100%;
   margin: 0;
   padding: 0 14px;
   border: 0;
@@ -136,18 +140,20 @@
 .comments .artalk-host.artalk .atk-main-editor > .atk-header input::placeholder {
   color: var(--dim);
 }
-.comments .artalk-host.artalk .atk-main-editor > .atk-header input:focus {
-  outline: 1px solid var(--accent);
-  outline-offset: -4px;
+.comments .artalk-host.artalk .atk-main-editor > .atk-header input:focus,
+.comments .artalk-host.artalk .atk-main-editor > .atk-header input:focus-visible {
+  outline: none;
   box-shadow: none;
 }
 .comments .artalk-host.artalk .atk-main-editor > .atk-textarea-wrap {
   position: relative;
+  height: calc(var(--u) * 2);
 }
 .comments .artalk-host.artalk .atk-main-editor > .atk-textarea-wrap > .atk-textarea {
   display: block;
   width: 100%;
-  min-height: 148px;
+  height: 100%;
+  min-height: 0;
   margin: 0;
   padding: 16px 14px 50px;
   border: 0;
@@ -171,7 +177,8 @@
 .comments .artalk-host.artalk .atk-main-editor > .atk-textarea-wrap > .atk-comment-closed {
   display: flex;
   align-items: center;
-  min-height: 112px;
+  height: 100%;
+  min-height: 0;
   padding: 16px 14px;
   border: 0;
   border-radius: 0;
@@ -187,11 +194,13 @@
   background: transparent;
 }
 .comments .artalk-host.artalk .atk-main-editor .atk-editor-plug-preview {
-  min-height: 112px;
+  height: calc(var(--u) * 2 - 1px);
+  min-height: 0;
   padding: 16px 14px;
   color: var(--soft);
   font-size: 15px;
   line-height: 1.75;
+  overflow-y: auto;
 }
 .comments .artalk-host.artalk .atk-main-editor .atk-bottom {
   position: absolute;
@@ -253,6 +262,12 @@
   background-color: currentColor;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M8 14s1.5 2 4 2 4-2 4-2'/%3E%3Cline x1='9' x2='9.01' y1='9' y2='9'/%3E%3Cline x1='15' x2='15.01' y1='9' y2='9'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M8 14s1.5 2 4 2 4-2 4-2'/%3E%3Cline x1='9' x2='9.01' y1='9' y2='9'/%3E%3Cline x1='15' x2='15.01' y1='9' y2='9'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+}
+.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-plug-btn:nth-child(2) i::before,
+.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-plug-btn i[aria-label="预览"]::before,
+.comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-plug-btn i[aria-label="Preview"]::before {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
 }
 .comments .artalk-host.artalk .atk-main-editor .atk-bottom .atk-state-btn {
   display: inline-flex;
@@ -371,12 +386,11 @@
 
 .comments .artalk-host.artalk .atk-editor-plug-emoticons {
   width: 100%;
-  height: auto;
+  height: calc(var(--u) - 1px);
 }
 .comments .artalk-host.artalk .atk-editor-plug-emoticons > .atk-grp-wrap {
   width: 100%;
-  height: auto;
-  max-height: 190px;
+  height: 100%;
   padding: 8px 10px;
   overflow-x: hidden;
   overflow-y: auto;
@@ -391,15 +405,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 1px solid transparent;
   border-radius: 0;
   background: transparent;
-  font-size: 18px;
+  font-size: 17px;
   line-height: 1;
   cursor: pointer;
   user-select: none;
@@ -573,14 +587,17 @@
 
 /* ---------- 列表骨架 ---------- */
 .comments .artalk-host.artalk > .atk-list {
+  margin-top: -1px;
+  border-top: 1px solid var(--line);
   background: transparent;
 }
 .comments .artalk-host.artalk .atk-list-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 0;
-  padding: 10px 14px 2px;
+  height: var(--u);
+  min-height: var(--u);
+  padding: 0 14px;
   border-bottom: 0;
   background: transparent;
 }
@@ -657,20 +674,22 @@
   color: var(--accent);
 }
 .comments .artalk-host.artalk .atk-list .atk-list-body {
+  min-height: 0;
   background: transparent;
 }
 .comments .artalk-host.artalk .atk-list-comments-wrap {
   background: transparent;
 }
-.comments .artalk-host.artalk .atk-list-comments-wrap > .atk-comment-wrap + .atk-comment-wrap {
-  border-top: 1px solid var(--line);
+.comments .artalk-host.artalk .atk-list-comments-wrap > .atk-comment-wrap {
+  border-bottom: 1px solid var(--line);
 }
 .comments .artalk-host.artalk .atk-list-no-comment {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 112px;
+  height: calc(var(--u) * 2);
   padding: 0 14px;
+  border-bottom: 1px solid var(--line);
   color: var(--dim);
   font: 400 11px/1.6 var(--mono);
   letter-spacing: 0.04em;
@@ -885,9 +904,11 @@
 
 /* ---------- 加载 / 更多 / 错误 ---------- */
 .comments .artalk-host.artalk .atk-list-read-more {
+  height: var(--u);
   margin: 0;
-  padding: 0 14px 14px;
+  padding: 14px;
   border: 0;
+  border-bottom: 1px solid var(--line);
   background: transparent;
 }
 .comments .artalk-host.artalk .atk-list-read-more .atk-list-read-more-inner {
@@ -985,7 +1006,7 @@
     grid-column: auto;
   }
   .comments .artalk-host.artalk .atk-main-editor > .atk-header input {
-    height: 42px;
+    height: 100%;
     padding: 0 10px;
     font-size: 10.5px;
   }
@@ -997,7 +1018,10 @@
     padding: 6px 8px 8px;
   }
   .comments .artalk-host.artalk .atk-list-header {
-    padding: 10px 12px 2px;
+    padding: 0 12px;
+  }
+  .comments .artalk-host.artalk .atk-editor-plug-emoticons {
+    height: calc(var(--u) * 2 - 1px);
   }
   .comments .artalk-host.artalk .atk-comment {
     gap: 10px;
