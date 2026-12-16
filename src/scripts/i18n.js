@@ -236,6 +236,7 @@ export const MESSAGES = {
     'music.nextAria': '下一首',
     'music.playAria': '播放',
     'music.pauseAria': '暂停',
+    'music.listAria': '播放列表',
 
     // BiliURL 宣传页
     'app.kicker': '项目 / BILIURL',
@@ -505,6 +506,7 @@ export const MESSAGES = {
     'music.nextAria': 'Next track',
     'music.playAria': 'Play',
     'music.pauseAria': 'Pause',
+    'music.listAria': 'Playlist',
 
     'app.kicker': 'Project / BILIURL',
     'app.crumb': 'v{version} · 302 direct link',

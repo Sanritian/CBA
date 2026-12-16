@@ -253,3 +253,66 @@ html.lines .music-panel.drawn {
     animation: none;
   }
 }
+
+.music-list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 0;
+}
+.music-panel.list-open .music-main {
+  display: none;
+}
+.music-row {
+  flex: none;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.25s;
+}
+.music-row + .music-row {
+  border-top: 1px solid var(--line);
+}
+.music-row:hover,
+.music-row[aria-current="true"] {
+  color: var(--accent);
+}
+.music-row-i {
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  color: inherit;
+  opacity: 0.75;
+}
+.music-row-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 300;
+  color: inherit;
+}
+.music-row-artist {
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  color: inherit;
+  opacity: 0.7;
+}
+.music-list-toggle[aria-expanded="true"] {
+  color: var(--accent);
+}
+@media (min-width: 861px) {
+  .music-row {
+    height: 36px;
+  }
+}

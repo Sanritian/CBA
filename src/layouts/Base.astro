@@ -5,7 +5,7 @@ import '../styles/music.css';
 import Header from '../components/Header.astro';
 import Intro from '../components/Intro.astro';
 import { SITE } from '../lib/site';
-import { ArrowUp, X, AudioLines, Play, Pause, SkipBack, SkipForward } from '@lucide/astro';
+import { ArrowUp, X, AudioLines, Play, Pause, SkipBack, SkipForward, ListMusic } from '@lucide/astro';
 import { TRACKS } from '../lib/music';
 import { ClientRouter } from 'astro:transitions';
 
@@ -219,7 +219,7 @@ const ld = jsonLd ?? defaultLd;
               <X size={16} stroke-width={1.5} />
             </button>
           </div>
-          <div class="music-main">
+          <div class="music-main" data-music-main>
             <div class="music-art" aria-hidden="true">
               <span class="mono" data-music-index>01</span>
             </div>
@@ -227,6 +227,21 @@ const ld = jsonLd ?? defaultLd;
               <p class="music-title" data-music-title>{TRACKS[0].title}</p>
               <p class="music-artist mono" data-music-artist>{TRACKS[0].artist}</p>
             </div>
+          </div>
+          <div class="music-list" id="music-list" data-music-list role="list" aria-label="播放列表" data-i18n-aria="music.listAria" hidden>
+            {TRACKS.map((tr, i) => (
+              <button
+                class="music-row"
+                type="button"
+                role="listitem"
+                data-music-track={i}
+                aria-current={i === 0 ? 'true' : 'false'}
+              >
+                <span class="music-row-i mono">{String(i + 1).padStart(2, '0')}</span>
+                <span class="music-row-title">{tr.title}</span>
+                <span class="music-row-artist mono">{tr.artist}</span>
+              </button>
+            ))}
           </div>
           <div class="music-track">
             <input
@@ -276,6 +291,19 @@ const ld = jsonLd ?? defaultLd;
               data-i18n-title="music.nextAria"
             >
               <SkipForward size={16} stroke-width={1.5} />
+            </button>
+            <button
+              class="music-ctrl music-list-toggle"
+              type="button"
+              data-music-list-toggle
+              aria-label="播放列表"
+              title="播放列表"
+              data-i18n-aria="music.listAria"
+              data-i18n-title="music.listAria"
+              aria-expanded="false"
+              aria-controls="music-list"
+            >
+              <ListMusic size={16} stroke-width={1.5} />
             </button>
             <span class="music-pos mono"><span data-music-pos>01</span> / {String(TRACKS.length).padStart(2, '0')}</span>
           </div>

@@ -1738,7 +1738,16 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
 
   /* ---------------- 悬浮音乐播放器（原生 audio） ---------------- */
   function closeMusicPanel() {
-    if (musicPanel) musicPanel.hidden = true;
+    if (musicPanel) {
+      musicPanel.hidden = true;
+      musicPanel.classList.remove('list-open');
+      var mainEl = $('[data-music-main]', musicPanel);
+      if (mainEl) mainEl.hidden = false;
+      var listEl = $('[data-music-list]', musicPanel);
+      if (listEl) listEl.hidden = true;
+      var listBtn = $('[data-music-list-toggle]', musicPanel);
+      if (listBtn) listBtn.setAttribute('aria-expanded', 'false');
+    }
     if (musicBtn) musicBtn.setAttribute('aria-expanded', 'false');
   }
   function initMusic() {
@@ -1767,6 +1776,10 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     var prevBtn = $('[data-music-prev]', musicPanel);
     var nextBtn = $('[data-music-next]', musicPanel);
     var closeBtn = $('[data-music-close]', musicPanel);
+    var mainEl = $('[data-music-main]', musicPanel);
+    var listEl = $('[data-music-list]', musicPanel);
+    var listBtn = $('[data-music-list-toggle]', musicPanel);
+    var rows = $$('[data-music-track]', musicPanel);
     var musicIdx = 0, loaded = false;
 
     function pad(n) {
@@ -1797,6 +1810,9 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       var num = pad(musicIdx + 1);
       if (indexEl) indexEl.textContent = num;
       if (posEl) posEl.textContent = num;
+      rows.forEach(function (row) {
+        row.setAttribute('aria-current', String(Number(row.dataset.musicTrack) === musicIdx));
+      });
       if (rangeEl) rangeEl.value = '0';
       if (curEl) curEl.textContent = '0:00';
       if (durEl) durEl.textContent = '0:00';
@@ -1808,6 +1824,13 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     }
     function ensureLoaded() {
       if (!loaded) loadTrack(0, false);
+    }
+    function setListView(open) {
+      if (!mainEl || !listEl || !listBtn) return;
+      musicPanel.classList.toggle('list-open', open);
+      mainEl.hidden = open;
+      listEl.hidden = !open;
+      listBtn.setAttribute('aria-expanded', String(open));
     }
     function openMusic(open) {
       if (open) {
@@ -1855,6 +1878,16 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
         loadTrack(musicIdx + 1, was);
       });
     }
+    if (listBtn) {
+      listBtn.addEventListener('click', function () {
+        setListView(!musicPanel.classList.contains('list-open'));
+      });
+    }
+    rows.forEach(function (row) {
+      row.addEventListener('click', function () {
+        loadTrack(Number(row.dataset.musicTrack) || 0, true);
+      });
+    });
     if (rangeEl) {
       rangeEl.addEventListener('input', function () {
         if (!loaded || !isFinite(audio.duration) || audio.duration <= 0) return;
