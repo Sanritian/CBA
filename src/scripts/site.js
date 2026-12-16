@@ -879,6 +879,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
   }
   function setToc(open) {
     if (!tocBox || !tocBtn) return;
+    if (open) closeMusicPanel();
     tocBox.classList.toggle('open', open);
     tocBtn.setAttribute('aria-expanded', String(open));
     if (tocBackdrop) tocBackdrop.hidden = !open;
@@ -1957,6 +1958,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     }
     function openMusic(open) {
       if (open) {
+        if (tocBox && tocBox.classList.contains('open')) setToc(false);
         ensureLoaded();
         musicPanel.hidden = false;
         musicPanel.classList.add('drawn');
