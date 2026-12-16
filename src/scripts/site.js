@@ -15,9 +15,34 @@
   function clamp(v, a, b) { return Math.min(b === undefined ? 1 : b, Math.max(a || 0, v)); }
   function replay(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 
-  /* ---------------- 主题 ---------------- */
-  var themeMeta = $('[data-theme-color]');
+  /* ---------------- 主题与配色 ---------------- */
+  var PALETTES = ['teal', 'amber', 'indigo', 'rose'];
   function themeName() { return root.dataset.theme === 'light' ? 'light' : 'dark'; }
+  function paletteName() {
+    var p = root.dataset.palette || 'teal';
+    return PALETTES.indexOf(p) >= 0 ? p : 'teal';
+  }
+  function syncThemeColor() {
+    // ClientRouter 换页会替换 head 里的 meta，始终查询当前节点
+    var meta = $('[data-theme-color]');
+    if (!meta) return;
+    var bg = getComputedStyle(root).getPropertyValue('--bg').trim();
+    if (bg) meta.setAttribute('content', bg);
+  }
+  function syncPaletteControls(p) {
+    $$('[data-palette-set]').forEach(function (b) {
+      b.setAttribute('aria-checked', String(b.dataset.paletteSet === p));
+    });
+  }
+  function applyPalette(p, persist) {
+    if (PALETTES.indexOf(p) < 0) p = 'teal';
+    root.dataset.palette = p;
+    syncPaletteControls(p);
+    if (persist) {
+      try { localStorage.setItem('cba-palette', p); } catch (e) {}
+    }
+    syncThemeColor();
+  }
   function giscusTheme() {
     return themeName() === 'light' ? 'light' : 'dark_dimmed';
   }
@@ -41,19 +66,26 @@
   }
   function applyTheme(t, persist) {
     root.dataset.theme = t;
-    if (themeMeta) themeMeta.setAttribute('content', t === 'light' ? '#f4f4f1' : '#1c1c1c');
     syncThemeControls(t);
+    syncThemeColor();
     if (persist) {
       try { localStorage.setItem('cba-theme', t); } catch (e) {}
     }
     syncGiscus();
   }
+  applyPalette(paletteName(), false);
   applyTheme(themeName(), false);
-  // 主题开关在发现页按需渲染，用事件委托兼容 ClientRouter 换页
+  // 偏好设置里的开关和配色选项按需渲染，用事件委托兼容 ClientRouter 换页
   document.addEventListener('click', function (e) {
-    var btn = e.target && e.target.closest ? e.target.closest('[data-theme-toggle]') : null;
-    if (!btn) return;
-    applyTheme(themeName() === 'light' ? 'dark' : 'light', true);
+    var target = e.target;
+    if (!target || !target.closest) return;
+    var btn = target.closest('[data-theme-toggle]');
+    if (btn) {
+      applyTheme(themeName() === 'light' ? 'dark' : 'light', true);
+      return;
+    }
+    var pbtn = target.closest('[data-palette-set]');
+    if (pbtn) applyPalette(pbtn.dataset.paletteSet, true);
   });
   // 用户没手动选过时，跟随系统切换
   try {
@@ -1436,10 +1468,27 @@
       seed[i] = Math.random();
     }
     var SHAPES = { sphere: [0.035, 0], blob: [0.13, 0], dust: [0.05, 0.38] };
-    var COLORS = { white: [250, 250, 250], teal: [67, 202, 188], amber: [217, 164, 65], rose: [224, 138, 124] };
-    var LIGHT_COLORS = { white: [46, 46, 50], teal: [18, 137, 125], amber: [156, 109, 19], rose: [180, 85, 63] };
+    var PALETTE_COLORS = {
+      teal: {
+        dark: { white: [250, 250, 250], teal: [67, 202, 188], amber: [217, 164, 65], rose: [224, 138, 124] },
+        light: { white: [23, 23, 26], teal: [18, 137, 125], amber: [156, 109, 19], rose: [180, 85, 63] },
+      },
+      amber: {
+        dark: { white: [251, 247, 239], teal: [231, 164, 76], amber: [214, 179, 111], rose: [230, 142, 118] },
+        light: { white: [28, 24, 19], teal: [163, 95, 12], amber: [127, 103, 24], rose: [176, 82, 60] },
+      },
+      indigo: {
+        dark: { white: [244, 248, 255], teal: [93, 169, 255], amber: [224, 179, 92], rose: [232, 144, 158] },
+        light: { white: [18, 23, 34], teal: [31, 99, 196], amber: [138, 100, 22], rose: [178, 74, 97] },
+      },
+      rose: {
+        dark: { white: [253, 244, 247], teal: [240, 127, 160], amber: [224, 176, 106], rose: [196, 155, 230] },
+        light: { white: [29, 20, 24], teal: [192, 61, 104], amber: [142, 105, 27], rose: [118, 83, 181] },
+      },
+    };
     function themeCol(name) {
-      var set = themeName() === 'light' ? LIGHT_COLORS : COLORS;
+      var pal = PALETTE_COLORS[root.dataset.palette] || PALETTE_COLORS.teal;
+      var set = pal[themeName()] || pal.dark;
       return set[name] || set.white;
     }
     var col0 = themeCol('white').slice();
@@ -1764,11 +1813,16 @@
     }
   }
   function restoreRoot() {
-    var t = '';
-    try { t = localStorage.getItem('cba-theme') || ''; } catch (e) {}
+    var t = '', p = '';
+    try {
+      t = localStorage.getItem('cba-theme') || '';
+      p = localStorage.getItem('cba-palette') || '';
+    } catch (e) {}
     if (t !== 'light' && t !== 'dark') {
       t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     }
+    if (PALETTES.indexOf(p) < 0) p = paletteName();
+    applyPalette(p, false);
     applyTheme(t, false);
     root.classList.add('js');
     if (!RM && 'IntersectionObserver' in window) root.classList.add('lines');

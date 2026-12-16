@@ -116,7 +116,8 @@ export const GISCUS = {
   `src/styles/base.css` 的 `:root` 与 `html[data-theme="light"]` 里
 - 首帧内联脚本（`src/layouts/Base.astro`）先读 `localStorage` 的 `cba-theme`，
   没有就用系统偏好，避免刷新闪白 / 闪黑
-- 在发现页「06 偏好」里用外观开关手动切换；顶栏不再放主题按钮，后续可在偏好区继续追加开关；切换后同步 `<meta name="theme-color">` 和粒子球颜色
+- 在发现页「06 偏好」里切换明暗主题与配色；顶栏不再放主题按钮，后续可在偏好区继续追加开关
+- 配色有 4 套：青绿（默认）、琥珀、靛蓝、玫瑰，每套都包含深色与浅色两版；存入 `localStorage` 的 `cba-palette`，切换后同步 `<meta name="theme-color">`、代码高亮和粒子球颜色
 - 首页预览卡、灯箱固定为深色；代码块跟随主题切换（浅色主题为浅纸底 + 青 / 琥珀语法色，深色主题为深底 + 同色系高亮）
 - 新增颜色别直接写死，优先用 `--text` / `--line` / `--tint-*` 等语义 token
 

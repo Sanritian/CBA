@@ -66,7 +66,7 @@ const defaultLd = {
 const ld = jsonLd ?? defaultLd;
 ---
 <!doctype html>
-<html lang="zh-CN" data-intro={intro ? '1' : '0'}>
+<html lang="zh-CN" data-intro={intro ? '1' : '0'} data-palette="teal">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -120,9 +120,21 @@ const ld = jsonLd ?? defaultLd;
         if (theme !== 'light' && theme !== 'dark') {
           theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         }
+        var PAL_BG = {
+          teal: { dark: '#1c1c1c', light: '#f4f4f1' },
+          amber: { dark: '#1d1a16', light: '#f6f1e8' },
+          indigo: { dark: '#141821', light: '#eef2f8' },
+          rose: { dark: '#1b1417', light: '#f7eff2' },
+        };
+        var pal = '';
+        try {
+          pal = localStorage.getItem('cba-palette') || '';
+        } catch (e) {}
+        if (!PAL_BG[pal]) pal = 'teal';
         r.dataset.theme = theme;
+        r.dataset.palette = pal;
         var tc = document.querySelector('[data-theme-color]');
-        if (tc) tc.setAttribute('content', theme === 'light' ? '#f4f4f1' : '#1c1c1c');
+        if (tc) tc.setAttribute('content', PAL_BG[pal][theme]);
 
         try {
           if (r.dataset.intro === '1' && !rm && !sessionStorage.getItem('cba-intro')) {

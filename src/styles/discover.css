@@ -192,6 +192,59 @@
 .disc-pref-row:hover .dr-name {
   color: var(--soft);
 }
+.disc-row.disc-palette-row {
+  height: calc(var(--u) * 2 + 1px);
+  flex-wrap: wrap;
+  align-content: center;
+  row-gap: 8px;
+}
+.disc-palette-row .dr-desc {
+  flex: 1 1 120px;
+}
+.palette-picker {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px 4px;
+  margin-left: auto;
+}
+.palette-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  font: 10.5px/1 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.25s;
+}
+.palette-opt:hover,
+.palette-opt[aria-checked="true"] {
+  color: var(--accent);
+}
+.palette-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.palette-chips i {
+  display: block;
+  width: 9px;
+  height: 9px;
+  background: var(--sw);
+}
+.palette-opt[aria-checked="true"] .palette-name {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
 .pref-toggle {
   flex: none;
   display: inline-flex;

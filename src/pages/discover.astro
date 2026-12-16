@@ -18,6 +18,13 @@ const posts = await allPosts();
 const tags = allTags(posts);
 const categories = categoryCounts(posts);
 
+const palettes = [
+  { id: 'teal', name: '青绿', dark: '#43cabc', light: '#12897d' },
+  { id: 'amber', name: '琥珀', dark: '#e7a44c', light: '#a35f0c' },
+  { id: 'indigo', name: '靛蓝', dark: '#5da9ff', light: '#1f63c4' },
+  { id: 'rose', name: '玫瑰', dark: '#f07fa0', light: '#c03d68' },
+];
+
 const projects = [
   {
     name: 'BiliURL',
@@ -190,6 +197,30 @@ const CAT_DESC: Record<string, string> = {
                 <span class="pref-label" data-theme-label>深色</span>
                 <span class="pref-track" aria-hidden="true"><span class="pref-knob"></span></span>
               </button>
+            </div>
+            <div class="b disc-row disc-pref-row disc-palette-row">
+              <span class="dr-index"><b>02</b></span>
+              <span class="dr-name pref-name">配色</span>
+              <span class="dr-desc">选择站点强调色，每套都包含日夜两版。</span>
+              <div class="palette-picker" role="radiogroup" aria-label="配色方案">
+                {palettes.map((p) => (
+                  <button
+                    class="palette-opt"
+                    type="button"
+                    role="radio"
+                    aria-checked={p.id === 'teal' ? 'true' : 'false'}
+                    aria-label={`${p.name}配色`}
+                    title={`${p.name} · 含日夜两版`}
+                    data-palette-set={p.id}
+                  >
+                    <span class="palette-chips" aria-hidden="true">
+                      <i style={`--sw:${p.dark}`}></i>
+                      <i style={`--sw:${p.light}`}></i>
+                    </span>
+                    <span class="palette-name">{p.name}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </section>
