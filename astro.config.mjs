@@ -22,9 +22,29 @@ function rehypePagefindIgnore() {
   return (tree) => walk(tree);
 }
 
+/**
+ * 开发服务器只会精确匹配 public 里的文件，`/admin/` 会落到 404 页，
+ * 而静态托管（preview / 线上）会自动用 admin/index.html 兜目录。
+ * 这里把开发环境的三条地址都重写到真实文件，保证本地和线上行为一致。
+ */
+function adminDevRoute() {
+  return {
+    name: 'cba-admin-dev-route',
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        if (/^\/admin(\/index\.html)?\/?(\?.*)?$/.test(req.url ?? '')) {
+          req.url = '/admin/index.html';
+        }
+        next();
+      });
+    },
+  };
+}
+
 export default defineConfig({
   site: 'https://cba.blog',
   integrations: [mdx()],
+  vite: { plugins: [adminDevRoute()] },
   markdown: {
     rehypePlugins: [rehypePagefindIgnore],
     shikiConfig: {

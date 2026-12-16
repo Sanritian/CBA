@@ -61,7 +61,7 @@ lead: 首页摘录与轮播摘要用的短引言（可选）
 
 站点自带一个静态内容后台：`public/admin/index.html` + `public/admin/config.yml`，使用 [Sveltia CMS](https://sveltiacms.com/)。它直接读写仓库里的 Markdown / MDX 文件，不依赖数据库。
 
-访问地址：`/admin/` 或 `/admin/index.html`。
+访问地址：`/admin/`、`/admin` 或 `/admin/index.html`（开发环境下这三条也都能打开，`astro.config.mjs` 里加了一个只在 dev 生效的重写）。
 
 后台字体（Source Sans 3 / Noto Mono / Material Symbols 图标）放在 `public/admin/fonts/`，由 `index.html` 覆盖 Sveltia 默认的字体变量。Sveltia 原生从 `cdn.jsdelivr.net` 拉字体，国内网络常被重置，图标会退化成 `add`、`edit`、`bookmark_manager` 这样的文字，整个界面看起来错乱；改为本地字体后不再依赖该 CDN。
 
@@ -91,7 +91,8 @@ npm run dev
 - 两个集合的字段与 `src/content.config.ts` 对齐：标题、摘要、日期、分类（笔记 / 资源 / 作品）、标签、首页精选、草稿、首页短引言、正文
 - 图片上传到 `public/images/`，正文引用路径为 `/images/文件名`
 - 修改文章 slug 不会写入 Astro 未定义的 `aliases` 字段（`aliases_field: false`）
-- 后台界面语言自动跟随浏览器，也可以点右上角头像 → User Settings → Language 手动切换为中文（中国）
+- 后台界面默认锁定简体中文：`index.html` 在 CMS 启动前给 `localStorage` 的 `sveltia-cms.prefs` 补一个 `locale: zh-CN`（只在用户没设置过时写入）。Sveltia 原生按 `navigator.languages` 选语言，浏览器第一语言是英文时整个界面就是英文。想用英文可点右上角头像 → User Settings → Language 切换，你的选择会被记住，不会被覆盖
+- `config.yml` 里的键名（`backend`、`collections`、`fields`、`widget`）必须保持英文，配置只提供集合名、字段名和提示文字；界面按钮（保存、新建、删除）来自语言包，和配置无关
 
 ### 注意
 

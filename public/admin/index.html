@@ -6,6 +6,28 @@
     <meta name="robots" content="noindex, nofollow" />
     <meta name="color-scheme" content="dark light" />
     <title>CBA.LI 内容管理</title>
+    <script>
+      /*
+        Sveltia 的界面语言默认取 navigator.languages：浏览器第一语言是英文时，
+        整个后台就是英文，config.yml 里的 label 只影响集合名和字段名。
+        这里在 CMS 启动前写入一次默认语言（只在用户没选过时写入），
+        之后用户在「用户设置 → 语言」里改过的选择会被保留。
+      */
+      (() => {
+        try {
+          const key = 'sveltia-cms.prefs';
+          const prefs = JSON.parse(localStorage.getItem(key) || '{}') || {};
+          if (!prefs.locale) {
+            localStorage.setItem(
+              key,
+              JSON.stringify({ ...prefs, locale: 'zh-CN' }),
+            );
+          }
+        } catch {
+          // localStorage 不可用时交给 Sveltia 自己回退到浏览器语言
+        }
+      })();
+    </script>
     <!--
       Sveltia 默认从 cdn.jsdelivr.net 拉取 Source Sans 3 / Noto Mono /
       Material Symbols 三个字体。国内网络经常直接重置这些请求，
