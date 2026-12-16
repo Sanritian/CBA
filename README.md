@@ -99,7 +99,8 @@ npm run dev
 │  ├─ admin/                # Sveltia CMS：入口、配置、字体、语言补丁
 │  ├─ audio/                # 本地示例歌单
 │  ├─ fonts/                # 自托管拉丁字体
-│  └─ images/               # 文章图片
+│  ├─ images/               # 文章图片
+│  └─ _headers              # 缓存与安全响应头（Cloudflare Pages）
 ├─ src/
 │  ├─ components/           # Header、Intro、BiliVideo、LangFlag
 │  ├─ content/posts/        # .md / .mdx 文章
@@ -335,21 +336,76 @@ npm run build
 # 输出目录：dist/
 ```
 
-把 `dist/` 交给任意静态托管即可，没有服务端依赖。
+把 `dist/` 交给任意静态托管即可，没有服务端依赖。推荐 **Cloudflare Pages**：免费、自带 HTTPS、推送即部署；还能用 Cloudflare Tunnel 把 BiliAPI 变成 HTTPS 子域，顺便解决混合内容与源站暴露。
 
-| 平台 | 构建命令 | 输出目录 |
-| --- | --- | --- |
-| Cloudflare Pages | `npm run build` | `dist` |
-| Vercel | `npm run build` | `dist` |
-| Netlify | `npm run build` | `dist` |
-| 对象存储 + CDN | 本地构建后上传 | `dist` |
+### Cloudflare Pages
 
-部署后确认：
+1. **把域名交给 Cloudflare**：控制台 Add a site → `cba.li` → Free 计划，拿到两条 NS，到 Crazy Domains 把 nameserver 换成它们。`cba.li` 目前解析到 Crazy Domains 的停放页（`27.124.125.171`），换完 NS 才生效
+2. **连接仓库**：Workers & Pages → Create → Pages → Connect to Git → `Sanritian/CBA`
+3. **构建配置**：Framework preset `Astro`，Build command `npm run build`，Output directory `dist`，环境变量 `NODE_VERSION=22`
+4. **绑定域名**：Pages → Custom domains，添加 `cba.li` 与 `www.cba.li`，证书自动签发；建议在 Cloudflare 加一条 Redirect Rule，把 `www` 301 到裸域
+5. **填环境变量**：
 
-- `/rss.xml` 可访问
-- `/sitemap.xml` 可访问
-- `/pagefind/` 已上传
-- `/admin/` 可打开，且 `config.yml` 里的仓库地址正确
+| 变量 | 值 |
+| --- | --- |
+| `PUBLIC_METING_API` | `https://music-api.kzmqvq.com/api` |
+| `PUBLIC_METING_SERVER` | `netease` |
+| `PUBLIC_METING_TYPE` | `playlist` |
+| `PUBLIC_METING_ID` | `7783760543` |
+| `PUBLIC_BILIURL_API` | `https://bili-api.cba.li` |
+| `PUBLIC_BILI_VIDEO_API` | `https://bili-api.cba.li/biliapi` |
+
+`PUBLIC_*` 会打进客户端 bundle，这里只能放公开地址；BiliAPI 的真实 IP 和端口不要写进仓库。没配 `PUBLIC_BILI_VIDEO_API` 时，组件退回同源 `/biliapi`。
+
+### 视频接口
+
+BiliAPI 监听 `23233`，而 Cloudflare Workers 的出站请求不支持这种非标准端口，所以不要用 Pages Function 去反代 IP。用 Cloudflare Tunnel 更稳，也不需要开放防火墙端口：
+
+```bash
+# 在跑 BiliAPI 的机器上
+cloudflared tunnel login
+cloudflared tunnel create bili-api
+cloudflared tunnel route dns bili-api bili-api.cba.li
+```
+
+`~/.cloudflared/config.yml`：
+
+```yaml
+tunnel: bili-api
+credentials-file: /root/.cloudflared/<tunnel-id>.json
+ingress:
+  - hostname: bili-api.cba.li
+    service: http://localhost:23233
+  - service: http_status:404
+```
+
+```bash
+sudo cloudflared service install
+```
+
+之后用 `https://bili-api.cba.li/biliapi?url=...` 解析，HTTPS、无端口、源站不暴露。
+
+### 后台登录
+
+- **访问令牌**：直接在登录页粘贴 GitHub PAT，开箱即用
+- **OAuth**：把 [sveltia-cms-auth](https://github.com/sveltia/sveltia-cms-auth) 部署到 Cloudflare Workers，把地址填进 `public/admin/config.yml` 的 `base_url`，并在 GitHub OAuth App 里把回调地址设为 Worker 地址
+
+### 其他平台
+
+| 平台 | 国内访问 | 备案 | 说明 |
+| --- | --- | --- | --- |
+| Cloudflare Pages | 中等 | 不需要 | 推荐，静态请求免费 |
+| 腾讯 EdgeOne Pages | 较好 | 大陆加速需备案 | 换可备案域名后再考虑 |
+| 对象存储 + CDN | 最好 | 必须备案 | `.li` 不在可备案后缀里，当前域名用不了 |
+| Vercel / Netlify | 差 | 不需要 | 默认域名国内常被墙，不建议做主站 |
+| GitHub Pages | 慢 | 不需要 | 无函数、无自定义 header，仅适合临时演示 |
+
+### 部署后确认
+
+- `https://cba.li/rss.xml`、`https://cba.li/sitemap.xml` 可访问，且域名是 `cba.li`
+- `/pagefind/` 已上传，搜索可用
+- `/admin/` 能打开，`config.yml` 里的仓库地址正确
+- 本地 `grep -r "bili-api.example.com" dist` 无结果，说明私有接口没有打进产物
 
 ## 配置地图
 
@@ -374,14 +430,14 @@ npm run build
 | CMS 配置 | `public/admin/config.yml` |
 | CMS 入口 / 字体 / 语言补丁 | `public/admin/index.html` |
 | 配置编辑器中文标注 | `public/admin/config-zh.js` |
+| 缓存与安全响应头 | `public/_headers` |
 
 上线前需要替换的占位内容：
 
 | 占位 | 位置 |
 | --- | --- |
-| `hi@cba.blog` | `src/lib/site.ts` |
-| `https://github.com/` | `src/lib/site.ts` |
-| `https://cba.blog` | `astro.config.mjs`、`public/robots.txt` |
+| `hi@cba.li` | `src/lib/site.ts`（换成真实邮箱） |
+| `https://github.com/` | `src/lib/site.ts`（换成真实主页） |
 | 作者名 | `src/lib/site.ts` 的 `SITE.author` |
 | Giscus 四个 ID | `src/lib/site.ts` |
 | Formgong `access_key` | `src/pages/index.astro` |

@@ -42,7 +42,7 @@ function adminDevRoute() {
 }
 
 export default defineConfig({
-  site: 'https://cba.blog',
+  site: 'https://cba.li',
   integrations: [mdx()],
   vite: { plugins: [adminDevRoute()] },
   markdown: {

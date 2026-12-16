@@ -6,7 +6,7 @@ const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export const GET: APIRoute = async ({ site }) => {
-  const base = (site ?? new URL('https://cba.blog')).origin;
+  const base = (site ?? new URL('https://cba.li')).origin;
   const posts = await allPosts();
 
   const items = posts

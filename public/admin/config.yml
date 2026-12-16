@@ -17,7 +17,7 @@ backend:
     updateMedia: '更新图片：{{path}}'
     deleteMedia: '删除图片：{{path}}'
 
-site_url: https://cba.blog
+site_url: https://cba.li
 app_title: CBA.LI 内容管理
 
 # 图片上传到 public/images，正文里引用为 /images/文件名

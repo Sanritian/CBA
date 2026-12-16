@@ -39,10 +39,10 @@ for (const p of posts) {
   if (p.id !== post.id && !related.includes(p)) related.push(p);
 }
 
-const canonical = new URL(Astro.url.pathname, Astro.site ?? new URL('https://cba.blog')).href;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? new URL('https://cba.li')).href;
 const weibo = `https://service.weibo.com/share/share.php?url=${encodeURIComponent(canonical)}&title=${encodeURIComponent(post.data.title)}`;
 const x = `https://twitter.com/intent/tweet?url=${encodeURIComponent(canonical)}&text=${encodeURIComponent(post.data.title)}`;
-const ogImage = new URL(`/og/${post.id}.png`, Astro.site ?? new URL('https://cba.blog')).href;
+const ogImage = new URL(`/og/${post.id}.png`, Astro.site ?? new URL('https://cba.li')).href;
 
 const jsonLd = {
   '@context': 'https://schema.org',

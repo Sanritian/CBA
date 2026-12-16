@@ -7,7 +7,7 @@ const esc = (s: string) =>
   );
 
 export const GET: APIRoute = async ({ site }) => {
-  const base = site ?? new URL('https://cba.blog');
+  const base = site ?? new URL('https://cba.li');
   const posts = await allPosts();
   const tags = allTags(posts);
 
