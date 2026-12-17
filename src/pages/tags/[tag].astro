@@ -1,11 +1,9 @@
 ---
-import Base from '../../layouts/Base.astro';
-import '../../styles/post.css';
-import { ArrowLeft, ArrowRight } from '@lucide/astro';
-import { allPosts, allTags, fmtDate, readingTime, chipWeight } from '../../lib/posts';
+import TagPage from '../../components/pages/TagPage.astro';
+import { allPosts, allTags, type Post } from '../../lib/posts';
 
 export async function getStaticPaths() {
-  const posts = await allPosts();
+  const posts = await allPosts('zh');
   const tags = allTags(posts);
   return tags.map(([tag]) => ({
     params: { tag },
@@ -15,48 +13,9 @@ export async function getStaticPaths() {
 
 const { tag, list, tags } = Astro.props as {
   tag: string;
-  list: Awaited<ReturnType<typeof allPosts>>;
+  list: Post[];
   tags: [string, number][];
 };
 ---
 
-<Base
-  title={`标签：${tag}`}
-  description={`带「${tag}」标签的 ${list.length} 篇文章。`}
-  back={{ href: '/posts', label: '全部文章' }}
-  bodyClass="page-archive"
-  skipIndex={true}
-  titleKey="doc.tag"
-  titleVars={{ tag }}
->
-  <main id="main" data-pagefind-ignore>
-    <header class="archive-head">
-      <div class="g12">
-        <p class="label" style="grid-column:1 / span 3"><b>TAG</b> <span data-i18n="unit.posts" data-i18n-vars={JSON.stringify({ n: list.length })}>{list.length} 篇</span></p>
-        <p class="a-crumb" style="grid-column:-4 / -1"><a href="/posts"><ArrowLeft size={16} stroke-width={1.5} /><span data-i18n="nav.allPosts">全部文章</span></a></p>
-        <h1 class="archive-title" style="grid-column:1 / span var(--head)">#{tag}</h1>
-        <p class="archive-sub" style="grid-column:1 / span var(--read)" data-i18n="tag.sub">
-          同一个标签下的文章，通常可以按顺序读。
-        </p>
-        <div class="filters" style="grid-column:1 / -1">
-          <a class="b chip" href="/posts" data-i18n="nav.all">全部</a>
-          {[...tags].sort((a, b) => (b[0] === tag ? 1 : 0) - (a[0] === tag ? 1 : 0)).slice(0, 12).map(([t, n]) => (
-            <a class:list={['b', 'chip', { on: t === tag }, chipWeight(`${t} ${n}`) > 8 && 'w2']} href={`/tags/${encodeURIComponent(t)}`}>{t} {n}</a>
-          ))}
-        </div>
-      </div>
-    </header>
-
-    <div class="g12" style="padding-bottom: calc(var(--u) * 2)">
-      {list.map((p) => (
-        <a class="b row" href={`/posts/${p.id}`} style="grid-column:1 / -1">
-          <span class="r-date">{fmtDate(p.data.date)}</span>
-          <span class="r-title">{p.data.title}</span>
-          <span class="r-cat" data-i18n-cat={p.data.category}>{p.data.category}</span>
-          <span class="r-time" data-i18n="unit.minutes" data-i18n-vars={JSON.stringify({ n: readingTime(p.body) })}>{readingTime(p.body)} 分钟</span>
-          <span class="r-arrow" aria-hidden="true"><ArrowRight size={16} stroke-width={1.5} /></span>
-        </a>
-      ))}
-    </div>
-  </main>
-</Base>
+<TagPage tag={tag} list={list} tags={tags} locale="zh" />

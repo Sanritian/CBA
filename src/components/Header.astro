@@ -1,17 +1,21 @@
 ---
 import { Search, Compass, X, ArrowLeft } from '@lucide/astro';
+import { localePath, type Locale } from '../lib/locale';
 
 interface Props {
   back?: { href: string; label: string };
+  locale?: Locale;
 }
-const { back } = Astro.props;
+const { back, locale = 'zh' } = Astro.props;
 const path = Astro.url.pathname;
-const isDiscover = path === '/discover' || path.startsWith('/discover/');
-const backKey = back ? (back.href === '/' ? 'nav.backHome' : back.href === '/posts' ? 'nav.backPosts' : '') : '';
+const isDiscover = path === '/discover' || path.startsWith('/discover/') || path === '/en/discover' || path.startsWith('/en/discover/');
+const homeHref = localePath(locale, '/');
+const postsHref = localePath(locale, '/posts');
+const backKey = back ? (back.href === homeHref ? 'nav.backHome' : back.href === postsHref ? 'nav.backPosts' : '') : '';
 ---
 
 <header class:list={['bar', { 'has-back': back }]} transition:persist="site-header">
-  <a class="b logo" href="/" aria-label="CBA.LI 首页" data-i18n-aria="nav.logo">
+  <a class="b logo" href={homeHref} aria-label="CBA.LI 首页" data-i18n-aria="nav.logo">
     <span class="logo-mark-wrap">
       <span class="logo-mark" aria-hidden="true">
         <span class="logo-part logo-part-mark"></span>
@@ -22,7 +26,7 @@ const backKey = back ? (back.href === '/' ? 'nav.backHome' : back.href === '/pos
   </a>
   <a
     class="b discover-btn"
-    href={isDiscover ? '/' : '/discover'}
+    href={localePath(locale, isDiscover ? '/' : '/discover')}
     aria-label={isDiscover ? '关闭发现' : '发现'}
     title={isDiscover ? '关闭发现' : '发现'}
     data-i18n-aria={isDiscover ? 'nav.closeDiscover' : 'nav.discover'}
@@ -34,7 +38,7 @@ const backKey = back ? (back.href === '/' ? 'nav.backHome' : back.href === '/pos
   </a>
   <a
     class="b back"
-    href={back?.href ?? '/'}
+    href={back?.href ?? homeHref}
     aria-label={back ? `返回${back.label}` : '返回'}
     title={back ? `返回${back.label}` : undefined}
     data-i18n-aria={backKey || 'nav.back'}
@@ -43,7 +47,7 @@ const backKey = back ? (back.href === '/' ? 'nav.backHome' : back.href === '/pos
   >
     <ArrowLeft size={16} stroke-width={1.5} />
   </a>
-  <a class="b search-btn" href="/search" data-search-open aria-label="搜索文章" title="搜索（/）" data-i18n-aria="nav.searchAria" data-i18n-title="nav.searchTitle">
+  <a class="b search-btn" href={localePath(locale, '/search')} data-search-open aria-label="搜索文章" title="搜索（/）" data-i18n-aria="nav.searchAria" data-i18n-title="nav.searchTitle">
     <Search size={16} stroke-width={1.5} />
   </a>
   <div class="b clock">
@@ -64,7 +68,7 @@ const backKey = back ? (back.href === '/' ? 'nav.backHome' : back.href === '/pos
         <X size={16} stroke-width={1.5} />
       </button>
     </div>
-    <form class="search-form" role="search" action="/search" method="get">
+    <form class="search-form" role="search" action={localePath(locale, '/search')} method="get">
       <label class="visually-hidden" for="q-float" data-i18n="nav.searchAria">搜索文章</label>
       <div class="sf-field">
         <input

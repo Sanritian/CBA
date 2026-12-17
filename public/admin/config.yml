@@ -23,6 +23,35 @@ app_title: CBA.LI 内容管理
 media_folder: public/images
 public_folder: /images
 
+# 上传文件自动以日期 + 短 UUID 命名，例如 20261217-a1b2c3d4e5f6.jpg
+media_libraries:
+  all:
+    filename_template: '{{year}}{{month}}{{day}}-{{uuid_short}}'
+
+# 内容多语言：中文为默认语言，英文译文保存为 slug.en.md / slug.en.mdx
+i18n:
+  structure: multiple_files
+  locales: [zh, en]
+  default_locale: zh
+  omit_default_locale_from_file_path: true
+  omit_default_locale_from_preview_path: true
+  initial_locales: default
+  fallback_placeholders: true
+
+# Cloudflare Workers AI（通过 workers/ai-proxy 代理，令牌在 Sveltia 后台「设置 → AI」里填）
+ai_providers:
+  - vendor: customendpoint
+    name: Cloudflare Workers AI
+    url: https://cba-ai-proxy.sanritian-e06.workers.dev/v1
+    apiKey: ${input:cbaAiProxyKey}
+    apiType: chat-completions
+    models:
+      - id: '@cf/zai-org/glm-4.7-flash'
+        name: GLM-4.7-Flash
+        thinking: false
+      - id: '@cf/qwen/qwen3-30b-a3b-fp8'
+        name: Qwen3-30B-A3B
+
 collections:
   - name: posts
     label: 文章
@@ -31,28 +60,33 @@ collections:
     folder: src/content/posts
     extension: md
     format: frontmatter
-    preview_path: '/posts/{{slug}}/'
+    preview_path: '/{{locale}}/posts/{{slug}}/'
     aliases_field: false
+    i18n: true
     slug:
       hint: 文章文件名 / URL，建议用英文小写和短横线，例如 grid-as-interface；留空会自动按标题生成。
     fields:
       - name: title
         label: 标题
         widget: string
+        i18n: true
         hint: 显示在文章页、列表和分享卡片中的标题。
       - name: description
         label: 摘要
         widget: text
+        i18n: true
         hint: 一句话摘要，用于列表、搜索和 RSS。
       - name: date
         label: 日期
         widget: datetime
         type: date
+        i18n: duplicate
         default: '{{now}}'
         hint: 用于归档、排序和页面日期显示。
       - name: category
         label: 分类
         widget: select
+        i18n: duplicate
         options:
           - 笔记
           - 资源
@@ -61,24 +95,28 @@ collections:
       - name: tags
         label: 标签
         widget: list
+        i18n: duplicate
         required: false
         default: []
         hint: 每行一个标签，例如：网格、排版、CSS。
       - name: featured
         label: 首页精选
         widget: boolean
+        i18n: duplicate
         required: false
         default: false
         hint: 开启后进入首页精选轮播。
       - name: draft
         label: 草稿
         widget: boolean
+        i18n: duplicate
         required: false
         default: false
         hint: 开启后不会出现在任何列表、RSS 和搜索中。
       - name: body
         label: 正文
         widget: markdown
+        i18n: true
         modes: [rich_text, raw]
         hint: 支持 Markdown；图片上传后路径为 /images/文件名。
 
@@ -89,28 +127,33 @@ collections:
     folder: src/content/posts
     extension: mdx
     format: frontmatter
-    preview_path: '/posts/{{slug}}/'
+    preview_path: '/{{locale}}/posts/{{slug}}/'
     aliases_field: false
+    i18n: true
     slug:
       hint: 文章文件名 / URL，建议用英文小写和短横线，例如 bili-video-test；留空会自动按标题生成。
     fields:
       - name: title
         label: 标题
         widget: string
+        i18n: true
         hint: 显示在文章页、列表和分享卡片中的标题。
       - name: description
         label: 摘要
         widget: text
+        i18n: true
         hint: 一句话摘要，用于列表、搜索和 RSS。
       - name: date
         label: 日期
         widget: datetime
         type: date
+        i18n: duplicate
         default: '{{now}}'
         hint: 用于归档、排序和页面日期显示。
       - name: category
         label: 分类
         widget: select
+        i18n: duplicate
         options:
           - 笔记
           - 资源
@@ -119,23 +162,27 @@ collections:
       - name: tags
         label: 标签
         widget: list
+        i18n: duplicate
         required: false
         default: []
         hint: 每行一个标签，例如：BiliURL、视频、Astro。
       - name: featured
         label: 首页精选
         widget: boolean
+        i18n: duplicate
         required: false
         default: false
         hint: 开启后进入首页精选轮播。
       - name: draft
         label: 草稿
         widget: boolean
+        i18n: duplicate
         required: false
         default: false
         hint: 开启后不会出现在任何列表、RSS 和搜索中。
       - name: body
         label: 正文（MDX 源码）
         widget: markdown
+        i18n: true
         modes: [raw]
         hint: 这里直接写 MDX 源码，保留 import 和组件标签。插入视频需在正文顶部写 import，然后使用 BiliVideo。

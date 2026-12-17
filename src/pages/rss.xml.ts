@@ -1,17 +1,19 @@
 import type { APIRoute } from 'astro';
-import { allPosts } from '../lib/posts';
+import { allPosts, postSlug } from '../lib/posts';
 import { SITE } from '../lib/site';
+import { localePath, localeFromPath } from '../lib/locale';
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-export const GET: APIRoute = async ({ site }) => {
+export const GET: APIRoute = async ({ site, url }) => {
   const base = (site ?? new URL('https://cba.li')).origin;
-  const posts = await allPosts();
+  const locale = localeFromPath(url.pathname);
+  const posts = await allPosts(locale);
 
   const items = posts
     .map((p) => {
-      const url = `${base}/posts/${p.id}`;
+      const url = `${base}${localePath(locale, `/posts/${postSlug(p)}`)}`;
       return `    <item>
       <title>${esc(p.data.title)}</title>
       <link>${url}</link>
@@ -27,10 +29,10 @@ ${p.data.tags.map((t) => `      <category>${esc(t)}</category>`).join('\n')}
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>${esc(SITE.label)}</title>
-    <link>${base}/</link>
+    <link>${base}${localePath(locale, '/')}</link>
     <description>${esc(SITE.description)}</description>
-    <language>zh-CN</language>
-    <atom:link href="${base}/rss.xml" rel="self" type="application/rss+xml" />
+    <language>${locale === 'en' ? 'en' : 'zh-CN'}</language>
+    <atom:link href="${base}${localePath(locale, '/rss.xml')}" rel="self" type="application/rss+xml" />
 ${items}
   </channel>
 </rss>`;

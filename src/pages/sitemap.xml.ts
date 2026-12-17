@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
-import { allPosts, allTags, CATEGORIES } from '../lib/posts';
+import { allPosts, allTags, CATEGORIES, postSlug } from '../lib/posts';
+import { localePath, LOCALES } from '../lib/locale';
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) =>
@@ -8,18 +9,27 @@ const esc = (s: string) =>
 
 export const GET: APIRoute = async ({ site }) => {
   const base = site ?? new URL('https://cba.li');
-  const posts = await allPosts();
-  const tags = allTags(posts);
+  const entries: Array<{ path: string; lastmod?: string }> = [];
 
-  const entries: Array<{ path: string; lastmod?: string }> = [
-    { path: '/' },
-    { path: '/posts' },
-    { path: '/discover' },
-    { path: '/apps/biliurl' },
-    ...posts.map((p) => ({ path: `/posts/${p.id}`, lastmod: p.data.date.toISOString() })),
-    ...tags.map(([tag]) => ({ path: `/tags/${tag}` })),
-    ...CATEGORIES.map((category) => ({ path: `/categories/${category}` })),
-  ];
+  for (const locale of LOCALES) {
+    const posts = await allPosts(locale);
+    const tags = allTags(posts);
+    entries.push(
+      { path: localePath(locale, '/') },
+      { path: localePath(locale, '/posts') },
+      { path: localePath(locale, '/discover') },
+      { path: localePath(locale, '/search') },
+      ...posts.map((p) => ({
+        path: localePath(locale, `/posts/${postSlug(p)}`),
+        lastmod: p.data.date.toISOString(),
+      })),
+      ...tags.map(([tag]) => ({ path: localePath(locale, `/tags/${encodeURIComponent(tag)}`) })),
+      ...CATEGORIES.map((category) => ({
+        path: localePath(locale, `/categories/${encodeURIComponent(category)}`),
+      }))
+    );
+  }
+  entries.push({ path: '/apps/biliurl' });
 
   const urls = entries
     .map(({ path, lastmod }) => {

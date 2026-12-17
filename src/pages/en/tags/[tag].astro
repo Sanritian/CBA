@@ -1,0 +1,21 @@
+---
+import TagPage from '../../../components/pages/TagPage.astro';
+import { allPosts, allTags, type Post } from '../../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await allPosts('en');
+  const tags = allTags(posts);
+  return tags.map(([tag]) => ({
+    params: { tag },
+    props: { tag, list: posts.filter((p) => p.data.tags.includes(tag)), tags },
+  }));
+}
+
+const { tag, list, tags } = Astro.props as {
+  tag: string;
+  list: Post[];
+  tags: [string, number][];
+};
+---
+
+<TagPage tag={tag} list={list} tags={tags} locale="en" />

@@ -103,7 +103,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     var lopt = target.closest('[data-lang-option]');
     if (lopt) {
       var box2 = lopt.closest('[data-lang-select]');
-      setLang(lopt.dataset.langOption, true);
+      switchContentLang(lopt.dataset.langOption);
       syncThemeControls(themeName());
       closeLangSelect(box2);
       var tr = box2 && $('[data-lang-trigger]', box2);
@@ -112,7 +112,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     }
     var lbtn = target.closest('[data-lang-set]');
     if (lbtn) {
-      setLang(lbtn.dataset.langSet, true);
+      switchContentLang(lbtn.dataset.langSet);
       syncThemeControls(themeName());
       return;
     }
@@ -139,6 +139,24 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       if (!localStorage.getItem('cba-theme')) applyTheme(e.matches ? 'light' : 'dark', false);
     });
   } catch (e) {}
+
+  /* ---------------- 语言切换：中文根路径 <-> 英文 /en 路径 ---------------- */
+  function switchContentLang(lang) {
+    var next = lang === 'en' ? 'en' : 'zh';
+    var cur = location.pathname === '/en' || location.pathname.startsWith('/en/') ? 'en' : 'zh';
+    if (next === cur) {
+      setLang(next, true);
+      return;
+    }
+    var rest = location.pathname.replace(/^\/en(?=\/|$)/, '') || '/';
+    // 应用宣传页等只有中文版的页面，只切界面文案，不改路径
+    if (/^\/apps(\/|$)/.test(rest)) {
+      setLang(next, true);
+      return;
+    }
+    var dest = next === 'en' ? (rest === '/' ? '/en/' : '/en' + rest) : rest;
+    location.href = dest + location.search + location.hash;
+  }
 
   /* ---------------- 剪贴板 ---------------- */
   function fallbackCopy(text) {
@@ -1465,7 +1483,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     if (e.key === '/') {
       e.preventDefault();
       if (searchFloat) openSearch(document.activeElement);
-      else location.href = '/search';
+      else location.href = root.dataset.locale === 'en' ? '/en/search' : '/search';
       return;
     }
     if (prose && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
@@ -1897,7 +1915,9 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     } : null;
   });
   function applyHeaderState() {
-    var isDisc = location.pathname === '/discover' || location.pathname.startsWith('/discover/');
+    var isEn = location.pathname === '/en' || location.pathname.startsWith('/en/');
+    var base = isEn ? '/en' : '';
+    var isDisc = location.pathname === base + '/discover' || location.pathname.startsWith(base + '/discover/');
     var disc = $('.discover-btn');
     if (disc) {
       var dkey = isDisc ? 'nav.closeDiscover' : 'nav.discover';
@@ -1905,7 +1925,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       disc.setAttribute('data-i18n-title', dkey);
       disc.setAttribute('aria-label', t(dkey));
       disc.setAttribute('title', t(dkey));
-      disc.setAttribute('href', isDisc ? '/' : '/discover');
+      disc.setAttribute('href', isDisc ? (isEn ? '/en/' : '/') : base + '/discover');
       if (isDisc) disc.setAttribute('aria-current', 'page');
       else disc.removeAttribute('aria-current');
     }
@@ -1916,10 +1936,10 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
         var back = $('.back', bar);
         if (back && nextHeader.back) {
           back.hidden = nextHeader.back.hidden;
-          var href = nextHeader.back.href || '/';
+          var href = nextHeader.back.href || (isEn ? '/en/' : '/');
           back.setAttribute('href', href);
           var bkey = '';
-          if (!back.hidden) bkey = href === '/' ? 'nav.backHome' : href === '/posts' ? 'nav.backPosts' : '';
+          if (!back.hidden) bkey = href === base + '/' || (isEn && href === '/en/') ? 'nav.backHome' : href === base + '/posts' ? 'nav.backPosts' : '';
           if (bkey) {
             back.setAttribute('data-i18n-aria', bkey);
             back.setAttribute('data-i18n-title', bkey);
@@ -1938,17 +1958,17 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     }
   }
   function restoreRoot() {
-    var t = '', p = '', lang = '';
+    var t = '', p = '';
     try {
       t = localStorage.getItem('cba-theme') || '';
       p = localStorage.getItem('cba-palette') || '';
-      lang = localStorage.getItem('cba-lang') || '';
     } catch (e) {}
     if (t !== 'light' && t !== 'dark') {
       t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     }
     if (PALETTES.indexOf(p) < 0) p = paletteName();
-    if (lang !== 'en' && lang !== 'zh') lang = root.dataset.lang === 'en' ? 'en' : 'zh';
+    var lang = location.pathname === '/en' || location.pathname.startsWith('/en/') ? 'en' : 'zh';
+    root.dataset.locale = lang;
     root.dataset.lang = lang;
     applyPalette(p, false);
     applyTheme(t, false);

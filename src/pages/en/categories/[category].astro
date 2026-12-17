@@ -1,0 +1,25 @@
+---
+import CategoryPage from '../../../components/pages/CategoryPage.astro';
+import { allPosts, categoryCounts, CATEGORIES, type Post } from '../../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await allPosts('en');
+  const counts = categoryCounts(posts);
+  return CATEGORIES.map((category) => ({
+    params: { category },
+    props: {
+      category,
+      list: posts.filter((p) => p.data.category === category),
+      counts,
+    },
+  }));
+}
+
+const { category, list, counts } = Astro.props as {
+  category: string;
+  list: Post[];
+  counts: [string, number][];
+};
+---
+
+<CategoryPage category={category} list={list} counts={counts} locale="en" />

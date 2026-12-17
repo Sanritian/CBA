@@ -202,9 +202,11 @@ npm run dev
 | 文章 | `.md` | 富文本 / 源码双模式 |
 | MDX 文章 | `.mdx` | 源码模式，保留 `<BiliVideo>` 与 `import` |
 
-两个集合的字段与 `src/content.config.ts` 对齐：标题、摘要、日期、分类、标签、首页精选、草稿、首页短引言、正文。
+两个集合的字段与 `src/content.config.ts` 对齐：标题、摘要、日期、分类、标签、首页精选、草稿、正文。
 
-- 图片上传到 `public/images/`，正文引用路径为 `/images/文件名`
+- 内容支持中 / 英双语：中文是默认语言，文件为 `slug.md` / `slug.mdx`；英文译文保存为 `slug.en.md` / `slug.en.mdx`。Sveltia 已配置 `i18n` 多语言和 AI 翻译入口，在编辑器的英文语言栏点击翻译即可（模型 API Key 在后台「设置 → AI」里由用户自己填写）
+- 没有英文译文的文章在 `/en/...` 页面会自动回退显示中文原文
+- 图片上传到 `public/images/`，正文引用路径为 `/images/文件名`，文件名自动按「日期 + 短 UUID」生成
 - 修改 slug 不会写入 Astro 未定义的 `aliases` 字段（`aliases_field: false`）
 - `config.yml` 里的键名（`backend`、`collections`、`fields`、`widget`）必须保持英文
 
@@ -309,7 +311,7 @@ OG 图版式由 `src/lib/og.ts` 控制，本机需要有中文字体（Noto Sans
 | 靛蓝 | `indigo` |
 | 玫瑰 | `rose` |
 
-界面支持中 / 英双语，通过发现页「06 偏好 → 语言」切换，存入 `cba-lang`。字典在 `src/scripts/i18n.js`，使用 `data-i18n` / `data-i18n-aria` / `data-i18n-title` / `data-i18n-placeholder` / `data-i18n-cat` 与 `data-i18n-vars` 切换文案，兼容 `<ClientRouter />`。文章正文保持原语言，界面、首页、发现、归档、分类、标签、搜索、文章页控件和 BiliURL 宣传页均已翻译。
+界面支持中 / 英双语，通过发现页「06 偏好 → 语言」切换：中文在根路径，英文在 `/en/...` 路径下（例如 `/en/posts`、`/en/discover`、`/en/rss.xml`）。字典在 `src/scripts/i18n.js`，使用 `data-i18n` / `data-i18n-aria` / `data-i18n-title` / `data-i18n-placeholder` / `data-i18n-cat` 与 `data-i18n-vars` 切换文案，兼容 `<ClientRouter />`。文章内容也支持中 / 英双语，缺少译文时回退中文原文；界面、首页、发现、归档、分类、标签、搜索、文章页控件和 BiliURL 宣传页均已翻译。
 
 ## 部署
 

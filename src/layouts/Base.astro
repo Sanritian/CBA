@@ -5,6 +5,7 @@ import '../styles/music.css';
 import Header from '../components/Header.astro';
 import Intro from '../components/Intro.astro';
 import { SITE } from '../lib/site';
+import { localePath, type Locale } from '../lib/locale';
 import { ArrowUp, X, AudioLines, Play, Pause, SkipBack, SkipForward, ListMusic } from '@lucide/astro';
 import { TRACKS, METING_URL } from '../lib/music';
 import { ClientRouter } from 'astro:transitions';
@@ -31,6 +32,8 @@ interface Props {
   /** 分类页等动态标题里的分类名，运行时翻译 */
   titleCat?: string;
   article?: { published: string; section?: string; tags?: string[] };
+  /** 页面内容语言，默认中文 */
+  locale?: Locale;
 }
 
 const {
@@ -48,9 +51,12 @@ const {
   titleKey,
   titleVars,
   titleCat,
+  locale = 'zh',
 } = Astro.props;
 
-const fullTitle = title ? `${title} · ${SITE.name}` : SITE.title;
+const htmlLang = locale === 'en' ? 'en' : 'zh-CN';
+const defaultTitle = locale === 'en' ? 'CBA.LI — Notes on Design & Engineering' : SITE.title;
+const fullTitle = title ? `${title} · ${SITE.name}` : defaultTitle;
 const siteUrl = Astro.site ?? new URL('https://cba.li');
 const canonical = new URL(Astro.url.pathname, siteUrl);
 const ogImage = new URL(image ?? '/og-default.png', siteUrl);
@@ -69,13 +75,13 @@ const defaultLd = {
   alternateName: SITE.name,
   url: siteUrl.href,
   description,
-  inLanguage: 'zh-CN',
+  inLanguage: htmlLang,
   author: { '@type': 'Person', name: SITE.author },
   potentialAction: {
     '@type': 'SearchAction',
     target: {
       '@type': 'EntryPoint',
-      urlTemplate: new URL('/search?q={search_term_string}', siteUrl).href,
+      urlTemplate: new URL(`${localePath(locale, '/search')}?q={search_term_string}`, siteUrl).href,
     },
     'query-input': 'required name=search_term_string',
   },
@@ -84,10 +90,11 @@ const ld = jsonLd ?? defaultLd;
 ---
 <!doctype html>
 <html
-  lang="zh-CN"
+  lang={htmlLang}
   data-intro={intro ? '1' : '0'}
   data-palette="teal"
-  data-lang="zh"
+  data-lang={locale}
+  data-locale={locale}
   data-title-key={titleKey}
   data-title-vars={titleVars ? JSON.stringify(titleVars) : undefined}
   data-title-cat={titleCat}
@@ -103,7 +110,7 @@ const ld = jsonLd ?? defaultLd;
     <meta name="color-scheme" content="dark light" />
     {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} RSS`} href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} RSS`} href={localePath(locale, '/rss.xml')} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -117,7 +124,7 @@ const ld = jsonLd ?? defaultLd;
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={fullTitle} />
-    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:locale" content={locale === 'en' ? 'en_US' : SITE.locale} />
     {article && <meta property="article:published_time" content={article.published} />}
     {article?.section && <meta property="article:section" content={article.section} />}
     {article?.tags?.map((tag) => <meta property="article:tag" content={tag} />)}
@@ -159,11 +166,7 @@ const ld = jsonLd ?? defaultLd;
         if (!PAL_BG[pal]) pal = 'teal';
         r.dataset.theme = theme;
         r.dataset.palette = pal;
-        var lang = 'zh';
-        try {
-          lang = localStorage.getItem('cba-lang') || 'zh';
-        } catch (e) {}
-        if (lang !== 'en') lang = 'zh';
+        var lang = r.dataset.locale === 'en' ? 'en' : 'zh';
         r.dataset.lang = lang;
         r.lang = lang === 'en' ? 'en' : 'zh-CN';
         if (lang === 'en') r.classList.add('i18n-wait');
@@ -183,7 +186,7 @@ const ld = jsonLd ?? defaultLd;
     <a class="skip" href="#main" data-i18n="a11y.skip">跳到正文</a>
     {intro && <Intro />}
     <canvas class="orb" aria-hidden="true" transition:persist="site-orb"></canvas>
-    <Header back={back} />
+    <Header back={back} locale={locale} />
     <button class="b top-btn" type="button" data-to-top aria-label="返回顶部" title="返回顶部" data-i18n-aria="nav.top" data-i18n-title="nav.top" transition:persist="site-top">
       <ArrowUp size={16} stroke-width={1.5} />
     </button>

@@ -1,10 +1,15 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
-import { allPosts, fmtDate, readingTime, tint } from '../../lib/posts';
+import { allPosts, fmtDate, readingTime, tint, postSlug } from '../../lib/posts';
 import { renderOg } from '../../lib/og';
 
 export const getStaticPaths = (async () => {
-  const posts = await allPosts();
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+  const [zhPosts, enPosts] = await Promise.all([allPosts('zh'), allPosts('en')]);
+  const posts = new Map<string, (typeof zhPosts)[number]>();
+  for (const post of [...zhPosts, ...enPosts]) {
+    const slug = postSlug(post);
+    if (!posts.has(slug)) posts.set(slug, post);
+  }
+  return [...posts.entries()].map(([slug, post]) => ({ params: { slug }, props: { post } }));
 }) satisfies GetStaticPaths;
 
 export const GET: APIRoute = async ({ props }) => {

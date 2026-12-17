@@ -166,9 +166,16 @@ import { t, catLabel } from './i18n.js';
         })
         .then(function (res) {
           if (my !== seq) return;
-          var total = res.results.length;
+          var isEn = location.pathname === '/en' || location.pathname.startsWith('/en/');
           return Promise.all(res.results.slice(0, 20).map(function (r) { return r.data(); })).then(function (rows) {
             if (my !== seq) return;
+            // 中英文页面共用一份索引，按当前路径过滤掉另一种语言的结果
+            rows = rows.filter(function (d) {
+              var path = new URL(d.url, location.origin).pathname;
+              var dEn = path === '/en' || path.startsWith('/en/');
+              return dEn === isEn;
+            });
+            var total = rows.length;
             if (!rows.length) {
               meta.textContent = t('search.resultsZero');
               showEmpty(q);

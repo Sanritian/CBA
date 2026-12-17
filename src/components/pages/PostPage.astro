@@ -1,0 +1,239 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/post.css';
+import '../../styles/artalk.css';
+import { render } from 'astro:content';
+import { allPosts, fmtDate, readingTime, tint, postSlug, type Post } from '../../lib/posts';
+import { SITE } from '../../lib/site';
+import { localePath, type Locale } from '../../lib/locale';
+import { List, ArrowLeft, ArrowRight, MessageCircle, Share2, Link } from '@lucide/astro';
+
+interface Props {
+  post: Post;
+  locale?: Locale;
+}
+const { post, locale = 'zh' } = Astro.props;
+const slug = postSlug(post);
+const { Content, headings } = await render(post);
+
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const posts = await allPosts(locale);
+const i = posts.findIndex((p) => postSlug(p) === slug);
+const prev = i > 0 ? posts[i - 1] : null;
+const next = i < posts.length - 1 ? posts[i + 1] : null;
+const chars = (post.body || '').replace(/\s/g, '').length;
+
+// 相关文章：标签重合优先，同分类其次，最后按日期
+const related = posts
+  .filter((p) => postSlug(p) !== slug)
+  .map((p) => ({
+    p,
+    score:
+      p.data.tags.filter((t) => post.data.tags.includes(t)).length * 2 +
+      (p.data.category === post.data.category ? 1 : 0),
+  }))
+  .filter((x) => x.score > 0)
+  .sort((a, b) => b.score - a.score || b.p.data.date.valueOf() - a.p.data.date.valueOf())
+  .slice(0, 3)
+  .map((x) => x.p);
+for (const p of posts) {
+  if (related.length >= 3) break;
+  if (postSlug(p) !== slug && !related.includes(p)) related.push(p);
+}
+
+const canonical = new URL(Astro.url.pathname, Astro.site ?? new URL('https://cba.li')).href;
+const weibo = `https://service.weibo.com/share/share.php?url=${encodeURIComponent(canonical)}&title=${encodeURIComponent(post.data.title)}`;
+const x = `https://twitter.com/intent/tweet?url=${encodeURIComponent(canonical)}&text=${encodeURIComponent(post.data.title)}`;
+const ogImage = new URL(`/og/${slug}.png`, Astro.site ?? new URL('https://cba.li')).href;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.date.toISOString(),
+  dateModified: post.data.date.toISOString(),
+  inLanguage: locale === 'en' ? 'en' : 'zh-CN',
+  author: { '@type': 'Person', name: SITE.author },
+  publisher: { '@type': 'Organization', name: SITE.label },
+  mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+  image: [ogImage],
+  keywords: post.data.tags.join(', '),
+  articleSection: post.data.category,
+  wordCount: chars,
+};
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  back={{ href: localePath(locale, '/posts'), label: locale === 'en' ? 'All Posts' : '全部文章' }}
+  bodyClass="page-post"
+  type="article"
+  image={`/og/${slug}.png`}
+  locale={locale}
+  jsonLd={jsonLd}
+  article={{
+    published: post.data.date.toISOString(),
+    section: post.data.category,
+    tags: post.data.tags,
+  }}
+>
+  {toc.length > 0 && (
+    <button
+      class="toc-btn b"
+      type="button"
+      data-toc-toggle
+      aria-controls="toc"
+      aria-expanded="false"
+      aria-label="打开文章目录"
+      title="文章目录"
+      data-i18n-aria="toc.openArticleAria"
+      data-i18n-title="toc.articleTitle"
+    >
+      <List size={16} stroke-width={1.5} />
+    </button>
+  )}
+
+  <main id="main">
+    <div class="toc-backdrop" data-toc-close hidden></div>
+    <article>
+      <header class="a-hero">
+        <div class="a-hero-in">
+          <p class="label a-kicker">
+            <b data-pagefind-meta="category" data-i18n-cat={post.data.category}>{post.data.category}</b>
+            <span data-pagefind-meta={`tags:${post.data.tags.join(' ')}`}>
+              {post.data.tags.slice(0, 2).map((t) => `#${t}`).join(' ')}
+            </span>
+          </p>
+          <h1 class="a-title" data-pagefind-meta="title">{post.data.title}</h1>
+
+          <div class="a-meta">
+            <span data-pagefind-meta="date"><b>{fmtDate(post.data.date)}</b></span>
+            <span data-i18n="unit.approxMinutes" data-i18n-vars={JSON.stringify({ n: readingTime(post.body) })}>约 {readingTime(post.body)} 分钟</span>
+            <span data-i18n="unit.chars" data-i18n-vars={JSON.stringify({ n: chars })}>{chars} 字</span>
+            <span data-i18n="site.author">{SITE.author}</span>
+          </div>
+
+          <div
+            class="a-orb"
+            data-orb="blob"
+            data-orb-color="teal"
+            data-orb-scale=".26"
+            aria-hidden="true"
+          >
+          </div>
+        </div>
+      </header>
+
+      <div class="a-wrap g12">
+        <aside class="toc" id="toc" aria-label="目录" data-i18n-aria="toc.aria" data-pagefind-ignore>
+          <p class="toc-h" data-i18n="toc.count" data-i18n-vars={JSON.stringify({ n: toc.length })}>目录 / {toc.length}</p>
+          <ol>
+            {toc.map((h, n) => (
+              <li class:list={[{ 'toc-3': h.depth === 3 }]}>
+                <a href={`#${h.slug}`}>
+                  <b>{String(n + 1).padStart(2, '0')}</b>
+                  <span>{h.text}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </aside>
+
+        <div class="prose" data-pagefind-body>
+          <Content />
+        </div>
+
+      </div>
+    </article>
+
+    <footer class="a-foot" data-pagefind-ignore>
+      <div class="g12">
+        <div class="a-tags">
+          {post.data.tags.map((t) => (
+            <a class="b chip" href={localePath(locale, `/tags/${encodeURIComponent(t)}`)}>#{t}</a>
+          ))}
+        </div>
+
+        <div class="a-share">
+          <span class="mono" data-i18n="post.share">分享</span>
+          <a class="b chip" href={weibo} target="_blank" rel="noopener noreferrer" aria-label="分享到微博" title="分享到微博" data-i18n-aria="post.shareWeibo" data-i18n-title="post.shareWeibo">
+            <MessageCircle size={16} stroke-width={1.5} />
+          </a>
+          <a class="b chip" href={x} target="_blank" rel="noopener noreferrer" aria-label="分享到 X" title="分享到 X" data-i18n-aria="post.shareX" data-i18n-title="post.shareX">
+            <Share2 size={16} stroke-width={1.5} />
+          </a>
+          <button class="b chip" type="button" data-share-copy aria-label="复制本文链接" title="复制链接" data-i18n-aria="post.copyLink" data-i18n-title="post.copyTitle">
+            <Link size={16} stroke-width={1.5} />
+          </button>
+        </div>
+      </div>
+
+      <nav class="pn" aria-label="上下篇" data-i18n-aria="post.pnAria">
+        {prev ? (
+          <a class="b pn-prev" href={localePath(locale, `/posts/${postSlug(prev)}`)}>
+            <span class="mono"><ArrowLeft size={16} stroke-width={1.5} /><span data-i18n="post.prev">上一篇</span></span>
+            <strong>{prev.data.title}</strong>
+          </a>
+        ) : (
+          <span class="b pn-prev pn-none">
+            <span class="mono"><ArrowLeft size={16} stroke-width={1.5} /><span data-i18n="post.prev">上一篇</span></span>
+            <strong data-i18n="post.first">这是最早的一篇</strong>
+          </span>
+        )}
+        {next ? (
+          <a class="b pn-next" href={localePath(locale, `/posts/${postSlug(next)}`)}>
+            <span class="mono"><span data-i18n="post.next">下一篇</span><ArrowRight size={16} stroke-width={1.5} /></span>
+            <strong>{next.data.title}</strong>
+          </a>
+        ) : (
+          <span class="b pn-next pn-none">
+            <span class="mono"><span data-i18n="post.next">下一篇</span><ArrowRight size={16} stroke-width={1.5} /></span>
+            <strong data-i18n="post.latest">这是最新的一篇</strong>
+          </span>
+        )}
+      </nav>
+    </footer>
+
+    {related.length > 0 && (
+      <section class="rel g12" aria-labelledby="rel-h" data-pagefind-ignore>
+        <div class="rel-h">
+          <h2 id="rel-h" class="mono" data-i18n="post.related">继续读</h2>
+          <span class="mono" data-i18n="unit.posts" data-i18n-vars={JSON.stringify({ n: related.length })}>{related.length} 篇</span>
+        </div>
+        <div class="rel-grid">
+          {related.map((p) => (
+            <a class="b rel-card" href={localePath(locale, `/posts/${postSlug(p)}`)} style={`--rt:${tint(p.data.category)}`}>
+              <span class="rc-meta"><i></i><span data-i18n-cat={p.data.category}>{p.data.category}</span> · {fmtDate(p.data.date)}</span>
+              <strong>{p.data.title}</strong>
+              <p>{p.data.description}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="comments" id="comments" aria-labelledby="comments-h" data-pagefind-ignore>
+      <div class="g12">
+        <div class="c-head">
+          <p class="label" id="comments-h"><b data-artalk-count>0</b><span data-i18n="post.comments">评论</span></p>
+          <p class="mono">Artalk</p>
+        </div>
+        <div
+          class="artalk-host"
+          data-artalk
+          data-page-key={Astro.url.pathname}
+          data-page-title={post.data.title}
+        ></div>
+      </div>
+    </section>
+
+    <div class="foot" style="padding: var(--u) 0 calc(var(--u) * 2)" data-pagefind-ignore>
+      <p class="b" style="grid-column:1 / span 3"><span>© <span data-year>2026</span> CBA.LI</span></p>
+      <a class="b" href={localePath(locale, '/posts')} style="grid-column:4 / span 2" data-i18n="nav.archive">归档</a>
+      <a class="b" href={localePath(locale, '/')} style="grid-column:6 / span 2" data-i18n="nav.home">首页</a>
+    </div>
+
+  </main>
+</Base>

@@ -1,0 +1,167 @@
+/**
+ * Cloudflare Workers AI 代理，供 Sveltia CMS 的 customendpoint AI 提供商调用。
+ *
+ * 路由：POST /v1/chat/completions
+ * 使用 Workers AI binding（wrangler.jsonc 里的 AI），不需要把 Cloudflare API Token 暴露到浏览器。
+ *
+ * 可选环境变量 / Secrets：
+ * - PROXY_TOKEN：设置后，请求必须带 `Authorization: Bearer <PROXY_TOKEN>` 或 `x-api-key`
+ * - ALLOWED_ORIGINS：逗号分隔的允许来源，默认包含 cba.li 和本地开发地址
+ */
+
+const DEFAULT_ORIGINS = [
+  'https://cba.li',
+  'https://www.cba.li',
+  'http://localhost:4321',
+  'http://127.0.0.1:4321',
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+];
+
+function getCorsHeaders(request, env) {
+  const origin = request.headers.get('Origin') || '';
+  const configured = (env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const allowed = configured.length ? configured : DEFAULT_ORIGINS;
+  const allowOrigin = allowed.includes(origin) ? origin : '';
+  const headers = {
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'authorization, content-type, x-api-key',
+    'Access-Control-Max-Age': '86400',
+    Vary: 'Origin',
+  };
+  if (allowOrigin) headers['Access-Control-Allow-Origin'] = allowOrigin;
+  return headers;
+}
+
+function json(data, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      ...extraHeaders,
+    },
+  });
+}
+
+function extractText(result) {
+  if (typeof result === 'string') return result;
+  if (typeof result?.response === 'string') return result.response;
+  if (typeof result?.result?.response === 'string') return result.result.response;
+  const content = result?.choices?.[0]?.message?.content;
+  if (typeof content === 'string') return content;
+  if (Array.isArray(content)) {
+    return content
+      .map((part) => (typeof part === 'string' ? part : part?.text || ''))
+      .join('');
+  }
+  return '';
+}
+
+function hasValidToken(request, env) {
+  if (!env.PROXY_TOKEN) return true;
+  const auth = request.headers.get('Authorization') || '';
+  const bearer = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+  const key = request.headers.get('x-api-key') || '';
+  return bearer === env.PROXY_TOKEN || key === env.PROXY_TOKEN;
+}
+
+export default {
+  async fetch(request, env) {
+    const cors = getCorsHeaders(request, env);
+
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: cors });
+    }
+
+    if (request.method === 'GET') {
+      return json({ ok: true, service: 'cba-ai-proxy' }, 200, cors);
+    }
+
+    if (request.method !== 'POST') {
+      return json({ error: { message: 'Method not allowed' } }, 405, cors);
+    }
+
+    const url = new URL(request.url);
+    if (!url.pathname.endsWith('/chat/completions')) {
+      return json(
+        { error: { message: 'Not found. Use POST /v1/chat/completions' } },
+        404,
+        cors
+      );
+    }
+
+    if (!hasValidToken(request, env)) {
+      return json({ error: { message: 'Unauthorized' } }, 401, cors);
+    }
+
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return json({ error: { message: 'Invalid JSON body' } }, 400, cors);
+    }
+
+    const model = body?.model;
+    const messages = body?.messages;
+    if (typeof model !== 'string' || !model || !Array.isArray(messages)) {
+      return json(
+        { error: { message: 'model and messages are required' } },
+        400,
+        cors
+      );
+    }
+
+    // 只把 Workers AI 支持的常用参数透传过去，忽略 Sveltia/OpenAI 的附加字段
+    const input = { messages };
+    for (const key of [
+      'temperature',
+      'top_p',
+      'max_tokens',
+      'max_completion_tokens',
+      'reasoning_effort',
+      'response_format',
+    ]) {
+      if (body[key] !== undefined) input[key] = body[key];
+    }
+
+    try {
+      const result = await env.AI.run(model, input);
+      const text = extractText(result);
+      if (!text) {
+        return json(
+          { error: { message: 'Workers AI returned an empty response', raw: result } },
+          502,
+          cors
+        );
+      }
+
+      return json(
+        {
+          id: `chatcmpl-${crypto.randomUUID()}`,
+          object: 'chat.completion',
+          created: Math.floor(Date.now() / 1000),
+          model,
+          choices: [
+            {
+              index: 0,
+              message: { role: 'assistant', content: text },
+              finish_reason: 'stop',
+            },
+          ],
+          usage: result?.usage || {},
+        },
+        200,
+        cors
+      );
+    } catch (error) {
+      return json(
+        { error: { message: error?.message || 'Workers AI request failed' } },
+        502,
+        cors
+      );
+    }
+  },
+};

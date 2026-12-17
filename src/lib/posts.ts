@@ -1,6 +1,26 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import type { Locale } from './locale';
 
 export type Post = CollectionEntry<'posts'>;
+
+/** 内容语言：英文文件使用 slug.en.md / slug.en.mdx 后缀 */
+export function postLocale(post: Post): Locale {
+  const filePath = post.filePath ?? '';
+  if (/\.en\.(?:md|mdx)$/i.test(filePath)) return 'en';
+  if (!filePath && post.id.endsWith('.en')) return 'en';
+  return 'zh';
+}
+
+/** 去掉语言后缀的真实 slug，用于 URL 和文件关联 */
+export function postSlug(post: Post): string {
+  const filePath = post.filePath ?? '';
+  if (filePath) {
+    const fileName = filePath.split('/').pop() ?? '';
+    const stripped = fileName.replace(/\.(?:en\.)?(?:md|mdx)$/i, '');
+    if (stripped) return stripped;
+  }
+  return postLocale(post) === 'en' ? post.id.slice(0, -3) : post.id;
+}
 
 /** 全站文章分类 */
 export const CATEGORIES = ['笔记', '资源', '作品'] as const;
@@ -19,10 +39,30 @@ export function bg(cat: string) {
   return (CAT[cat] || CAT['笔记']).bg;
 }
 
-/** 全部已发布文章，按日期倒序 */
-export async function allPosts(): Promise<Post[]> {
-  const list = await getCollection('posts', ({ data }) => !data.draft);
-  return list.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+/**
+ * 指定语言的已发布文章，按日期倒序。
+ * 某篇文章还没有对应语言的译文时，回退使用中文原文。
+ */
+export async function allPosts(locale: Locale = 'zh'): Promise<Post[]> {
+  const list = await getCollection('posts');
+  const groups = new Map<string, { zh?: Post; en?: Post }>();
+
+  for (const post of list) {
+    const slug = postSlug(post);
+    const group = groups.get(slug) ?? {};
+    group[postLocale(post)] = post;
+    groups.set(slug, group);
+  }
+
+  const result: Post[] = [];
+  for (const group of groups.values()) {
+    const localized = group[locale];
+    const fallback = group.zh;
+    const post = localized && !localized.data.draft ? localized : fallback && !fallback.data.draft ? fallback : null;
+    if (post) result.push(post);
+  }
+
+  return result.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
 /** 中文按每分钟约 380 字估算（含标点），代码块不计入 */
