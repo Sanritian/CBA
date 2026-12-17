@@ -786,38 +786,50 @@ html.lines .disc-overlay .b::after {
     transform: none;
   }
 }
+@keyframes cbaPageIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cbaPageOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
-  html[data-page="discover"]::view-transition-old(root) {
-    animation: none;
+  /* 站内换页只做一层很轻的页面过渡，元素级进场动画不重播 */
+  ::view-transition-old(root) {
+    animation: cbaPageOut 0.12s ease both;
   }
-  html[data-page="discover"]::view-transition-new(root) {
-    animation: cbaDiscoverReveal 0.8s var(--ease) both;
+  ::view-transition-new(root) {
+    animation: cbaPageIn 0.24s var(--ease) both;
   }
-  html[data-page="discover"] .disc-sec,
   .disc-overlay.open .disc-sec {
     animation: cbaDiscoverSection 0.75s var(--ease) both;
   }
-  html[data-page="discover"] .disc-sec:nth-child(1),
   .disc-overlay.open .disc-sec:nth-child(1) {
     animation-delay: 0.16s;
   }
-  html[data-page="discover"] .disc-sec:nth-child(2),
   .disc-overlay.open .disc-sec:nth-child(2) {
     animation-delay: 0.22s;
   }
-  html[data-page="discover"] .disc-sec:nth-child(3),
   .disc-overlay.open .disc-sec:nth-child(3) {
     animation-delay: 0.28s;
   }
-  html[data-page="discover"] .disc-sec:nth-child(4),
   .disc-overlay.open .disc-sec:nth-child(4) {
     animation-delay: 0.34s;
   }
-  html[data-page="discover"] .disc-sec:nth-child(5),
   .disc-overlay.open .disc-sec:nth-child(5) {
     animation-delay: 0.4s;
   }
-  html[data-page="discover"] .disc-sec:nth-child(6),
   .disc-overlay.open .disc-sec:nth-child(6) {
     animation-delay: 0.46s;
   }

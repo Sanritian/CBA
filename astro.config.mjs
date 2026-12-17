@@ -44,7 +44,11 @@ function adminDevRoute() {
 export default defineConfig({
   site: 'https://cba.li',
   integrations: [mdx()],
-  vite: { plugins: [adminDevRoute()] },
+  vite: {
+    plugins: [adminDevRoute()],
+    // 全站只产出一份 CSS，ClientRouter 换页时不用再等待新的样式文件
+    build: { cssCodeSplit: false },
+  },
   markdown: {
     rehypePlugins: [rehypePagefindIgnore],
     shikiConfig: {

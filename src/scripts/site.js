@@ -189,21 +189,77 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
   }
 
   var prefetchedPages = {};
+  var pageHtmlCache = {};
+  var pagePrefetching = {};
+  var nativeFetch = window.fetch ? window.fetch.bind(window) : null;
+
+  function pageCacheKey(url) {
+    return url.origin + url.pathname + url.search;
+  }
+
+  function htmlResponse(html) {
+    return new Response(html, {
+      status: 200,
+      headers: { 'Content-Type': 'text/html; charset=utf-8' },
+    });
+  }
+
+  // 预取页面 HTML 到内存缓存；ClientRouter 的 fetch 命中缓存时直接返回，不再等网络
+  if (nativeFetch) {
+    window.fetch = function (input, init) {
+      try {
+        var method = init && init.method ? String(init.method).toUpperCase() : 'GET';
+        if (method === 'GET') {
+          var raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input && input.url;
+          if (raw) {
+            var url = new URL(raw, location.href);
+            if (url.origin === location.origin) {
+              var key = pageCacheKey(url);
+              var cached = pageHtmlCache[key];
+              if (cached && Date.now() - cached.at < 60000) {
+                return Promise.resolve(htmlResponse(cached.html));
+              }
+              if (pagePrefetching[key]) {
+                return pagePrefetching[key].then(function () {
+                  var fresh = pageHtmlCache[key];
+                  return fresh ? htmlResponse(fresh.html) : nativeFetch(input, init);
+                });
+              }
+            }
+          }
+        }
+      } catch (e) {}
+      return nativeFetch(input, init);
+    };
+  }
 
   function prefetchPage(href) {
-    if (!href) return;
+    if (!href || !nativeFetch) return;
     try {
       var url = new URL(href, location.href);
       if (url.origin !== location.origin) return;
       if (url.pathname === location.pathname && url.search === location.search) return;
       url.hash = '';
-      var key = url.href;
-      if (prefetchedPages[key]) return;
+      var key = pageCacheKey(url);
+      if (pagePrefetching[key]) return;
+      var existing = pageHtmlCache[key];
+      if (existing && Date.now() - existing.at < 50000) return;
       prefetchedPages[key] = 1;
-      var link = document.createElement('link');
-      link.rel = 'prefetch';
-      link.href = key;
-      document.head.appendChild(link);
+      var req = nativeFetch(key, { headers: { Accept: 'text/html' } })
+        .then(function (res) {
+          var ct = (res.headers.get('content-type') || '').toLowerCase();
+          if (!res.ok || ct.indexOf('text/html') < 0) throw new Error('not html');
+          return res.text();
+        })
+        .then(function (html) {
+          pageHtmlCache[key] = { html: html, at: Date.now() };
+          delete pagePrefetching[key];
+        })
+        .catch(function () {
+          delete prefetchedPages[key];
+          delete pagePrefetching[key];
+        });
+      pagePrefetching[key] = req;
     } catch (e) {}
   }
 
@@ -221,14 +277,29 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     else setTimeout(run, 150);
   }
 
-  document.addEventListener('pointerover', function (e) {
-    var a = e.target && e.target.closest && e.target.closest('a[href]');
-    if (a) prefetchPage(a.href);
-  }, { passive: true });
-  document.addEventListener('focusin', function (e) {
-    var a = e.target && e.target.closest && e.target.closest('a[href]');
-    if (a) prefetchPage(a.href);
-  }, { passive: true });
+  ['pointerover', 'focusin', 'touchstart'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      var a = e.target && e.target.closest && e.target.closest('a[href]');
+      if (a) prefetchPage(a.href);
+    }, { passive: true });
+  });
+
+  var prefetchIO = null;
+  function setupLinkPrefetch() {
+    if (prefetchIO) { prefetchIO.disconnect(); prefetchIO = null; }
+    if (!('IntersectionObserver' in window)) return;
+    if (navigator.connection && (navigator.connection.saveData || /(^|-)2g$/.test(navigator.connection.effectiveType || ''))) return;
+    var links = $$('#page a[href]');
+    if (!links.length) return;
+    prefetchIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        prefetchIO.unobserve(entry.target);
+        prefetchPage(entry.target.href);
+      });
+    }, { rootMargin: '220px 0px' });
+    links.forEach(function (a) { prefetchIO.observe(a); });
+  }
 
   function openDiscoverOverlay() {
     var overlay = getDiscoverOverlay();
@@ -1937,6 +2008,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
 
   function cleanupPage() {
     if (drawIO) { drawIO.disconnect(); drawIO = null; }
+    if (prefetchIO) { prefetchIO.disconnect(); prefetchIO = null; }
     appSeq++;
     if (appAbort) { appAbort.abort(); appAbort = null; }
     if (biliMod) biliMod.cleanupBiliVideos();
@@ -2014,6 +2086,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     if ($('[data-artalk]')) loadArtalk();
     $$('.prose .code').forEach(fitCode);
     if (!instantEnter) initDraw();
+    setupLinkPrefetch();
     update();
     queueSnap();
     if (location.hash) {
