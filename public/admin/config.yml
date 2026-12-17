@@ -76,11 +76,6 @@ collections:
         required: false
         default: false
         hint: 开启后不会出现在任何列表、RSS 和搜索中。
-      - name: lead
-        label: 首页短引言
-        widget: text
-        required: false
-        hint: 可选，用于首页摘录与轮播摘要。
       - name: body
         label: 正文
         widget: markdown
@@ -139,11 +134,6 @@ collections:
         required: false
         default: false
         hint: 开启后不会出现在任何列表、RSS 和搜索中。
-      - name: lead
-        label: 首页短引言
-        widget: text
-        required: false
-        hint: 可选，用于首页摘录与轮播摘要。
       - name: body
         label: 正文（MDX 源码）
         widget: markdown

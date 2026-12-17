@@ -605,9 +605,8 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
         ? t('home.posts.meta', { cat: catLabel(p.cat), date: p.date, min: p.min })
         : p.meta;
     }
-    var t1 = $('[data-p-t1]'), t2 = $('[data-p-t2]');
+    var t1 = $('[data-p-t1]');
     if (t1) t1.textContent = p.t[0];
-    if (t2) t2.textContent = p.t[1] || '';
     var link = $('[data-p-link]');
     if (link) link.href = p.href;
     $$('button', thumbs).forEach(function (b, j) { b.setAttribute('aria-current', String(j === i)); });

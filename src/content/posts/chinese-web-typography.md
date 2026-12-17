@@ -5,7 +5,6 @@ date: 2026-10-08
 category: 资源
 tags: [排版, 中文, CSS]
 featured: true
-lead: 英文排版靠字体本身，中文排版靠你写的每一条 CSS。
 ---
 
 ## 一、字号

@@ -7,10 +7,10 @@ export const SITE = {
   label: 'CBA.LI',
   /** 浏览器标题后缀、OG site_name */
   title: 'CBA.LI — 设计与工程的笔记',
-  description: '关于版式、前端与阅读体验的笔记。一个把内容排上网格的博客。',
+  description: 'Code·Build·Archive',
   author: '林澈',
   email: 'hi@cba.li',
-  github: 'https://github.com/',
+  github: 'https://github.com/Sanritian',
   locale: 'zh_CN',
 };
 

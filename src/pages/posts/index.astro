@@ -31,9 +31,6 @@ const total = posts.length;
         <h1 class="archive-title" style="grid-column:1 / span var(--head)" data-i18n="nav.allPosts">
           全部文章
         </h1>
-        <p class="archive-sub" style="grid-column:1 / span var(--read)" data-i18n="posts.sub">
-          没有订阅按钮的打扰，这里就是全部。按年份分组，点标题进入正文。
-        </p>
         <div class="filters" style="grid-column:1 / -1">
           <a class="b chip on" href="/posts"><span data-i18n="nav.all">全部</span> {total}</a>
           {categories.map(([c, n]) => (

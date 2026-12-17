@@ -12,8 +12,6 @@ const posts = defineCollection({
     /** 首页精选轮播 */
     featured: z.boolean().default(false),
     draft: z.boolean().default(false),
-    /** 首页摘录与轮播摘要用的短引言 */
-    lead: z.string().optional(),
   }),
 });
 

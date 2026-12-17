@@ -22,11 +22,11 @@ for (const p of posts) {
 }
 const carousel = featured.slice(0, 6);
 
-// 摘录：优先用 lead，没有就用 description
+// 摘录：使用文章摘要
 const excerpts = posts
   .slice(0, 6)
   .map((p) => ({
-    text: p.data.lead || p.data.description,
+    text: p.data.description,
     title: p.data.title,
     cat: p.data.category,
     href: `/posts/${p.id}`,
@@ -42,7 +42,7 @@ const json = carousel.map((p, i) => ({
   cat: p.data.category,
   date: fmtDate(p.data.date),
   min: readingTime(p.body),
-  t: [p.data.description, p.data.lead || ''],
+  t: [p.data.description],
   bg: bg(p.data.category),
   href: `/posts/${p.id}`,
 }));
@@ -64,12 +64,10 @@ const json = carousel.map((p, i) => ({
           <span class="mono readout" data-readout aria-hidden="true"></span>
         </div>
 
-        <p class="label h-lab" data-k="tl"><b>01.</b><span data-i18n="home.hero.k1">设计与工程的笔记</span></p>
-        <p class="label h-lab r" data-k="tr"><b>02.</b><span data-i18n="home.hero.k2">杭州 · 不定期更新</span></p>
-        <p class="label h-lab" data-k="bl">
-          <b>03.</b><span>M: <a href={`mailto:${SITE.email}`}>{SITE.email}</a></span>
-        </p>
-        <p class="label h-lab r" data-k="br"><b>04.</b><span data-i18n="home.hero.k4">下一篇正在写</span></p>
+        <p class="label h-lab" data-k="tl"><b>01.</b><span data-i18n="home.hero.k1">Code（代码与逻辑）</span></p>
+        <p class="label h-lab r" data-k="tr"><b>02.</b><span data-i18n="home.hero.k2">Build（构建与创造）</span></p>
+        <p class="label h-lab" data-k="bl"><b>03.</b><span data-i18n="home.hero.k3">Archive（归档与沉淀）</span></p>
+        <p class="label h-lab r" data-k="br"><b>04.</b><span data-i18n="home.hero.k4">Life &amp; Ideas（生活与灵感）</span></p>
 
         <h1 class="hw" data-k="wl"><span data-i18n="home.hero.t1a">把想法</span><span data-i18n="home.hero.t1b">排上网格</span></h1>
         <p class="hw r" data-k="wr"><span data-i18n="home.hero.t2a">让阅读</span><span data-i18n="home.hero.t2b">自带节奏</span></p>
@@ -147,7 +145,6 @@ const json = carousel.map((p, i) => ({
               <span data-p-kind>{json[0].meta}</span>
             </p>
             <p data-p-t1>{json[0].t[0]}</p>
-            <p data-p-t2>{json[0].t[1]}</p>
           </div>
         </div>
 
@@ -277,7 +274,7 @@ const json = carousel.map((p, i) => ({
             <li><a href="/rss.xml">RSS</a></li>
           </ul>
           <div class="b box" data-k="box2" data-snap>
-            <p data-i18n="home.sub.location">杭州，中国</p>
+            <p data-i18n="home.sub.location">湖南·中国</p>
             <p data-i18n="home.sub.reply">回信通常在两天内</p>
             <p class="mono" data-i18n="home.sub.tz">GMT+8 · 不定期更新</p>
           </div>
@@ -312,8 +309,19 @@ const json = carousel.map((p, i) => ({
             <label><span data-i18n="home.form.botcheck">请留空</span><input name="botcheck" tabindex="-1" autocomplete="off" /></label>
           </div>
 
+          <div class="b f" data-name-field>
+            <label for="f-name" data-i18n="home.form.name">01 / 名字（可选）</label>
+            <input
+              id="f-name"
+              name="name"
+              type="text"
+              maxlength="40"
+              autocomplete="nickname"
+              placeholder="怎么称呼你" data-i18n-placeholder="home.form.namePlaceholder"
+            />
+          </div>
           <div class="b f">
-            <label for="f-email" data-i18n="home.form.email">01 / 邮箱</label>
+            <label for="f-email" data-i18n="home.form.email">02 / 邮箱</label>
             <input
               id="f-email"
               name="email"
@@ -324,24 +332,13 @@ const json = carousel.map((p, i) => ({
               placeholder="you@example.com"
             />
           </div>
-          <div class="b f" data-name-field>
-            <label for="f-name" data-i18n="home.form.name">02 / 称呼（可选）</label>
-            <input
-              id="f-name"
-              name="name"
-              type="text"
-              maxlength="40"
-              autocomplete="nickname"
-              placeholder="怎么称呼你" data-i18n-placeholder="home.form.namePlaceholder"
-            />
-          </div>
           <div class="b f msg">
-            <label for="f-message" data-i18n="home.form.message">03 / 想读什么（可选）</label>
+            <label for="f-message" data-i18n="home.form.message">03 / 建议（可选）</label>
             <textarea
               id="f-message"
               name="message"
               maxlength="1000"
-              placeholder="最近在纠结的排版或前端问题" data-i18n-placeholder="home.form.messagePlaceholder"
+              placeholder="你有什么建议或有什么需求？" data-i18n-placeholder="home.form.messagePlaceholder"
             ></textarea>
           </div>
 

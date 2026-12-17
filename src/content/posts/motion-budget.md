@@ -5,7 +5,6 @@ date: 2026-09-21
 category: 笔记
 tags: [动效, 性能, 克制]
 featured: false
-lead: 动效不是免费的。它花掉的是注意力，不是显卡。
 ---
 
 ## 三种动效

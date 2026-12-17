@@ -133,7 +133,6 @@ category: 笔记        # 笔记 | 资源 | 作品
 tags: [网格, 排版]
 featured: true        # 进入首页精选轮播（可选）
 draft: false          # true 则不出现在任何列表（可选）
-lead: 首页摘录与轮播摘要用的短引言（可选）
 ---
 
 正文……
@@ -150,7 +149,6 @@ lead: 首页摘录与轮播摘要用的短引言（可选）
 | `tags` | string[] | 否 | 标签，默认 `[]` |
 | `featured` | boolean | 否 | 首页精选，默认 `false` |
 | `draft` | boolean | 否 | 草稿，默认 `false` |
-| `lead` | string | 否 | 首页摘录 / 轮播短引言 |
 
 约定：
 
