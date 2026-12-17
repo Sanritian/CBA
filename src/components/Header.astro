@@ -7,8 +7,6 @@ interface Props {
   locale?: Locale;
 }
 const { back, locale = 'zh' } = Astro.props;
-const path = Astro.url.pathname;
-const isDiscover = path === '/discover' || path.startsWith('/discover/') || path === '/en/discover' || path.startsWith('/en/discover/');
 const homeHref = localePath(locale, '/');
 const postsHref = localePath(locale, '/posts');
 const backKey = back ? (back.href === homeHref ? 'nav.backHome' : back.href === postsHref ? 'nav.backPosts' : '') : '';
@@ -24,19 +22,17 @@ const backKey = back ? (back.href === homeHref ? 'nav.backHome' : back.href === 
       <span class="logo-badge"><span>BETA</span><span>1.0.0</span></span>
     </span>
   </a>
-  <a
+  <button
     class="b discover-btn"
-    href={localePath(locale, isDiscover ? '/' : '/discover')}
-    aria-label={isDiscover ? '关闭发现' : '发现'}
-    title={isDiscover ? '关闭发现' : '发现'}
-    data-i18n-aria={isDiscover ? 'nav.closeDiscover' : 'nav.discover'}
-    data-i18n-title={isDiscover ? 'nav.closeDiscover' : 'nav.discover'}
-    aria-current={isDiscover ? 'page' : undefined}
-    data-astro-prefetch="hover"
+    type="button"
+    aria-label="发现"
+    title="发现"
+    data-i18n-aria="nav.discover"
+    data-i18n-title="nav.discover"
   >
     <Compass class="i-discover" size={16} stroke-width={1.5} />
     <X class="i-close" size={16} stroke-width={1.5} />
-  </a>
+  </button>
   <a
     class="b back"
     href={back?.href ?? homeHref}

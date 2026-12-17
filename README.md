@@ -311,7 +311,7 @@ OG 图版式由 `src/lib/og.ts` 控制，本机需要有中文字体（Noto Sans
 | 靛蓝 | `indigo` |
 | 玫瑰 | `rose` |
 
-界面支持中 / 英双语，通过发现页「06 偏好 → 语言」切换：中文在根路径，英文在 `/en/...` 路径下（例如 `/en/posts`、`/en/discover`、`/en/rss.xml`）。字典在 `src/scripts/i18n.js`，使用 `data-i18n` / `data-i18n-aria` / `data-i18n-title` / `data-i18n-placeholder` / `data-i18n-cat` 与 `data-i18n-vars` 切换文案，兼容 `<ClientRouter />`。文章内容也支持中 / 英双语，缺少译文时回退中文原文；界面、首页、发现、归档、分类、标签、搜索、文章页控件和 BiliURL 宣传页均已翻译。
+界面支持中 / 英双语，通过发现覆盖层「06 偏好 → 语言」切换：中文在根路径，英文在 `/en/...` 路径下（例如 `/en/posts`、`/en/rss.xml`）。发现页不再单独占用路由，点击顶栏按钮时以覆盖层弹出在当前页面上。字典在 `src/scripts/i18n.js`，使用 `data-i18n` / `data-i18n-aria` / `data-i18n-title` / `data-i18n-placeholder` / `data-i18n-cat` 与 `data-i18n-vars` 切换文案，兼容 `<ClientRouter />`。文章内容也支持中 / 英双语，缺少译文时回退中文原文；界面、首页、发现、归档、分类、标签、搜索、文章页控件和 BiliURL 宣传页均已翻译。
 
 ## 部署
 
@@ -425,7 +425,7 @@ sudo cloudflared service install
 | 颜色 / 字号 / 网格 | `src/styles/base.css` |
 | 首页版式 | `src/styles/home.css` |
 | 文章、归档、搜索排版 | `src/styles/post.css` |
-| 发现页 | `src/styles/discover.css` |
+| 发现覆盖层 | `src/styles/discover.css` |
 | 交互与网格计算 | `src/scripts/site.js` |
 | 搜索页逻辑 | `src/scripts/search.js` |
 | 评论服务地址 / 站点名 | `src/lib/site.ts`（或 `.env` 的 `PUBLIC_ARTALK_*`） |

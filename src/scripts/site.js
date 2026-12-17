@@ -179,7 +179,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
   }
 
 
-  // 发现页：站内打开时作为覆盖层弹出，不切换页面、不重播当前页动画；直接访问 /discover 时仍可关闭返回
+  // 发现页：作为当前页面上的覆盖层弹出，不切换路由、不重播当前页动画
   var discoverBtn = $('.discover-btn');
   var discoverOverlayTimer = null;
   var discoverLastFocus = null;
@@ -187,6 +187,48 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
   function getDiscoverOverlay() {
     return $('#discover-overlay');
   }
+
+  var prefetchedPages = {};
+
+  function prefetchPage(href) {
+    if (!href) return;
+    try {
+      var url = new URL(href, location.href);
+      if (url.origin !== location.origin) return;
+      if (url.pathname === location.pathname && url.search === location.search) return;
+      url.hash = '';
+      var key = url.href;
+      if (prefetchedPages[key]) return;
+      prefetchedPages[key] = 1;
+      var link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.href = key;
+      document.head.appendChild(link);
+    } catch (e) {}
+  }
+
+  function prefetchOverlayArticles(overlay) {
+    if (navigator.connection && (navigator.connection.saveData || /(^|-)2g$/.test(navigator.connection.effectiveType || ''))) return;
+    var links = $$('a[href]', overlay).filter(function (a) {
+      try {
+        return /\/posts\/[^/]+/.test(new URL(a.href, location.href).pathname);
+      } catch (e) {
+        return false;
+      }
+    });
+    var run = function () { links.slice(0, 10).forEach(function (a) { prefetchPage(a.href); }); };
+    if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 400 });
+    else setTimeout(run, 150);
+  }
+
+  document.addEventListener('pointerover', function (e) {
+    var a = e.target && e.target.closest && e.target.closest('a[href]');
+    if (a) prefetchPage(a.href);
+  }, { passive: true });
+  document.addEventListener('focusin', function (e) {
+    var a = e.target && e.target.closest && e.target.closest('a[href]');
+    if (a) prefetchPage(a.href);
+  }, { passive: true });
 
   function openDiscoverOverlay() {
     var overlay = getDiscoverOverlay();
@@ -210,6 +252,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     discLock = null;
     updateDiscover();
     applyHeaderState();
+    prefetchOverlayArticles(overlay);
     var first = $('a, button', overlay);
     if (first && first.focus) {
       try { first.focus({ preventScroll: true }); } catch (e) {}
@@ -255,15 +298,6 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
         e.preventDefault();
         e.stopPropagation();
         closeDiscoverOverlay();
-        return;
-      }
-      if (discoverBtn.getAttribute('aria-current') === 'page') {
-        var state = history.state;
-        if (state && typeof state.index === 'number' && state.index > 0) {
-          e.preventDefault();
-          e.stopPropagation();
-          history.back();
-        }
         return;
       }
       if (!getDiscoverOverlay()) return;
@@ -1943,6 +1977,8 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
 
   function initPage() {
     cleanupPage();
+    root.classList.remove('disc-open');
+    root.style.overflow = '';
     var staleIntro = $('.intro');
     if (staleIntro && !root.classList.contains('js-intro')) staleIntro.remove();
     // 重置页面级引用
@@ -1993,7 +2029,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
 
   window.__cbaSnap = queueSnap;
   function closeOverlays() {
-    closeDiscoverOverlay(true);
+    // 发现覆盖层不提前收起，等新页面 DOM 就绪并切换时再一起替换，避免中间露出底页干等
     if (searchOpen) closeSearch();
     if (tocBox && tocBox.classList.contains('open')) setToc(false);
     closeMusicPanel();
@@ -2022,18 +2058,16 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
   function applyHeaderState() {
     var isEn = location.pathname === '/en' || location.pathname.startsWith('/en/');
     var base = isEn ? '/en' : '';
-    var isDiscPath = location.pathname === base + '/discover' || location.pathname.startsWith(base + '/discover/');
     var overlayOpen = root.classList.contains('disc-open');
-    var isActive = isDiscPath || overlayOpen;
     var disc = $('.discover-btn');
     if (disc) {
-      var dkey = isActive ? 'nav.closeDiscover' : 'nav.discover';
+      var dkey = overlayOpen ? 'nav.closeDiscover' : 'nav.discover';
       disc.setAttribute('data-i18n-aria', dkey);
       disc.setAttribute('data-i18n-title', dkey);
       disc.setAttribute('aria-label', t(dkey));
       disc.setAttribute('title', t(dkey));
-      disc.setAttribute('href', overlayOpen ? location.pathname + location.search : isDiscPath ? (isEn ? '/en/' : '/') : base + '/discover');
-      if (isActive) disc.setAttribute('aria-current', 'page');
+      disc.setAttribute('aria-expanded', String(overlayOpen));
+      if (overlayOpen) disc.setAttribute('aria-current', 'page');
       else disc.removeAttribute('aria-current');
     }
     if (nextHeader) {
