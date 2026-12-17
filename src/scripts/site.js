@@ -1993,7 +1993,8 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     updateYears();
     layout();
     refreshScrollRefs();
-    initReveal();
+    var instantEnter = root.classList.contains('no-enter-anim');
+    if (!instantEnter) initReveal();
     if (home) {
       initHome();
       initSubscribe();
@@ -2012,7 +2013,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     if ($('[data-bili-video]')) loadBiliVideos();
     if ($('[data-artalk]')) loadArtalk();
     $$('.prose .code').forEach(fitCode);
-    initDraw();
+    if (!instantEnter) initDraw();
     update();
     queueSnap();
     if (location.hash) {
@@ -2118,8 +2119,8 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     if (!RM && 'IntersectionObserver' in window) root.classList.add('lines');
   }
   document.addEventListener('astro:after-swap', function () {
-    // 顶栏是持久化元素，换页不再重播它的进场动画；页面内容动画保持正常
-    root.classList.add('header-settled');
+    // 顶栏和页面内容进场动画只在首次打开站点时播放，站内换页不重播
+    root.classList.add('header-settled', 'no-enter-anim');
     restoreRoot();
     applyHeaderState();
   });

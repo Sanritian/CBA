@@ -705,14 +705,27 @@ html.L .prog {
 }
 
 /* 顶栏 / 内容进场动画只在首次打开站点时播放，ClientRouter 换页不重播 */
-html.header-settled .bar .b {
+/* 进场动画只在首次打开站点时播放，ClientRouter 站内换页不重播。
+   音乐面板保留自己的打开动画，不被这里压掉。 */
+html.header-settled .bar .b,
+html.no-enter-anim :is(.b, [data-slide]):not(.top-btn):not(.music-panel) {
   opacity: 1 !important;
   transform: none !important;
   animation: none !important;
 }
-html.header-settled .bar .b::after {
+html.header-settled .bar .b::after,
+html.no-enter-anim .b::after {
   animation: none !important;
   background-size: 100% 1px, 1px 100%, 1px 100%, 100% 1px !important;
+}
+html.no-enter-anim [data-reveal] {
+  clip-path: none !important;
+  transform: none !important;
+  transition: none !important;
+}
+html.no-enter-anim main .frame i {
+  animation: none !important;
+  clip-path: inset(0) !important;
 }
 
 /* ---------- 发现页弹出层：原版 M 菜单式从顶部向下揭开 ---------- */
