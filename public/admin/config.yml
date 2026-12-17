@@ -1,14 +1,13 @@
 # yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
 # Sveltia CMS 配置：与 src/content.config.ts 的文章字段保持一致。
 # 线上使用前请确认 backend.repo 是你的 GitHub 仓库（owner/repo）。
-# 登录方式：可直接用 GitHub Access Token；长期使用建议部署 sveltia-cms-auth（Cloudflare Workers）
-# 并填写下面的 base_url，使用 GitHub OAuth 登录。
+# 登录方式：GitHub OAuth（Cloudflare Worker sveltia-cms-auth）或 GitHub Access Token。
 
 backend:
   name: github
   repo: Sanritian/CBA
   branch: main
-  # base_url: https://sveltia-cms-auth.<your-subdomain>.workers.dev
+  base_url: https://sveltia-cms-auth.sanritian-e06.workers.dev
   commit_messages:
     create: '写文章：{{slug}}'
     update: '更新文章：{{slug}}'
