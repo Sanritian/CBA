@@ -386,7 +386,9 @@ main {
   left: 0;
   right: 0;
   z-index: 25;
-  overflow-x: clip;
+  /* 只裁左右，给顶栏格子的 1px 下边线留出绘制空间（Safari 下 overflow-x: clip 会把下边线一起裁掉） */
+  -webkit-clip-path: inset(-100px 0 -100px 0);
+  clip-path: inset(-100px 0 -100px 0);
   display: grid;
   grid-template-columns: repeat(var(--cols), var(--u));
   grid-template-rows: var(--u);
