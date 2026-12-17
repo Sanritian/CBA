@@ -416,7 +416,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
   var discLinks = [], discSections = [], discLock = null;
   var appAbort = null, appSeq = 0;
   var biliMod = null, biliLoading = null;
-  var artalkMod = null, artalkLoading = null;
+  var artalkMod = null, artalkLoading = null, artalkIO = null;
   var musicMod = null, musicLoading = null, musicPendingToggle = false;
 
   /* ---------------- 网格 ---------------- */
@@ -663,6 +663,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
   }
 
   layout();
+  root.classList.add('layout-ready');
 
   /* ---------------- 开场 ---------------- */
   var intro = $('.intro');
@@ -681,7 +682,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       if (leaving) return;
       leaving = true;
       intro.classList.add('out');
-      setTimeout(done, 1000);
+      setTimeout(done, 650);
     };
     intro.addEventListener('click', leave);
     requestAnimationFrame(function () {
@@ -693,10 +694,10 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
           var r = l.getBoundingClientRect();
           l.style.transform = 'translateX(' + (cx + (i - (letters.length - 1) / 2) * gap - (r.left + r.width / 2)) + 'px)';
         });
-        setTimeout(leave, 1300);
-      }, 900 + letters.length * 70);
+        setTimeout(leave, 420);
+      }, 360 + letters.length * 35);
     });
-    setTimeout(done, 7000);
+    setTimeout(done, 4200);
   } else if (intro) {
     intro.remove();
   }
@@ -1712,7 +1713,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     var ctx = canvas.getContext('2d');
     if (!ctx) return;
     var anchors = $$('main [data-orb]');
-    var N = innerWidth < 700 ? 900 : 1700;
+    var N = innerWidth < 700 ? 280 : innerWidth < 1200 ? 680 : 960;
     var pts = new Float32Array(N * 3), seed = new Float32Array(N);
     for (var i = 0; i < N; i++) {
       var y = 1 - ((i + 0.5) / N) * 2, r = Math.sqrt(1 - y * y), th = i * 2.399963;
@@ -1756,14 +1757,17 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
 
     var cleared = true;
     function size() {
-      // 高分屏上把画布像素比封顶到 1.5：点阵本身很小，再高的倍率只会白烧 GPU
-      dpr = Math.min(devicePixelRatio || 1, 1.5);
+      // 高分屏上把画布像素比封顶：点阵本身很小，再高的倍率只会白烧 GPU
+      dpr = Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.25 : 1.5);
       W = innerWidth; H = innerHeight;
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       cleared = true;
     }
-    function pick() {
+    var lastPick = -1e9;
+    function pick(now) {
+      if (now - lastPick < 160) return;
+      lastPick = now;
       var best = null, bd = Infinity, vc = H / 2;
       for (var k = 0; k < anchors.length; k++) {
         var rc = anchors[k].getBoundingClientRect();
@@ -1780,8 +1784,14 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       tgt.col = themeCol(el.dataset.orbColor);
       tgt.name = el.dataset.orb;
     }
+    var lastFrame = -1e9;
     function draw(t) {
-      pick();
+      if (!RM && t - lastFrame < 32) {
+        requestAnimationFrame(draw);
+        return;
+      }
+      lastFrame = t;
+      pick(t);
       var k = RM ? 1 : 0.12, kc = RM ? 1 : 0.06;
       if (cur.r === 0) { cur.x = tgt.x; cur.y = tgt.y; }
       cur.x += (tgt.x - cur.x) * k; cur.y += (tgt.y - cur.y) * k; cur.r += (tgt.r - cur.r) * k;
@@ -1970,15 +1980,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
         musicPendingToggle = false;
       });
     });
-    // 页面加载完成后的空闲时间预热：提前把音乐模块和歌单拉回来
-    if (!(navigator.connection && navigator.connection.saveData)) {
-      var schedule = function () {
-        if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 1500 });
-        else setTimeout(warm, 800);
-      };
-      if (document.readyState === 'complete') schedule();
-      else window.addEventListener('load', schedule, { once: true });
-    }
+    // 只在用户悬停 / 聚焦 / 点击音乐按钮时再加载音乐模块和封面，避免首屏下载几百 KB 图片
   }
 
   /* ---------------- 进场绘制 / 页面初始化 ---------------- */
@@ -2009,6 +2011,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
   function cleanupPage() {
     if (drawIO) { drawIO.disconnect(); drawIO = null; }
     if (prefetchIO) { prefetchIO.disconnect(); prefetchIO = null; }
+    if (artalkIO) { artalkIO.disconnect(); artalkIO = null; }
     appSeq++;
     if (appAbort) { appAbort.abort(); appAbort = null; }
     if (biliMod) biliMod.cleanupBiliVideos();
@@ -2047,6 +2050,23 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     });
   }
 
+  function scheduleArtalk() {
+    var el = $('[data-artalk]');
+    if (!el) return;
+    if (!('IntersectionObserver' in window)) {
+      loadArtalk();
+      return;
+    }
+    artalkIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        if (artalkIO) { artalkIO.disconnect(); artalkIO = null; }
+        loadArtalk();
+      });
+    }, { rootMargin: '500px 0px' });
+    artalkIO.observe(el);
+  }
+
   function initPage() {
     cleanupPage();
     root.classList.remove('disc-open');
@@ -2064,6 +2084,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     refreshK();
     updateYears();
     layout();
+    root.classList.add('layout-ready');
     refreshScrollRefs();
     var instantEnter = root.classList.contains('no-enter-anim');
     if (!instantEnter) initReveal();
@@ -2083,7 +2104,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     }
     if ($('.app-page')) initApp();
     if ($('[data-bili-video]')) loadBiliVideos();
-    if ($('[data-artalk]')) loadArtalk();
+    if ($('[data-artalk]')) scheduleArtalk();
     $$('.prose .code').forEach(fitCode);
     if (!instantEnter) initDraw();
     setupLinkPrefetch();

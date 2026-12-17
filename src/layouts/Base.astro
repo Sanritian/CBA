@@ -142,6 +142,7 @@ const ld = jsonLd ?? defaultLd;
 
     <!-- 字体本地自托管（public/fonts），不请求 Google Fonts，国内网络下也不会阻塞首屏 -->
     <link rel="preload" href="/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/plex-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
     {metingOrigin && <link rel="preconnect" href={metingOrigin} crossorigin />}
 
     <script is:inline>
@@ -150,6 +151,33 @@ const ld = jsonLd ?? defaultLd;
         var r = document.documentElement;
         var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
         r.classList.add('js', innerWidth > 860 ? 'L' : 'F');
+
+        // 先按最终网格写入 CSS 变量，避免首帧后再由脚本改 --u/--cols 引起大幅 CLS
+        var W0 = r.clientWidth || innerWidth;
+        var H0 = Math.min(innerHeight, screen.height || innerHeight);
+        var flow0 = W0 <= 860;
+        var u0 = flow0 ? 56 : 75;
+        var C0 = Math.max(5, Math.floor((W0 - 2 * (flow0 ? 16 : 45)) / u0));
+        var gut0 = Math.floor((W0 - C0 * u0) / 2);
+        var R0 = Math.max(flow0 ? 11 : 8, Math.floor(H0 / u0));
+        var read0 = Math.min(Math.max(Math.round(660 / u0), 6), Math.max(6, C0 - 6));
+        var head0 = Math.min(C0, read0 + 4);
+        var sfCols0 = flow0 ? C0 : read0 + ((C0 - read0) % 2);
+        if (sfCols0 > C0) sfCols0 = C0;
+        var artCols0 = C0;
+        if (!flow0 && W0 > 989) artCols0 = Math.min(12, Math.max(1, C0 - 4));
+        r.style.setProperty('--u', u0 + 'px');
+        r.style.setProperty('--gut', gut0 + 'px');
+        r.style.setProperty('--cols', C0);
+        r.style.setProperty('--rows', R0);
+        r.style.setProperty('--mt', Math.max(2, Math.floor((R0 - 4) / 2)));
+        r.style.setProperty('--read', read0);
+        r.style.setProperty('--head', head0);
+        r.style.setProperty('--sf-cols', sfCols0);
+        r.style.setProperty('--art-line', artCols0 + 1);
+        r.style.setProperty('--art-w', artCols0 * u0 + 'px');
+        var cornerLine0 = Math.floor((innerHeight - 8) / u0) * u0;
+        r.style.setProperty('--corner-b', Math.max(0, innerHeight - cornerLine0) + 'px');
 
         var theme = '';
         try {
@@ -179,7 +207,8 @@ const ld = jsonLd ?? defaultLd;
         if (tc) tc.setAttribute('content', PAL_BG[pal][theme]);
 
         try {
-          if (r.dataset.intro === '1' && !rm && !sessionStorage.getItem('cba-intro')) {
+          var slowNet = navigator.connection && (navigator.connection.saveData || /(^|-)2g$/.test(navigator.connection.effectiveType || ''));
+          if (r.dataset.intro === '1' && !rm && innerWidth > 860 && !slowNet && !sessionStorage.getItem('cba-intro')) {
             r.classList.add('js-intro');
           }
         } catch (e) {}

@@ -1,8 +1,18 @@
 import Artalk from 'artalk';
-import 'artalk/dist/Artalk.css';
+import artalkCssUrl from 'artalk/dist/Artalk.css?url';
 import { ARTALK } from '../lib/site';
 
 var instance = null;
+var artalkCssLoaded = false;
+
+function ensureArtalkCss() {
+  if (artalkCssLoaded) return;
+  artalkCssLoaded = true;
+  var link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = artalkCssUrl;
+  document.head.appendChild(link);
+}
 var toolbarObserver = null;
 var sizeObserver = null;
 var snapFrame = 0;
@@ -122,6 +132,7 @@ export function initArtalk() {
   var el = document.querySelector('[data-artalk]');
   if (!el || !ARTALK.server) return;
   cleanupArtalk();
+  ensureArtalkCss();
 
   var en = isEn();
   instance = new Artalk({
