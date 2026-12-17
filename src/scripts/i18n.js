@@ -79,7 +79,7 @@ export const MESSAGES = {
     'toc.articleTitle': '文章目录',
 
     // 文档标题
-    'doc.home': 'CBA.LI — 设计与工程的笔记',
+    'doc.home': 'CBA.LI — Code·Build·Archive',
     'doc.discover': '发现 · CBA.LI',
     'doc.posts': '全部文章 · CBA.LI',
     'doc.search': '搜索 · CBA.LI',
@@ -372,7 +372,7 @@ export const MESSAGES = {
     'toc.openArticleAria': 'Open article contents',
     'toc.articleTitle': 'Article contents',
 
-    'doc.home': 'CBA.LI — Notes on Design & Engineering',
+    'doc.home': 'CBA.LI — Code·Build·Archive',
     'doc.discover': 'Discover · CBA.LI',
     'doc.posts': 'All Posts · CBA.LI',
     'doc.search': 'Search · CBA.LI',

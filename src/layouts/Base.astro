@@ -55,7 +55,7 @@ const {
 } = Astro.props;
 
 const htmlLang = locale === 'en' ? 'en' : 'zh-CN';
-const defaultTitle = locale === 'en' ? 'CBA.LI — Notes on Design & Engineering' : SITE.title;
+const defaultTitle = SITE.title;
 const fullTitle = title ? `${title} · ${SITE.name}` : defaultTitle;
 const siteUrl = Astro.site ?? new URL('https://cba.li');
 const canonical = new URL(Astro.url.pathname, siteUrl);

@@ -6,7 +6,7 @@ export const SITE = {
   name: 'CBA.LI',
   label: 'CBA.LI',
   /** 浏览器标题后缀、OG site_name */
-  title: 'CBA.LI — 设计与工程的笔记',
+  title: 'CBA.LI — Code·Build·Archive',
   description: 'Code·Build·Archive',
   author: '林澈',
   email: 'hi@cba.li',
