@@ -179,19 +179,105 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
   }
 
 
-  // 发现页：指南针按钮变为关闭按钮；从站内进入则返回上一页，直接打开时按 href="/" 回落首页
+  // 发现页：站内打开时作为覆盖层弹出，不切换页面、不重播当前页动画；直接访问 /discover 时仍可关闭返回
   var discoverBtn = $('.discover-btn');
+  var discoverOverlayTimer = null;
+  var discoverLastFocus = null;
+
+  function getDiscoverOverlay() {
+    return $('#discover-overlay');
+  }
+
+  function openDiscoverOverlay() {
+    var overlay = getDiscoverOverlay();
+    if (!overlay) return;
+    if (discoverOverlayTimer) {
+      clearTimeout(discoverOverlayTimer);
+      discoverOverlayTimer = null;
+    }
+    discoverLastFocus = document.activeElement;
+    overlay.hidden = false;
+    root.classList.add('disc-open');
+    root.style.overflow = '';
+    layoutDiscover();
+    if (!overlay.dataset.bound) {
+      overlay.dataset.bound = '1';
+      var scroller = $('.disc-overlay-inner', overlay);
+      if (scroller) scroller.addEventListener('scroll', queue, { passive: true });
+    }
+    void overlay.offsetWidth;
+    overlay.classList.add('open');
+    discLock = null;
+    updateDiscover();
+    applyHeaderState();
+    var first = $('a, button', overlay);
+    if (first && first.focus) {
+      try { first.focus({ preventScroll: true }); } catch (e) {}
+    }
+  }
+
+  function closeDiscoverOverlay(immediate) {
+    var overlay = getDiscoverOverlay();
+    if (!overlay) return;
+    if (!overlay.classList.contains('open')) {
+      overlay.hidden = true;
+    } else {
+      overlay.classList.remove('open');
+    }
+    root.classList.remove('disc-open');
+    root.style.overflow = '';
+    applyHeaderState();
+    if (immediate) {
+      overlay.hidden = true;
+      var scroller = $('.disc-overlay-inner', overlay);
+      if (scroller) scroller.scrollTop = 0;
+      return;
+    }
+    if (overlay.classList.contains('open')) return;
+    if (discoverOverlayTimer) clearTimeout(discoverOverlayTimer);
+    discoverOverlayTimer = setTimeout(function () {
+      discoverOverlayTimer = null;
+      if (!overlay.classList.contains('open')) {
+        overlay.hidden = true;
+        var sc = $('.disc-overlay-inner', overlay);
+        if (sc) sc.scrollTop = 0;
+      }
+    }, 820);
+    if (discoverLastFocus && discoverLastFocus.focus) {
+      try { discoverLastFocus.focus({ preventScroll: true }); } catch (e) {}
+    }
+  }
+
   if (discoverBtn) {
     discoverBtn.addEventListener('click', function (e) {
-      if (discoverBtn.getAttribute('aria-current') !== 'page') return;
-      var state = history.state;
-      if (state && typeof state.index === 'number' && state.index > 0) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      if (root.classList.contains('disc-open')) {
         e.preventDefault();
         e.stopPropagation();
-        history.back();
+        closeDiscoverOverlay();
+        return;
       }
+      if (discoverBtn.getAttribute('aria-current') === 'page') {
+        var state = history.state;
+        if (state && typeof state.index === 'number' && state.index > 0) {
+          e.preventDefault();
+          e.stopPropagation();
+          history.back();
+        }
+        return;
+      }
+      if (!getDiscoverOverlay()) return;
+      e.preventDefault();
+      e.stopPropagation();
+      openDiscoverOverlay();
     });
   }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && root.classList.contains('disc-open')) {
+      e.preventDefault();
+      closeDiscoverOverlay();
+    }
+  });
 
   var G = {};
   var K = {};
@@ -853,6 +939,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       return;
     }
     layout();
+    if (root.classList.contains('disc-open')) layoutDiscover();
     if (window.__qGo) window.__qGo(0, true);
     if (tocBox && tocBox.classList.contains('open')) setToc(true);
     else if (innerWidth > 989) setToc(false);
@@ -868,7 +955,8 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
   /* ---------------- 文章：目录高亮 + 移动端目录抽屉 ---------------- */
   function initToc() {
     if (tocIO) { tocIO.disconnect(); tocIO = null; }
-    tocLinks = $$('.toc a');
+    tocBox = $('.toc:not(.disc-nav)') || $('.toc');
+    tocLinks = tocBox ? $$('a', tocBox) : [];
     if (prose && tocLinks.length) {
       tocLinks[0].classList.add('active');
       var heads = $$('h2, h3', prose);
@@ -885,9 +973,9 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
         heads.forEach(function (h) { tocIO.observe(h); });
       }
     }
-    tocBox = $('.toc');
     tocBtn = $('[data-toc-toggle]');
-    tocBackdrop = $('.toc-backdrop');
+    var backdrops = $$('.toc-backdrop');
+    tocBackdrop = backdrops.filter(function (el) { return !el.closest('.disc-overlay'); })[0] || backdrops[0] || null;
     if (tocBox && tocBtn) {
       tocBtn.addEventListener('click', function () {
         setToc(!tocBox.classList.contains('open'));
@@ -922,19 +1010,24 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
   /* ---------------- 发现页：目录高亮与锚点跳转 ---------------- */
   function updateDiscover() {
     if (!discSections.length) return;
+    var overlay = root.classList.contains('disc-open') ? getDiscoverOverlay() : null;
+    var scroller = overlay && $('.disc-overlay-inner', overlay);
+    var scrollTop = scroller ? scroller.scrollTop : scrollY;
+    var viewH = scroller ? scroller.clientHeight : innerHeight;
+    var scrollH = scroller ? scroller.scrollHeight : root.scrollHeight;
     var id = '';
     if (discLock) {
       id = discLock.slice(1);
     } else {
-      var atBottom = scrollY + innerHeight >= root.scrollHeight - 2;
+      var atBottom = scrollTop + viewH >= scrollH - 2;
       if (atBottom) {
         id = discSections[discSections.length - 1].id;
       } else {
         // 以视口 55% 处为阅读线，取阅读线上方最近的一个分区
-        var line = scrollY + innerHeight * (G.flow ? 0.35 : 0.55);
+        var line = scrollTop + viewH * (G.flow ? 0.35 : 0.55);
         id = discSections[0].id;
         for (var i = 0; i < discSections.length; i++) {
-          var top = discSections[i].getBoundingClientRect().top + scrollY;
+          var top = discSections[i].getBoundingClientRect().top + scrollTop;
           if (top <= line + 1) id = discSections[i].id;
           else break;
         }
@@ -965,7 +1058,9 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
         discLock = '#' + id;
         discLinks.forEach(function (l) { l.classList.toggle('active', l === a); });
         target.scrollIntoView({ behavior: RM ? 'auto' : 'smooth' });
-        history.replaceState(history.state, '', '#' + id);
+        if (!root.classList.contains('disc-open')) {
+          history.replaceState(history.state, '', '#' + id);
+        }
       });
     });
 
@@ -1862,8 +1957,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     updateYears();
     layout();
     refreshScrollRefs();
-    var instantEnter = root.classList.contains('no-enter-anim');
-    if (!instantEnter) initReveal();
+    initReveal();
     if (home) {
       initHome();
       initSubscribe();
@@ -1875,14 +1969,14 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       initImages();
     }
     if ($('.disc-wrap')) {
-      initToc();
+      if (!prose) initToc();
       initDiscover();
     }
     if ($('.app-page')) initApp();
     if ($('[data-bili-video]')) loadBiliVideos();
     if ($('[data-artalk]')) loadArtalk();
     $$('.prose .code').forEach(fitCode);
-    if (!instantEnter) initDraw();
+    initDraw();
     update();
     queueSnap();
     if (location.hash) {
@@ -1899,6 +1993,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
 
   window.__cbaSnap = queueSnap;
   function closeOverlays() {
+    closeDiscoverOverlay(true);
     if (searchOpen) closeSearch();
     if (tocBox && tocBox.classList.contains('open')) setToc(false);
     closeMusicPanel();
@@ -1927,16 +2022,18 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
   function applyHeaderState() {
     var isEn = location.pathname === '/en' || location.pathname.startsWith('/en/');
     var base = isEn ? '/en' : '';
-    var isDisc = location.pathname === base + '/discover' || location.pathname.startsWith(base + '/discover/');
+    var isDiscPath = location.pathname === base + '/discover' || location.pathname.startsWith(base + '/discover/');
+    var overlayOpen = root.classList.contains('disc-open');
+    var isActive = isDiscPath || overlayOpen;
     var disc = $('.discover-btn');
     if (disc) {
-      var dkey = isDisc ? 'nav.closeDiscover' : 'nav.discover';
+      var dkey = isActive ? 'nav.closeDiscover' : 'nav.discover';
       disc.setAttribute('data-i18n-aria', dkey);
       disc.setAttribute('data-i18n-title', dkey);
       disc.setAttribute('aria-label', t(dkey));
       disc.setAttribute('title', t(dkey));
-      disc.setAttribute('href', isDisc ? (isEn ? '/en/' : '/') : base + '/discover');
-      if (isDisc) disc.setAttribute('aria-current', 'page');
+      disc.setAttribute('href', overlayOpen ? location.pathname + location.search : isDiscPath ? (isEn ? '/en/' : '/') : base + '/discover');
+      if (isActive) disc.setAttribute('aria-current', 'page');
       else disc.removeAttribute('aria-current');
     }
     if (nextHeader) {
@@ -1987,8 +2084,8 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     if (!RM && 'IntersectionObserver' in window) root.classList.add('lines');
   }
   document.addEventListener('astro:after-swap', function () {
-    // 进场动画只在首次打开站点时播放，站内换页直接显示内容
-    root.classList.add('header-settled', 'no-enter-anim');
+    // 顶栏是持久化元素，换页不再重播它的进场动画；页面内容动画保持正常
+    root.classList.add('header-settled');
     restoreRoot();
     applyHeaderState();
   });

@@ -1,7 +1,8 @@
 /* ============================================================
    发现页 — 左侧目录 + 右侧内容（列宽由 site.js 的 layoutDiscover 按整格计算）
    ============================================================ */
-.page-discover .disc-wrap {
+.page-discover .disc-wrap,
+.disc-overlay .disc-wrap {
   display: grid;
   margin-left: var(--gut);
   align-items: start;
@@ -17,6 +18,9 @@
 }
 .disc-sec {
   scroll-margin-top: var(--u);
+}
+html.disc-open {
+  overflow: hidden;
 }
 .disc-sec + .disc-sec {
   margin-top: var(--u);

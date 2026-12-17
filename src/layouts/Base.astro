@@ -4,7 +4,9 @@ import '../styles/search.css';
 import '../styles/music.css';
 import Header from '../components/Header.astro';
 import Intro from '../components/Intro.astro';
+import DiscoverBody from '../components/DiscoverBody.astro';
 import { SITE } from '../lib/site';
+import { allPosts, allTags, categoryCounts } from '../lib/posts';
 import { localePath, type Locale } from '../lib/locale';
 import { ArrowUp, X, AudioLines, Play, Pause, SkipBack, SkipForward, ListMusic } from '@lucide/astro';
 import { TRACKS, METING_URL } from '../lib/music';
@@ -56,6 +58,10 @@ const {
 
 const htmlLang = locale === 'en' ? 'en' : 'zh-CN';
 const isDiscoverPage = /^\/(?:en\/)?discover(?:\/|$)/.test(Astro.url.pathname);
+const showDiscoverOverlay = !isDiscoverPage;
+const discPosts = showDiscoverOverlay ? await allPosts(locale) : [];
+const discTags = showDiscoverOverlay ? allTags(discPosts) : [];
+const discCategories = showDiscoverOverlay ? categoryCounts(discPosts) : [];
 const defaultTitle = SITE.title;
 const fullTitle = title ? `${title} · ${SITE.name}` : defaultTitle;
 const siteUrl = Astro.site ?? new URL('https://cba.li');
@@ -315,6 +321,27 @@ const ld = jsonLd ?? defaultLd;
     <div id="page">
       <slot />
     </div>
+    {showDiscoverOverlay && (
+      <div
+        id="discover-overlay"
+        class="disc-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-label="发现"
+        data-i18n-aria="nav.discover"
+        hidden
+      >
+        <div class="disc-overlay-inner">
+          <DiscoverBody
+            locale={locale}
+            posts={discPosts}
+            tags={discTags}
+            categories={discCategories}
+            overlay
+          />
+        </div>
+      </div>
+    )}
     <div class="lightbox" hidden role="dialog" aria-modal="true" aria-label="查看大图" data-i18n-aria="a11y.lightbox" transition:persist="site-lightbox">
       <button class="lb-close" type="button" aria-label="关闭" data-i18n-aria="a11y.close">
         <X size={16} stroke-width={1.5} />
