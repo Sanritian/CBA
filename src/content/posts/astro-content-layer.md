@@ -3,8 +3,12 @@ title: Astro 内容层：从 Markdown 到类型安全
 description: Content Collections 的 glob loader 让「写文章」和「用文章」之间多了一层 schema，拼错字段会在构建时报错，而不是在页面上留一个空白。
 date: 2026-11-12
 category: 笔记
-tags: [Astro, Markdown, TypeScript]
+tags:
+  - Astro
+  - Markdown
+  - TypeScript
 featured: true
+draft: false
 ---
 
 ## 先定 schema，再写第一篇文章
