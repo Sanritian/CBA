@@ -41,7 +41,7 @@ html.L .subscribe {
 html.L .pbar,
 html.L .stats,
 html.L .tools,
-html.L .foot,
+html.L body.home .foot,
 html.L .c-info {
   display: contents;
 }
@@ -138,7 +138,7 @@ html:not(.js) .hero .screen {
 /* ---------- 精选文章 ---------- */
 .p-orb,
 .s-orb,
-.a-orb,
+.about .a-orb,
 .c-orb {
   position: relative;
 }
@@ -729,14 +729,14 @@ html.F .tools {
   grid-template-columns: repeat(var(--cols), var(--u));
   grid-auto-rows: var(--u);
 }
-html.F .foot {
+html.F body.home .foot {
   display: grid;
   grid-template-columns: repeat(var(--cols), var(--u));
   grid-auto-rows: var(--u);
   margin-left: 0;
   width: 100%;
 }
-html.F .foot > * {
+html.F body.home .foot > * {
   grid-column: span 3;
 }
 html.F .st {

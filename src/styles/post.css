@@ -86,7 +86,7 @@
   font-weight: 400;
   color: var(--soft);
 }
-.a-orb {
+.a-hero .a-orb {
   position: absolute;
   right: calc(var(--u) * 0.5);
   top: 50%;
@@ -788,7 +788,7 @@
 
 /* ---------- 窄桌面 / 移动端：目录收进右下角的 1 格按钮 ---------- */
 @media (max-width: 989px) {
-  .a-orb {
+  .a-hero .a-orb {
     display: none;
   }
   .toc {
@@ -952,7 +952,7 @@
   .a-title {
     padding: 10px 0 0;
   }
-  .a-orb {
+  .a-hero .a-orb {
     display: none;
   }
   .prose {
@@ -997,7 +997,8 @@
   .row .r-arrow {
     display: none;
   }
-  .foot {
+  .page-post .foot,
+  .page-archive .foot {
     width: auto;
     margin-left: var(--gut);
     margin-right: var(--gut);
