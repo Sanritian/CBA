@@ -585,8 +585,18 @@ html:not(.js) .hero .screen {
 .c-form {
   position: relative;
   display: grid;
-  grid-auto-rows: var(--u);
+  grid-auto-rows: var(--frow, var(--u));
   align-content: start;
+}
+.c-form.compact .f label {
+  top: 6px;
+  font-size: 10px;
+}
+.c-form.compact .f input,
+.c-form.compact .f textarea {
+  padding: 21px 12px 4px;
+  font-size: 14px;
+  line-height: 1.4;
 }
 .f.msg {
   grid-row: span var(--msg, 2);

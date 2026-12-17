@@ -339,7 +339,9 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
 
       /* 订阅 */
       var A2 = big ? 5 : 4, F = big ? 5 : 4, gap = big ? 1 : 0;
-      var FR = R - 1 - top, keep = FR - cap - 3 >= 2;
+      var FR = R - 1 - top;
+      var minFields = 4 + cap; // 昵称 + 邮箱 + 建议 + 发送按钮（+ Turnstile）
+      var compact = FR < minFields;
       A('c-head', top - 2, 1, top, C + 1);
       A('box1', top, 1, top + 2, 1 + A2); A('box2', Math.max(top + 2, R - 3), 1, R - 1, 1 + A2);
       A('c-orb', top, 1 + A2 + gap, R - 1, C + 1 - F - gap);
@@ -347,10 +349,12 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       A('f-copy', R - 1, 1, R, 4); A('f-priv', R - 1, 4, R, 6);
       A('f-terms', R - 1, 6, R, 8); A('f-credit', R - 1, C - 2, R, C + 1);
       var nameField = $('[data-name-field]');
-      if (nameField) nameField.hidden = !keep;
+      if (nameField) nameField.hidden = false;
       if (form) {
-        form.style.setProperty('--msg', Math.max(1, FR - cap - (keep ? 3 : 2)));
+        form.classList.toggle('compact', compact);
+        form.style.setProperty('--msg', compact ? 1 : Math.max(1, FR - cap - 3));
         form.style.setProperty('--fr', FR);
+        form.style.setProperty('--frow', compact ? (FR * G.u) / minFields + 'px' : '');
       }
     } else {
       /* 窄屏主视觉 */
@@ -370,7 +374,12 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       if (qq) { qq.hidden = false; qq.style.setProperty('--cw', C); }
       var nf = $('[data-name-field]');
       if (nf) nf.hidden = false;
-      if (form) { form.style.setProperty('--msg', 3); form.style.setProperty('--fr', 6 + cap); }
+      if (form) {
+        form.classList.remove('compact');
+        form.style.removeProperty('--frow');
+        form.style.setProperty('--msg', 3);
+        form.style.setProperty('--fr', 6 + cap);
+      }
       $$('[data-rows]').forEach(function (el) {
         el.style.height = (+el.dataset.rows * u + (el.matches('.b, .quotes') ? 1 : 0)) + 'px';
       });
