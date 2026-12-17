@@ -1986,6 +1986,8 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     if (!RM && 'IntersectionObserver' in window) root.classList.add('lines');
   }
   document.addEventListener('astro:after-swap', function () {
+    // 顶栏只保留首次进入站点时的进场动画，站内换页不再重播
+    root.classList.add('header-settled');
     restoreRoot();
     applyHeaderState();
   });
