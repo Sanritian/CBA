@@ -55,6 +55,7 @@ const {
 } = Astro.props;
 
 const htmlLang = locale === 'en' ? 'en' : 'zh-CN';
+const isDiscoverPage = /^\/(?:en\/)?discover(?:\/|$)/.test(Astro.url.pathname);
 const defaultTitle = SITE.title;
 const fullTitle = title ? `${title} · ${SITE.name}` : defaultTitle;
 const siteUrl = Astro.site ?? new URL('https://cba.li');
@@ -95,6 +96,7 @@ const ld = jsonLd ?? defaultLd;
   data-palette="teal"
   data-lang={locale}
   data-locale={locale}
+  data-page={isDiscoverPage ? 'discover' : undefined}
   data-title-key={titleKey}
   data-title-vars={titleVars ? JSON.stringify(titleVars) : undefined}
   data-title-cat={titleCat}

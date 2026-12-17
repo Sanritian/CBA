@@ -32,6 +32,7 @@ const backKey = back ? (back.href === homeHref ? 'nav.backHome' : back.href === 
     data-i18n-aria={isDiscover ? 'nav.closeDiscover' : 'nav.discover'}
     data-i18n-title={isDiscover ? 'nav.closeDiscover' : 'nav.discover'}
     aria-current={isDiscover ? 'page' : undefined}
+    data-astro-prefetch="hover"
   >
     <Compass class="i-discover" size={16} stroke-width={1.5} />
     <X class="i-close" size={16} stroke-width={1.5} />
