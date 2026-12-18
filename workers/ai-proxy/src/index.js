@@ -66,6 +66,23 @@ const MONITOR_TARGETS = {
   '/bili/hp': 'https://bili.cba.li/bilihp',
 };
 
+async function proxyIboxVersion(cors) {
+  try {
+    const upstream = await fetch('https://iboxapi.cc.cd/?format=html', {
+      headers: { Accept: 'text/html', 'User-Agent': 'CBA.LI-Monitor/1.0' },
+      cf: { cacheTtl: 30, cacheEverything: true },
+    });
+    if (!upstream.ok) {
+      return json({ version: null }, 200, { ...cors, 'Cache-Control': 'no-store' });
+    }
+    const html = await upstream.text();
+    const match = html.match(/feed-publication-version[^>]*>\s*v?(\d+)/i);
+    return json({ version: match ? match[1] : null }, 200, { ...cors, 'Cache-Control': 'no-store' });
+  } catch {
+    return json({ version: null }, 200, { ...cors, 'Cache-Control': 'no-store' });
+  }
+}
+
 async function proxyMonitor(target, cors) {
   try {
     const upstream = await fetch(target, {
@@ -113,6 +130,10 @@ export default {
     }
 
     const url = new URL(request.url);
+
+    if (request.method === 'GET' && url.pathname === '/ibox/version') {
+      return proxyIboxVersion(cors);
+    }
 
     if (request.method === 'GET' && MONITOR_TARGETS[url.pathname]) {
       return proxyMonitor(MONITOR_TARGETS[url.pathname], cors);

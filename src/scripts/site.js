@@ -1402,6 +1402,22 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     else setStatus('', t('app.status.idle'));
   }
 
+  function initIboxVersion() {
+    var page = $('.ib-page');
+    if (!page) return;
+    var api = page.dataset.ibVersionApi;
+    if (!api) return;
+    fetch(api, { cache: 'no-store' })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (data) {
+        if (!data || !data.version) return;
+        $$('[data-ib-version]').forEach(function (el) {
+          el.textContent = 'v' + data.version;
+        });
+      })
+      .catch(function () {});
+  }
+
   function initCopyButtons() {
     $$('[data-copy-target]').forEach(function (btn) {
       if (btn.dataset.copyBound) return;
@@ -2617,6 +2633,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     }
     if ($('.app-page')) initApp();
     if ($('.lz-page')) initLzApp();
+    if ($('.ib-page')) initIboxVersion();
     initCopyButtons();
     if ($('[data-status-page]')) initStatus();
     if ($('[data-bili-video]')) loadBiliVideos();
