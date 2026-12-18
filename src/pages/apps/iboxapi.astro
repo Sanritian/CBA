@@ -123,19 +123,25 @@ const jsonLd = {
         <div class="g12">
           <div data-app-span="full">
             <div class="ib-entries">
-              <article class="ib-entry-card ib-entry-sub">
-                <span class="mono">SUBSCRIPTION</span>
-                <div class="ib-sub-row">
-                  <h2 data-i18n="ib.entry.sub">订阅地址</h2>
-                  <div class="ib-copy-row">
-                    <code id="ib-entry-url">{endpoint}</code>
-                    <button class="ib-copy" type="button" data-copy-target="#ib-entry-url" aria-label="复制订阅地址" title="复制订阅地址">
-                      <span class="copy-idle"><Copy size={16} stroke-width={1.5} /></span>
-                      <span class="copy-done"><Check size={16} stroke-width={1.5} /></span>
-                    </button>
+              <div class="ib-sub-band">
+                <div class="ib-sub-side">
+                  <span class="mono">SUBSCRIPTION</span>
+                  <span class="mono">TVBOX / JSON</span>
+                </div>
+                <div class="ib-sub-main">
+                  <div class="ib-sub-row">
+                    <h2 data-i18n="ib.entry.sub">订阅地址</h2>
+                    <div class="ib-copy-row">
+                      <code id="ib-entry-url">{endpoint}</code>
+                      <button class="ib-copy" type="button" data-copy-target="#ib-entry-url" aria-label="复制订阅地址" title="复制订阅地址">
+                        <span class="copy-idle"><Copy size={14} stroke-width={1.5} /></span>
+                        <span class="copy-done"><Check size={14} stroke-width={1.5} /></span>
+                        <span class="ib-copy-text" data-i18n="ib.action.copyShort">复制</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </article>
+              </div>
             </div>
           </div>
         </div>
