@@ -118,8 +118,8 @@ const jsonLd = {
         <div class="g12">
           <div data-app-span="full">
             <div class="ib-entries">
-              <article class="ib-entry-card">
-                <span class="mono">01 / SUBSCRIPTION</span>
+              <article class="ib-entry-card ib-entry-sub">
+                <span class="mono">SUBSCRIPTION</span>
                 <h2 data-i18n="ib.entry.sub">统一订阅地址</h2>
                 <div class="ib-copy-row">
                   <code id="ib-entry-url">{endpoint}</code>
@@ -128,26 +128,21 @@ const jsonLd = {
                     <span class="copy-done"><Check size={16} stroke-width={1.5} /></span>
                   </button>
                 </div>
-                <p data-i18n="ib.entry.subDesc">把地址填进 TVBox 即可读取已发布的订阅，默认返回 JSON；不需要附加 ?format=json。</p>
               </article>
-              <article class="ib-entry-card">
-                <span class="mono">02 / WEB</span>
-                <h2 data-i18n="ib.entry.web">订阅展示页</h2>
-                <a class="ib-link" href={webUrl} target="_blank" rel="noopener noreferrer">
-                  <span>{webUrl}</span>
-                  <ArrowUpRight size={14} stroke-width={1.5} />
+              <div class="ib-entry-side">
+                <a class="ib-entry-link" href={webUrl} target="_blank" rel="noopener noreferrer">
+                  <span class="mono">WEB</span>
+                  <strong data-i18n="ib.entry.web">订阅展示页</strong>
+                  <span class="ib-entry-url">{webUrl}</span>
+                  <ArrowUpRight size={16} stroke-width={1.5} />
                 </a>
-                <p data-i18n="ib.entry.webDesc">浏览器查看当前订阅配置与可下载的软件列表。</p>
-              </article>
-              <article class="ib-entry-card">
-                <span class="mono">03 / ADMIN</span>
-                <h2 data-i18n="ib.entry.admin">管理后台</h2>
-                <a class="ib-link" href={adminUrl} target="_blank" rel="noopener noreferrer">
-                  <span>{adminUrl}</span>
-                  <ArrowUpRight size={14} stroke-width={1.5} />
+                <a class="ib-entry-link" href={adminUrl} target="_blank" rel="noopener noreferrer">
+                  <span class="mono">ADMIN</span>
+                  <strong data-i18n="ib.entry.admin">管理后台</strong>
+                  <span class="ib-entry-url">{adminUrl}</span>
+                  <ArrowUpRight size={16} stroke-width={1.5} />
                 </a>
-                <p data-i18n="ib.entry.adminDesc">管理影视源、直播源、接口源库和软件下载。</p>
-              </article>
+              </div>
             </div>
           </div>
         </div>
@@ -176,59 +171,12 @@ const jsonLd = {
         </div>
       </section>
 
-      <!-- 03 接入 -->
-      <section class="ib-integration" id="api" aria-labelledby="api-h">
-        <div class="g12">
-          <div data-app-span="full">
-            <div class="app-sec-head">
-              <p class="label" id="api-h"><b>03</b><span data-i18n="ib.sec.api">接入</span></p>
-              <p class="mono app-sec-meta">TVBOX / BROWSER / HEALTH</p>
-            </div>
-            <div class="ib-int-grid">
-              <div class="ib-int-code">
-                <div class="ib-card-bar">
-                  <span class="mono">CURL / EXAMPLE</span>
-                  <span class="mono">{endpoint}</span>
-                </div>
-                <pre><code><span class="tok-dim" data-i18n="ib.doc.comment"># 获取 TVBox 订阅 JSON</span>
-curl -i "{endpoint}"
-
-<span class="tok-dim" data-i18n="ib.doc.commentHtml"># 浏览器展示页</span>
-curl -i "{webUrl}"
-
-<span class="tok-dim" data-i18n="ib.doc.commentHealth"># 健康检查</span>
-curl -i "{healthUrl}"
-{`{"status":"ok"}`}</code></pre>
-              </div>
-              <div class="ib-int-list">
-                <div class="ib-int-row">
-                  <b>{endpoint}</b>
-                  <span data-i18n="ib.api.subDesc">TVBox JSON 订阅入口，启用短地址后直接返回 JSON。</span>
-                </div>
-                <div class="ib-int-row">
-                  <b>{webUrl}</b>
-                  <span data-i18n="ib.api.webDesc">在浏览器打开 HTML 订阅展示页。</span>
-                </div>
-                <div class="ib-int-row">
-                  <b>{adminUrl}</b>
-                  <span data-i18n="ib.api.adminDesc">管理员登录入口，单管理员密码认证。</span>
-                </div>
-                <div class="ib-int-row">
-                  <b>{healthUrl}</b>
-                  <span data-i18n="ib.api.healthDesc">返回 {'{"status":"ok"}'}，用于外部探活。</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 04 部署 -->
+      <!-- 03 部署 -->
       <section class="ib-deploy" id="deploy" aria-labelledby="deploy-h">
         <div class="g12">
           <div data-app-span="full">
             <div class="app-sec-head">
-              <p class="label" id="deploy-h"><b>04</b><span data-i18n="ib.sec.deploy">部署</span></p>
+              <p class="label" id="deploy-h"><b>03</b><span data-i18n="ib.sec.deploy">部署</span></p>
               <p class="mono app-sec-meta">SELF-HOSTED / DOCKER</p>
             </div>
             <div class="ib-deploy-grid">
