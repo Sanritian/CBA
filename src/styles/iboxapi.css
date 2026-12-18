@@ -560,11 +560,10 @@
   display: flex;
   align-items: center;
   height: var(--u);
-  margin: 0 -1px -1px 0;
-  padding: 0 18px;
-  border: 1px solid var(--line);
-  border-top: 0;
-  background: var(--bg);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
   font-size: 12px;
   line-height: 1.5;
   color: var(--dim);
@@ -642,8 +641,8 @@
   }
   .ib-note {
     height: auto;
-    min-height: 46px;
-    padding: 10px 12px;
+    min-height: 0;
+    padding: 10px 0 0;
   }
   .ib-int-code pre,
   .ib-deploy-code pre {
