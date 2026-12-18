@@ -66,7 +66,7 @@ const jsonLd = {
             <p class="ib-tagline" data-i18n="ib.tagline">{IBOXAPI.tagline}</p>
             <p class="ib-lead" data-i18n="ib.lead">{IBOXAPI.description}</p>
             <div class="ib-actions">
-              <button class="ib-btn" type="button" data-copy-target="#ib-hero-url">
+              <button class="ib-btn" type="button" data-copy-target="#ib-entry-url">
                 <Copy size={16} stroke-width={1.5} />
                 <span data-i18n="ib.action.copy">复制订阅地址</span>
               </button>
@@ -103,10 +103,6 @@ const jsonLd = {
                   <strong>v{IBOXAPI.version}</strong>
                   <em data-i18n="ib.stat.version">版本</em>
                 </div>
-              </div>
-              <div class="ib-url-line">
-                <span class="mono">URL</span>
-                <code id="ib-hero-url">{endpoint}</code>
               </div>
               <p class="ib-card-note" data-i18n="ib.card.note">浏览器打开自动展示订阅页，TVBox 等客户端读取 JSON 订阅。</p>
             </div>
