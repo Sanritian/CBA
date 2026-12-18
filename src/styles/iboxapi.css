@@ -43,12 +43,7 @@
   letter-spacing: 0.01em;
   color: var(--text);
 }
-.ib-title i {
-  display: inline-block;
-  width: 28px;
-  height: 4px;
-  background: var(--accent);
-}
+
 .ib-tagline {
   display: flex;
   align-items: center;
