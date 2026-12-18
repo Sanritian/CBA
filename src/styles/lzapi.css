@@ -114,6 +114,39 @@
   font-size: 10px;
   letter-spacing: 0.08em;
 }
+.lz-flow-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  height: calc(100% - var(--u) - 1px);
+  padding: 10px 18px;
+  overflow: hidden;
+  font: 10.5px/1.65 var(--mono);
+  color: var(--muted);
+}
+.lz-flow-body p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.lz-tok-gap {
+  margin-top: 6px !important;
+}
+.lz-tok-dim {
+  color: var(--code-ln);
+}
+.lz-tok-teal {
+  color: var(--accent);
+}
+.lz-tok-amber {
+  color: var(--amber);
+}
+.lz-tok-rose {
+  color: var(--rose);
+}
+.lz-tok-soft {
+  color: var(--soft);
+}
 .lz-flow-list {
   display: flex;
   flex-direction: column;
@@ -621,14 +654,12 @@
 
 /* 部署：一条终端式面板 */
 .lz-deploy {
-  margin: var(--u) 0 -1px var(--gut);
-  width: calc(var(--cols) * var(--u) + 1px);
+  margin-top: var(--u);
+}
+.lz-deploy-box {
+  margin: 0 -1px -1px 0;
   border: 1px solid var(--line);
   background: var(--code-bg);
-}
-.lz-deploy > .g12 {
-  margin-left: 0;
-  width: 100%;
 }
 .lz-deploy-rows {
   display: flex;

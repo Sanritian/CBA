@@ -87,30 +87,22 @@ const jsonLd = {
             </div>
           </div>
 
-          <div class="lz-flow" data-app-span="hero-r" aria-label="接口响应示例" data-i18n-aria="lz.heroCardAria">
+          <div class="lz-flow" data-app-span="hero-r" aria-label="接口请求示例" data-i18n-aria="lz.heroCardAria">
             <div class="lz-flow-head">
-              <span class="mono">REQUEST FLOW</span>
-              <span class="mono">JSON / 302</span>
+              <span class="mono">CURL / EXAMPLE</span>
+              <span class="mono">HTTP 200</span>
             </div>
-            <div class="lz-flow-list">
-              <div class="lz-flow-step">
-                <b>01</b>
-                <span>粘贴分享链接 / 提取码</span>
-                <code>lanzouq.com/…</code>
-              </div>
-              <div class="lz-flow-step">
-                <b>02</b>
-                <span>请求解析接口</span>
-                <code>GET /?url=…&amp;pwd=…</code>
-              </div>
-              <div class="lz-flow-step">
-                <b>03</b>
-                <span>拿到直链或下载跳转</span>
-                <code>302 → file</code>
-              </div>
-            </div>
-            <div class="lz-flow-out">
-              <b>200</b> {`{"code":200,"name":"example.zip","downUrl":"https://…"}`}
+            <div class="lz-flow-body">
+              <p><span class="lz-tok-dim">$</span> curl -G "{LZAPI.apiBase}/" \</p>
+              <p>&nbsp;&nbsp;--data-urlencode <span class="lz-tok-amber">"url=https://example.lanzouq.com/example"</span> \</p>
+              <p>&nbsp;&nbsp;--data-urlencode <span class="lz-tok-amber">"pwd=abcd"</span></p>
+              <p class="lz-tok-gap"><span class="lz-tok-rose">HTTP/2 200</span> <span class="lz-tok-dim">application/json</span></p>
+              <p><span class="lz-tok-dim">{</span></p>
+              <p>&nbsp;&nbsp;<span class="lz-tok-teal">"code"</span><span class="lz-tok-dim">:</span> 200,</p>
+              <p>&nbsp;&nbsp;<span class="lz-tok-teal">"name"</span><span class="lz-tok-dim">:</span> "example.zip",</p>
+              <p>&nbsp;&nbsp;<span class="lz-tok-teal">"filesize"</span><span class="lz-tok-dim">:</span> "12 MB",</p>
+              <p>&nbsp;&nbsp;<span class="lz-tok-teal">"downUrl"</span><span class="lz-tok-dim">:</span> <span class="lz-tok-soft">"https://…/example.zip"</span></p>
+              <p><span class="lz-tok-dim">}</span></p>
             </div>
           </div>
         </div>
@@ -318,24 +310,30 @@ HTTP/1.1 <span class="tok-teal">302 Found</span></code></pre>
               <p class="label" id="deploy-h"><b>04</b><span data-i18n="lz.sec.deploy">部署</span></p>
               <p class="mono app-sec-meta">SELF-HOSTED</p>
             </div>
-            <div class="lz-deploy-rows">
-              {deployRows.map((s) => (
-                <div class="lz-deploy-row">
-                  <span class="mono">{s.n}</span>
-                  <span class="lz-deploy-name" data-i18n={s.key}>{s.name}</span>
-                  <code id={s.id}>{s.cmd}</code>
-                  <button
-                    class="lz-copy"
-                    type="button"
-                    data-copy-target={`#${s.id}`}
-                    aria-label="复制命令"
-                    title="复制命令"
-                  >
-                    <span class="copy-idle"><Copy size={16} stroke-width={1.5} /></span>
-                    <span class="copy-done"><Check size={16} stroke-width={1.5} /></span>
-                  </button>
-                </div>
-              ))}
+          </div>
+        </div>
+        <div class="g12">
+          <div data-app-span="full">
+            <div class="lz-deploy-box">
+              <div class="lz-deploy-rows">
+                {deployRows.map((s) => (
+                  <div class="lz-deploy-row">
+                    <span class="mono">{s.n}</span>
+                    <span class="lz-deploy-name" data-i18n={s.key}>{s.name}</span>
+                    <code id={s.id}>{s.cmd}</code>
+                    <button
+                      class="lz-copy"
+                      type="button"
+                      data-copy-target={`#${s.id}`}
+                      aria-label="复制命令"
+                      title="复制命令"
+                    >
+                      <span class="copy-idle"><Copy size={16} stroke-width={1.5} /></span>
+                      <span class="copy-done"><Check size={16} stroke-width={1.5} /></span>
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
