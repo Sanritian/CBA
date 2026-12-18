@@ -39,7 +39,7 @@ export const IBOXAPI = {
   endpoint: 'http://iboxapi.cc.cd:8000',
   webUrl: 'https://iboxapi.cc.cd',
   adminUrl: 'https://iboxapi.cc.cd/admin',
-  healthUrl: 'http://iboxapi.cc.cd/healthz',
+  healthUrl: 'https://iboxapi.cc.cd/healthz',
   tagline: '影视源、直播源与软件下载的统一订阅入口。',
   description:
     '面向个人自托管的影视源管理系统。使用同一套应用管理影视源、直播源和软件下载，并发布 TVBox 订阅配置，支持草稿、发布快照与版本回滚。',
