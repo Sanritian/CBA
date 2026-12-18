@@ -2249,6 +2249,8 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     var activeServerId = null;
     var lastFocus = null;
     var serverMap = {};
+    var siteOverallData = null;
+    var serverStatsData = null;
     var seq = ++statusSeq;
 
     function esc(v) {
@@ -2283,12 +2285,34 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
         '<b>' + p.toFixed(0) + '%</b></div>'
       );
     }
+    function updateOverall() {
+      if (!overallEl) return;
+      var siteDown = false;
+      var siteMaintenance = false;
+      if (siteOverallData) {
+        siteDown = siteOverallData.overall_status === 'down' || (siteOverallData.summary && siteOverallData.summary.down > 0);
+        siteMaintenance = siteOverallData.overall_status === 'maintenance';
+      }
+      var serverDown = false;
+      if (serverStatsData) {
+        serverDown = Number(serverStatsData.offline || 0) > 0;
+      }
+      if (siteDown || serverDown) {
+        overallEl.textContent = t('status.overallDown');
+      } else if (siteMaintenance) {
+        overallEl.textContent = t('status.maintenance');
+      } else if (siteOverallData || serverStatsData) {
+        overallEl.textContent = t('status.overallUp');
+      } else {
+        overallEl.textContent = t('status.overallUnknown');
+      }
+    }
     function renderSites(data) {
       if (!siteHost) return;
+      siteOverallData = data;
       var monitors = Array.isArray(data.monitors) ? data.monitors : [];
       var summary = data.summary || {};
-      var overallUp = data.overall_status === 'up' && !summary.down;
-      if (overallEl) overallEl.textContent = overallUp ? t('status.overallUp') : data.overall_status === 'down' ? t('status.overallDown') : t('status.overallUnknown');
+      updateOverall();
       if (sitesSummaryEl) {
         sitesSummaryEl.textContent = t('status.sitesLine', {
           up: summary.up != null ? summary.up : monitors.filter(function (m) { return m.status === 'up'; }).length,
@@ -2517,6 +2541,12 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       if (!serverHost) return;
       var servers = Array.isArray(data.servers) ? data.servers : [];
       var stats = data.stats || {};
+      var hiddenCount = servers.filter(function (s) { return String(s.is_hidden) === '1'; }).length;
+      var onlineCount = stats.online != null ? stats.online : servers.filter(serverOnline).length;
+      serverStatsData = {
+        offline: stats.offline != null ? stats.offline : Math.max(0, servers.length - hiddenCount - onlineCount),
+      };
+      updateOverall();
       serverMap = {};
       servers.forEach(function (s) { if (s && s.id != null) serverMap[String(s.id)] = s; });
       if (activeServerId && serverMap[activeServerId]) renderDrawer(activeServerId);
