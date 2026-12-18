@@ -494,7 +494,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
   gap: 1px;
-  height: calc(var(--u) * 3 + 1px);
+  height: calc(var(--u) * 4 + 1px);
   margin: 0 -1px -1px 0;
   border: 1px solid var(--line);
   background: var(--line);
