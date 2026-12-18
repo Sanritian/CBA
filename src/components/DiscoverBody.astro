@@ -89,6 +89,10 @@ const CAT_DESC: Record<string, string> = {
             <span class="mono">{categories.length}</span>
           </div>
           <div class="filters disc-cat-grid">
+            <a class="b chip w2 cat-chip" href={localePath(locale, '/posts')}>
+              <span data-i18n="nav.all">全部</span>
+              <i class="cat-badge" aria-label={`${posts.length} posts`}>{posts.length}</i>
+            </a>
             {categories.map(([c, n]) => (
               <a
                 class="b chip w2 cat-chip"
