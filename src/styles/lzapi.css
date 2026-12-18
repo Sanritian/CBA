@@ -615,9 +615,14 @@
 
 /* 部署：一条终端式面板 */
 .lz-deploy {
-  margin: var(--u) -1px -1px 0;
+  margin: var(--u) 0 -1px var(--gut);
+  width: calc(var(--cols) * var(--u) + 1px);
   border: 1px solid var(--line);
   background: var(--code-bg);
+}
+.lz-deploy > .g12 {
+  margin-left: 0;
+  width: 100%;
 }
 .lz-deploy-rows {
   display: flex;
