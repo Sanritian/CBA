@@ -636,8 +636,11 @@
   padding-top: var(--u);
 }
 .archive-head .g12 {
-  grid-template-rows: repeat(3, var(--u));
+  grid-template-rows: repeat(2, var(--u));
   grid-auto-rows: auto;
+}
+.archive-head.has-sub .g12 {
+  grid-template-rows: repeat(3, var(--u));
 }
 .archive-head .label,
 .archive-head .a-crumb {
@@ -671,6 +674,9 @@
   align-content: start;
 }
 .archive-head .filters {
+  grid-row: 3;
+}
+.archive-head.has-sub .filters {
   grid-row: 4;
 }
 .filters .chip {
@@ -924,12 +930,15 @@
   .archive-head .g12 {
     display: grid;
     grid-template-columns: repeat(var(--cols), var(--u));
-    grid-template-rows: repeat(3, var(--u));
+    grid-template-rows: repeat(2, var(--u));
     grid-auto-rows: auto;
     align-items: start;
     width: calc(var(--cols) * var(--u));
     margin-left: var(--gut);
     margin-right: 0;
+  }
+  .archive-head.has-sub .g12 {
+    grid-template-rows: repeat(3, var(--u));
   }
   .archive-head .archive-sub {
     font-size: 13.5px;

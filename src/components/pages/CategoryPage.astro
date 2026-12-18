@@ -40,9 +40,6 @@ const groups = groupByYear(list);
           <a href={localePath(locale, '/posts')}><ArrowLeft size={16} stroke-width={1.5} /><span data-i18n="nav.allPosts">全部文章</span></a>
         </p>
         <h1 class="archive-title" style="grid-column:1 / span var(--head)" data-i18n-cat={category}>{category}</h1>
-        <p class="archive-sub" style="grid-column:1 / span var(--read)" data-i18n="category.sub" data-i18n-vars={JSON.stringify({ category })}>
-          「{category}」分类下的文章，按时间倒序排列。
-        </p>
         <div class="filters" style="grid-column:1 / -1">
           <a class="b chip" href={localePath(locale, '/posts')} data-i18n="nav.all">全部</a>
           {counts.map(([c, n]) => (
