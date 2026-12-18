@@ -415,7 +415,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
   var revealIO = null, tocIO = null, counters = [];
   var discLinks = [], discSections = [], discLock = null;
   var appAbort = null, appSeq = 0;
-  var statusAbort = null, statusTimer = null, statusSeq = 0;
+  var statusAbort = null, statusTimer = null, statusSeq = 0, statusCloseDrawer = null;
   var biliMod = null, biliLoading = null;
   var artalkMod = null, artalkLoading = null, artalkIO = null;
   var musicMod = null, musicLoading = null, musicPendingToggle = false;
@@ -2015,6 +2015,8 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     if (artalkIO) { artalkIO.disconnect(); artalkIO = null; }
     if (statusAbort) { statusAbort.abort(); statusAbort = null; }
     if (statusTimer) { clearInterval(statusTimer); statusTimer = null; }
+    if (statusCloseDrawer) { statusCloseDrawer(true); statusCloseDrawer = null; }
+    root.classList.remove('status-drawer-open');
     statusSeq++;
     appSeq++;
     if (appAbort) { appAbort.abort(); appAbort = null; }
@@ -2085,7 +2087,15 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     var sitesUpdatedEl = $('[data-status-sites-updated]', page);
     var serversUpdatedEl = $('[data-servers-updated]', page);
     var refreshBtn = $('[data-status-refresh]', page);
-    var openServers = {};
+    var drawer = $('[data-status-drawer]', page);
+    var drawerTitle = $('[data-status-drawer-title]', page);
+    var drawerSub = $('[data-status-drawer-sub]', page);
+    var drawerBody = $('[data-status-drawer-body]', page);
+    var drawerCloseBtn = drawer ? $('.status-drawer-close', drawer) : null;
+    var drawerTimer = null;
+    var activeServerId = null;
+    var lastFocus = null;
+    var serverMap = {};
     var seq = ++statusSeq;
 
     function esc(v) {
@@ -2245,14 +2255,89 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
         '</div>'
       );
     }
+    function serverOnline(s) {
+      return typeof s.ram_total === 'number' && s.ram_total > 0 && (typeof s.cpu === 'number' || typeof s.ram_used === 'number');
+    }
+    function serverDetailHTML(s) {
+      var on = serverOnline(s);
+      var ramP = pct(s.ram_used, s.ram_total);
+      var diskP = pct(s.disk_used, s.disk_total);
+      var cpuP = typeof s.cpu === 'number' ? Math.max(0, Math.min(100, s.cpu)) : null;
+      return (
+        (on
+          ? meter(t('status.cpu'), cpuP) + meter(t('status.memory'), ramP) + meter(t('status.disk'), diskP)
+          : '') +
+        renderServerDetails(s)
+      );
+    }
+    function renderDrawer(id) {
+      if (!drawer) return;
+      var s = serverMap[id];
+      if (!s) return;
+      activeServerId = id;
+      var on = serverOnline(s);
+      var meta = [s.region, s.os].filter(Boolean).join(' · ');
+      if (drawerTitle) drawerTitle.textContent = s.name || 'Server';
+      if (drawerSub) drawerSub.textContent = (meta || s.server_group || '') + ' · ' + t(on ? 'status.online' : 'status.offline');
+      if (drawerBody) drawerBody.innerHTML = serverDetailHTML(s);
+    }
+    function openDrawer(id) {
+      if (!drawer) return;
+      var s = serverMap[id];
+      if (!s) return;
+      if (drawerTimer) { clearTimeout(drawerTimer); drawerTimer = null; }
+      lastFocus = document.activeElement;
+      renderDrawer(id);
+      drawer.hidden = false;
+      drawer.setAttribute('aria-hidden', 'false');
+      root.classList.add('status-drawer-open');
+      requestAnimationFrame(function () {
+        drawer.classList.add('open');
+        if (drawerCloseBtn && drawerCloseBtn.focus) {
+          try { drawerCloseBtn.focus({ preventScroll: true }); } catch (e) {}
+        }
+      });
+    }
+    function closeDrawer(immediate) {
+      if (!drawer || drawer.hidden) return;
+      activeServerId = null;
+      drawer.classList.remove('open');
+      drawer.setAttribute('aria-hidden', 'true');
+      root.classList.remove('status-drawer-open');
+      if (lastFocus && lastFocus.focus) {
+        try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
+      }
+      if (immediate) {
+        drawer.hidden = true;
+        return;
+      }
+      if (drawerTimer) clearTimeout(drawerTimer);
+      drawerTimer = setTimeout(function () {
+        drawerTimer = null;
+        if (!drawer.classList.contains('open')) drawer.hidden = true;
+      }, 360);
+    }
+    if (drawer) {
+      statusCloseDrawer = closeDrawer;
+      $$('[data-status-drawer-close]', drawer).forEach(function (el) {
+        el.addEventListener('click', function () { closeDrawer(); });
+      });
+      drawer.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeDrawer();
+        }
+      });
+    }
     function renderServers(data) {
       if (!serverHost) return;
       var servers = Array.isArray(data.servers) ? data.servers : [];
       var stats = data.stats || {};
-      function isOnline(s) {
-        return typeof s.ram_total === 'number' && s.ram_total > 0 && (typeof s.cpu === 'number' || typeof s.ram_used === 'number');
-      }
-      var online = stats.online != null ? stats.online : servers.filter(isOnline).length;
+      serverMap = {};
+      servers.forEach(function (s) { if (s && s.id != null) serverMap[String(s.id)] = s; });
+      if (activeServerId && serverMap[activeServerId]) renderDrawer(activeServerId);
+      else if (activeServerId && !serverMap[activeServerId]) closeDrawer();
+      var online = stats.online != null ? stats.online : servers.filter(serverOnline).length;
       if (serversSummaryEl) serversSummaryEl.textContent = (online != null ? online : '—') + ' / ' + (stats.total != null ? stats.total : servers.length);
       var latest = 0;
       servers.forEach(function (s) { if (s.last_updated && s.last_updated > latest) latest = s.last_updated; });
@@ -2274,9 +2359,8 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
             ? '↓' + Math.round(Number(s.net_in_speed || 0)) + ' KB/s ↑' + Math.round(Number(s.net_out_speed || 0)) + ' KB/s'
             : '';
           var id = String(s.id || '');
-          var isOpen = !!openServers[id];
           return (
-            '<article class="status-card' + (isOpen ? ' open' : '') + '" data-server-id="' + esc(id) + '">' +
+            '<article class="status-card" data-server-id="' + esc(id) + '">' +
               '<div class="status-card-head"><div><div class="status-name">' + esc(s.name || 'Server') + '</div>' +
               '<div class="status-sub">' + esc(meta || (s.server_group || '')) + '</div></div>' +
               '<span class="status-state"><i class="status-dot ' + (on ? 'up' : 'down') + '"></i>' + esc(t(on ? 'status.online' : 'status.offline')) + '</span></div>' +
@@ -2291,8 +2375,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
                   meter(t('status.disk'), diskP)
                 : '<div class="status-meta"><span>' + esc(t('status.lastCheck')) + ' <b>' + esc(fmtClock(s.last_updated)) + '</b></span></div>'
               ) +
-              renderServerDetails(s) +
-              '<div class="status-card-foot"><button class="status-detail-btn" type="button" data-server-toggle aria-expanded="' + (isOpen ? 'true' : 'false') + '">' + esc(t(isOpen ? 'status.hideDetails' : 'status.details')) + '</button></div>' +
+              '<div class="status-card-foot"><button class="status-detail-btn" type="button" data-server-open>'+ esc(t('status.details')) + '</button></div>' +
             '</article>'
           );
         }).join('') +
@@ -2341,17 +2424,11 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     } catch (e) {}
     if (serverHost) {
       serverHost.addEventListener('click', function (e) {
-        var btn = e.target && e.target.closest ? e.target.closest('[data-server-toggle]') : null;
+        var btn = e.target && e.target.closest ? e.target.closest('[data-server-open]') : null;
         if (!btn) return;
         var card = btn.closest('.status-card');
         if (!card) return;
-        var id = card.getAttribute('data-server-id') || '';
-        var open = !card.classList.contains('open');
-        if (open) openServers[id] = true;
-        else delete openServers[id];
-        card.classList.toggle('open', open);
-        btn.setAttribute('aria-expanded', String(open));
-        btn.textContent = t(open ? 'status.hideDetails' : 'status.details');
+        openDrawer(card.getAttribute('data-server-id') || '');
       });
     }
     if (refreshBtn) refreshBtn.addEventListener('click', loadStatus);

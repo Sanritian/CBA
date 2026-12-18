@@ -90,5 +90,35 @@ const serversApi = import.meta.env.PUBLIC_MONITOR_SERVERS_API || 'https://cba-ai
         </div>
       </section>
     </div>
+
+    <div class="status-drawer" data-status-drawer hidden aria-hidden="true">
+      <div class="status-drawer-mask" data-status-drawer-close></div>
+      <aside
+        class="status-drawer-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="status-drawer-title"
+      >
+        <div class="status-drawer-head">
+          <div class="status-drawer-title-wrap">
+            <p class="label"><b>SERVER</b> <span data-i18n="status.serverDetails">服务器详情</span></p>
+            <h2 id="status-drawer-title" data-status-drawer-title>—</h2>
+            <p class="status-sub" data-status-drawer-sub></p>
+          </div>
+          <button
+            class="status-drawer-close"
+            type="button"
+            data-status-drawer-close
+            aria-label="关闭"
+            data-i18n-aria="status.close"
+            title="关闭"
+            data-i18n-title="status.close"
+          >
+            ×
+          </button>
+        </div>
+        <div class="status-drawer-body" data-status-drawer-body></div>
+      </aside>
+    </div>
   </main>
 </Base>
