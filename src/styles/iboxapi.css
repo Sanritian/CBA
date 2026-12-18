@@ -93,6 +93,9 @@
   cursor: pointer;
   transition: color 0.25s, border-color 0.25s;
 }
+.ib-btn:hover {
+  color: var(--accent);
+}
 .ib-btn.copied {
   color: var(--accent);
 }
