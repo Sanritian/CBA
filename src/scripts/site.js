@@ -2085,6 +2085,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     var sitesUpdatedEl = $('[data-status-sites-updated]', page);
     var serversUpdatedEl = $('[data-servers-updated]', page);
     var refreshBtn = $('[data-status-refresh]', page);
+    var openServers = {};
     var seq = ++statusSeq;
 
     function esc(v) {
@@ -2160,6 +2161,90 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
         }).join('') +
         '</div>';
     }
+    function fmtMB(v) {
+      if (typeof v !== 'number' || !isFinite(v)) return '—';
+      return v >= 1024 ? (v / 1024).toFixed(1) + ' GB' : Math.round(v) + ' MB';
+    }
+    function fmtBytes(v) {
+      if (typeof v !== 'number' || !isFinite(v)) return '—';
+      if (v >= 1024 * 1024 * 1024) return (v / 1024 / 1024 / 1024).toFixed(2) + ' GB';
+      if (v >= 1024 * 1024) return (v / 1024 / 1024).toFixed(1) + ' MB';
+      if (v >= 1024) return (v / 1024).toFixed(1) + ' KB';
+      return Math.round(v) + ' B';
+    }
+    function fmtPair(a, b) {
+      if (typeof a !== 'number' && typeof b !== 'number') return '';
+      return fmtMB(a) + ' / ' + fmtMB(b);
+    }
+    function fmtUptime(bootMs) {
+      if (!bootMs) return '—';
+      var sec = Math.max(0, Math.floor((Date.now() - Number(bootMs)) / 1000));
+      if (!isFinite(sec)) return '—';
+      var d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60);
+      return (d ? d + 'd ' : '') + h + 'h ' + m + 'm';
+    }
+    function renderPingRows(s) {
+      var lines = ['ct', 'cu', 'cm', 'bd'];
+      var pings = Array.isArray(s.ping) ? s.ping.slice(-20) : [];
+      var losses = Array.isArray(s.loss) ? s.loss.slice(-20) : [];
+      var html = lines.map(function (key) {
+        var vals = pings.map(function (p) { return p && p[key]; });
+        var nums = vals.filter(function (v) { return typeof v === 'number' && isFinite(v); });
+        if (!nums.length) return '';
+        var max = Math.max.apply(null, nums.concat(1));
+        var n = vals.length;
+        var pts = [];
+        vals.forEach(function (v, i) {
+          if (typeof v !== 'number' || !isFinite(v)) return;
+          var x = n > 1 ? (i / (n - 1)) * 120 : 60;
+          var y = 21 - (v / max) * 17;
+          pts.push(x.toFixed(1) + ',' + y.toFixed(1));
+        });
+        var latest = nums[nums.length - 1];
+        var lossVal = losses.length && losses[losses.length - 1] ? losses[losses.length - 1][key] : null;
+        return (
+          '<div class="status-ping-row"><span class="status-ping-name">' + esc(t('status.line.' + key)) + '</span>' +
+          '<svg viewBox="0 0 120 24" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="1.2" points="' + pts.join(' ') + '" /></svg>' +
+          '<b>' + esc(Math.round(latest)) + ' ms' + (lossVal != null ? ' · ' + esc(t('status.packetLoss', { p: Number(lossVal).toFixed(1) })) : '') + '</b></div>'
+        );
+      }).join('');
+      return html || '<p class="status-empty-inline">' + esc(t('status.noHistory')) + '</p>';
+    }
+    function detailItem(label, value) {
+      if (value == null || value === '' || value === '—') return '';
+      return '<div><span class="status-k">' + esc(label) + '</span><span class="status-detail-v">' + esc(value) + '</span></div>';
+    }
+    function renderServerDetails(s) {
+      var cpuText = [s.cpu_info, s.cpu_cores ? t('status.cores', { n: s.cpu_cores }) : ''].filter(Boolean).join(' · ');
+      var netTotal = s.net_rx != null || s.net_tx != null ? '↓' + fmtBytes(s.net_rx) + ' / ↑' + fmtBytes(s.net_tx) : '';
+      var netMonth = s.net_rx_monthly != null || s.net_tx_monthly != null ? '↓' + fmtBytes(s.net_rx_monthly) + ' / ↑' + fmtBytes(s.net_tx_monthly) : '';
+      var conn = s.tcp_conn != null || s.udp_conn != null ? 'TCP ' + (s.tcp_conn != null ? s.tcp_conn : '—') + ' / UDP ' + (s.udp_conn != null ? s.udp_conn : '—') : '';
+      var items = [
+        detailItem(t('status.os'), s.os),
+        detailItem('Arch', s.arch),
+        detailItem(t('status.cpuInfo'), cpuText),
+        detailItem('Kernel', s.kernel_version),
+        detailItem(t('status.uptimeTime'), fmtUptime(s.boot_time)),
+        detailItem(t('status.ram'), fmtPair(s.ram_used, s.ram_total)),
+        detailItem(t('status.swap'), fmtPair(s.swap_used, s.swap_total)),
+        detailItem(t('status.disk'), fmtPair(s.disk_used, s.disk_total)),
+        detailItem(t('status.load'), s.load_avg),
+        detailItem(t('status.traffic'), netTotal),
+        detailItem(t('status.monthly'), netMonth),
+        detailItem(t('status.connections'), conn),
+        detailItem(t('status.processes'), s.processes != null ? String(s.processes) : ''),
+        detailItem(t('status.ipv4'), s.ip_v4 === '1' ? t('status.yes') : s.ip_v4 === '0' ? t('status.no') : ''),
+        detailItem(t('status.ipv6'), s.ip_v6 === '1' ? t('status.yes') : s.ip_v6 === '0' ? t('status.no') : ''),
+        detailItem(t('status.lastCheck'), fmtClock(s.last_updated)),
+      ].join('');
+      return (
+        '<div class="status-server-detail">' +
+          (items ? '<div class="status-detail-grid">' + items + '</div>' : '') +
+          '<div class="status-ping-block"><div class="status-k">' + esc(t('status.pingHistory')) + '</div>' +
+          '<div class="status-ping">' + renderPingRows(s) + '</div></div>' +
+        '</div>'
+      );
+    }
     function renderServers(data) {
       if (!serverHost) return;
       var servers = Array.isArray(data.servers) ? data.servers : [];
@@ -2188,8 +2273,10 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
           var net = s.net_in_speed != null || s.net_out_speed != null
             ? '↓' + Math.round(Number(s.net_in_speed || 0)) + ' KB/s ↑' + Math.round(Number(s.net_out_speed || 0)) + ' KB/s'
             : '';
+          var id = String(s.id || '');
+          var isOpen = !!openServers[id];
           return (
-            '<article class="status-card">' +
+            '<article class="status-card' + (isOpen ? ' open' : '') + '" data-server-id="' + esc(id) + '">' +
               '<div class="status-card-head"><div><div class="status-name">' + esc(s.name || 'Server') + '</div>' +
               '<div class="status-sub">' + esc(meta || (s.server_group || '')) + '</div></div>' +
               '<span class="status-state"><i class="status-dot ' + (on ? 'up' : 'down') + '"></i>' + esc(t(on ? 'status.online' : 'status.offline')) + '</span></div>' +
@@ -2204,6 +2291,8 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
                   meter(t('status.disk'), diskP)
                 : '<div class="status-meta"><span>' + esc(t('status.lastCheck')) + ' <b>' + esc(fmtClock(s.last_updated)) + '</b></span></div>'
               ) +
+              renderServerDetails(s) +
+              '<div class="status-card-foot"><button class="status-detail-btn" type="button" data-server-toggle aria-expanded="' + (isOpen ? 'true' : 'false') + '">' + esc(t(isOpen ? 'status.hideDetails' : 'status.details')) + '</button></div>' +
             '</article>'
           );
         }).join('') +
@@ -2250,6 +2339,21 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       if (c1) renderSites(c1);
       if (c2) renderServers(c2);
     } catch (e) {}
+    if (serverHost) {
+      serverHost.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('[data-server-toggle]') : null;
+        if (!btn) return;
+        var card = btn.closest('.status-card');
+        if (!card) return;
+        var id = card.getAttribute('data-server-id') || '';
+        var open = !card.classList.contains('open');
+        if (open) openServers[id] = true;
+        else delete openServers[id];
+        card.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', String(open));
+        btn.textContent = t(open ? 'status.hideDetails' : 'status.details');
+      });
+    }
     if (refreshBtn) refreshBtn.addEventListener('click', loadStatus);
     loadStatus();
     statusTimer = setInterval(function () {
