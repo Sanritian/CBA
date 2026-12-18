@@ -244,7 +244,7 @@
 }
 .ib-entries {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-columns: 1fr;
   gap: 1px;
   height: calc(var(--u) * 2 + 1px);
   margin: 0 -1px -1px 0;
@@ -256,9 +256,9 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 10px;
+  gap: 6px;
   min-width: 0;
-  padding: 16px 20px;
+  padding: 10px 16px;
   background: var(--bg);
 }
 .ib-entry-card > .mono {
@@ -276,9 +276,10 @@
 .ib-copy-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
-  padding: 8px 10px 8px 12px;
+  height: var(--u);
+  padding: 0 12px 0 14px;
   border: 1px solid var(--line);
   background: var(--code-bg);
 }
@@ -288,8 +289,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 13px/1.5 var(--mono);
+  font: 15px/1.5 var(--mono);
   color: var(--soft);
+}
+.ib-copy {
+  width: 28px;
+  height: 28px;
 }
 .ib-entry-side {
   display: flex;
