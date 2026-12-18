@@ -63,6 +63,7 @@ function extractText(result) {
 const MONITOR_TARGETS = {
   '/monitor/status': 'https://jk.hupan.ru/api/v1/public/status',
   '/monitor/servers': 'https://tz.hupan.ru/api/servers',
+  '/bili/hp': 'https://bili.cba.li/bilihp',
 };
 
 async function proxyMonitor(target, cors) {

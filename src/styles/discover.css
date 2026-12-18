@@ -22,6 +22,15 @@
 html.disc-open {
   overflow: hidden;
 }
+.site-links .site-chip {
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+@media (max-width: 860px) {
+  .site-links .site-chip {
+    font-size: 12px;
+  }
+}
 .disc-sec + .disc-sec {
   margin-top: var(--u);
 }

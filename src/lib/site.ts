@@ -25,12 +25,19 @@ function apiBase() {
   return raw.replace(/\/+$/, '');
 }
 
+/** 健康检查走同源/Worker 代理，避免被 bili.cba.li 的 CORS 策略拦截 */
+function hpApi() {
+  const raw = (import.meta.env.PUBLIC_BILIURL_HP_API || '').trim();
+  return raw || 'https://cba-ai-proxy.sanritian-e06.workers.dev/bili/hp';
+}
+
 export const BILIURL = {
   name: 'BiliURL',
   slug: 'biliurl',
   version: '1.0.0',
   repo: 'https://github.com/Sanritian/BiliURL',
   apiBase: apiBase(),
+  hpApi: hpApi(),
   tagline: '把 B 站视频链接，变成一条直链。',
   description:
     '面向自部署场景的 B 站视频直链解析服务。接收完整视频链接，解析可用直链并通过 302 跳转返回，适合接入自己的站点、播放器或自动化流程。',

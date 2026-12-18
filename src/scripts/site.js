@@ -1179,6 +1179,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     var page = $('.app-page');
     if (!page) return;
     var base = (page.dataset.apiBase || '').replace(/\/+$/, '');
+    var hpUrl = page.dataset.hpApi || (base + '/bilihp');
     var form = $('[data-bili-form]', page);
     var input = $('[data-bili-input]', page);
     var errEl = $('[data-bili-error]', page);
@@ -1220,7 +1221,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       appAbort = ctrl;
       setStatus('checking', t('app.status.checking'));
       var timer = setTimeout(function () { ctrl.abort(); }, 5000);
-      fetch(base + '/bilihp', { cache: 'no-store', signal: ctrl.signal })
+      fetch(hpUrl, { cache: 'no-store', signal: ctrl.signal })
         .then(function (res) {
           if (!res.ok) throw new Error('HTTP ' + res.status);
           return res.json();
