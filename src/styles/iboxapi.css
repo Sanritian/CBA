@@ -488,7 +488,7 @@
   margin: 0;
   padding: 12px 18px;
   overflow: hidden;
-  font: 10.5px/1.75 var(--mono);
+  font: 12.5px/1.75 var(--mono);
   color: var(--muted);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
