@@ -2349,7 +2349,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       serverHost.innerHTML =
         '<div class="status-cards">' +
         servers.filter(function (s) { return String(s.is_hidden) !== '1'; }).map(function (s) {
-          var on = isOnline(s);
+          var on = serverOnline(s);
           var ramP = pct(s.ram_used, s.ram_total);
           var diskP = pct(s.disk_used, s.disk_total);
           var cpuP = typeof s.cpu === 'number' ? Math.max(0, Math.min(100, s.cpu)) : null;
