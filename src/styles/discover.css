@@ -26,8 +26,18 @@ html.disc-open {
   font-size: 13px;
   letter-spacing: 0.02em;
 }
+.disc-cat-grid .cat-chip {
+  gap: 8px;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+.disc-cat-grid .cat-chip span:last-child {
+  font: 10px/1 var(--mono);
+  color: var(--dim);
+}
 @media (max-width: 860px) {
-  .site-links .site-chip {
+  .site-links .site-chip,
+  .disc-cat-grid .cat-chip {
     font-size: 12px;
   }
 }

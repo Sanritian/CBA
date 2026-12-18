@@ -88,17 +88,15 @@ const CAT_DESC: Record<string, string> = {
             <p class="label" id="disc-cat-h"><b>01</b><span data-i18n="discover.secCategories">分类</span></p>
             <span class="mono">{categories.length}</span>
           </div>
-          <div class="disc-list">
+          <div class="filters disc-cat-grid">
             {categories.map(([c, n]) => (
               <a
-                class="b disc-row disc-cat-row"
+                class="b chip w2 cat-chip"
                 href={localePath(locale, `/categories/${encodeURIComponent(c)}`)}
                 style={`--tint:${tint(c)}`}
               >
-                <span class="dr-name" data-i18n-cat={c}>{c}</span>
-                <span class="dr-desc" data-i18n={`cat.${CAT_KEY[c]}.desc`}>{CAT_DESC[c]}</span>
-                <span class="dr-count" data-i18n="unit.posts" data-i18n-vars={JSON.stringify({ n })}>{n} 篇</span>
-                <span class="dr-arrow" aria-hidden="true"><ArrowRight size={16} stroke-width={1.5} /></span>
+                <span data-i18n-cat={c}>{c}</span>
+                <span data-i18n="unit.posts" data-i18n-vars={JSON.stringify({ n })}>{n} 篇</span>
               </a>
             ))}
           </div>
