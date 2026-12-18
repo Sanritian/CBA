@@ -83,21 +83,30 @@ const jsonLd = {
 
           <div class="ib-hero-card" data-app-span="hero-r" aria-label="TVBox 订阅示例" data-i18n-aria="ib.heroCardAria">
             <div class="ib-card-bar">
-              <span class="mono">TVBOX SUBSCRIPTION</span>
-              <span class="mono">JSON / HTML</span>
+              <span class="mono">IBOXAPI / OVERVIEW</span>
+              <span class="mono">v{IBOXAPI.version}</span>
             </div>
-            <div class="ib-card-body">
+            <div class="ib-card-body ib-overview-body">
+              <div class="ib-stat-grid">
+                <div class="ib-stat">
+                  <span class="mono">SITES</span>
+                  <strong>15</strong>
+                  <em data-i18n="ib.stat.sites">影视源</em>
+                </div>
+                <div class="ib-stat">
+                  <span class="mono">LIVES</span>
+                  <strong>2</strong>
+                  <em data-i18n="ib.stat.lives">直播源</em>
+                </div>
+                <div class="ib-stat">
+                  <span class="mono">VERSION</span>
+                  <strong>v{IBOXAPI.version}</strong>
+                  <em data-i18n="ib.stat.version">版本</em>
+                </div>
+              </div>
               <div class="ib-url-line">
                 <span class="mono">URL</span>
                 <code id="ib-hero-url">{endpoint}</code>
-              </div>
-              <div class="ib-json">
-                <p><span class="tok-dim">{</span></p>
-                <p>&nbsp;&nbsp;<span class="tok-teal">"sites"</span>: <span class="tok-amber">15</span><span class="tok-dim">, // 影视源</span></p>
-                <p>&nbsp;&nbsp;<span class="tok-teal">"lives"</span>: <span class="tok-amber">2</span><span class="tok-dim">, // 直播源</span></p>
-                <p>&nbsp;&nbsp;<span class="tok-teal">"parses"</span>: [],</p>
-                <p>&nbsp;&nbsp;<span class="tok-teal">"flags"</span>: []</p>
-                <p><span class="tok-dim">}</span></p>
               </div>
               <p class="ib-card-note" data-i18n="ib.card.note">浏览器打开自动展示订阅页，TVBox 等客户端读取 JSON 订阅。</p>
             </div>
