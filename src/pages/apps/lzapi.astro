@@ -1,30 +1,38 @@
 ---
 import Base from '../../layouts/Base.astro';
 import '../../styles/post.css';
-import '../../styles/app.css';
+import '../../styles/lzapi.css';
 import {
   CirclePlay,
   Code,
   Terminal,
   Copy,
   Check,
-  Link,
-  Layers,
+  Download,
+  ArrowRight,
   Shield,
+  Layers,
   Activity,
   Server,
-  Zap,
-  Download,
+  Link,
 } from '@lucide/astro';
 import { LZAPI } from '../../lib/site';
 
 const siteUrl = Astro.site ?? new URL('https://cba.li');
 const appUrl = new URL(`/apps/${LZAPI.slug}`, siteUrl).href;
 
-const steps = [
-  { n: '01', title: '克隆仓库', key: 'lz.step.clone', cmd: 'git clone https://github.com/Sanritian/LZAPI.git' },
-  { n: '02', title: 'Docker Compose', key: 'lz.step.compose', cmd: 'docker compose up -d --build' },
-  { n: '03', title: '本地 PHP 运行', key: 'lz.step.php', cmd: 'php -S 127.0.0.1:8001' },
+const features = [
+  { n: '01', title: '直链解析', desc: '传入蓝奏云单文件分享链接，返回文件信息与可用下载直链。', icon: Link, key: 'lz.feat.1.desc' },
+  { n: '02', title: '提取码支持', desc: '支持无提取码和带提取码分享，可直接粘贴包含「密码:abcd」的整段文字。', icon: Shield, key: 'lz.feat.2.desc' },
+  { n: '03', title: '两种返回方式', desc: '默认返回 JSON；传入 type=down 时解析成功后直接 302 跳转下载。', icon: Layers, key: 'lz.feat.3.desc' },
+  { n: '04', title: '短时缓存', desc: '解析结果默认缓存 15 分钟，减少重复请求；直链过期后重新解析即可。', icon: Activity, key: 'lz.feat.4.desc' },
+  { n: '05', title: '自部署', desc: '提供 Docker、Docker Compose 和 PHP 本地运行方式，默认使用 8001 端口。', icon: Server, key: 'lz.feat.5.desc' },
+];
+
+const deployRows = [
+  { n: '01', name: '克隆仓库', key: 'lz.step.clone', id: 'lz-cmd-1', cmd: 'git clone https://github.com/Sanritian/LZAPI.git' },
+  { n: '02', name: 'Docker Compose', key: 'lz.step.compose', id: 'lz-cmd-2', cmd: 'docker compose up -d --build' },
+  { n: '03', name: '本地 PHP 运行', key: 'lz.step.php', id: 'lz-cmd-3', cmd: 'php -S 127.0.0.1:8001' },
 ];
 
 const jsonLd = {
@@ -53,210 +61,209 @@ const jsonLd = {
 >
   <main id="main" data-pagefind-ignore>
     <div class="app-page lz-page" data-lz-api={LZAPI.apiBase}>
-      <header class="app-hero">
+      <header class="lz-hero">
         <div class="app-top">
           <p class="label"><b>API</b> <span data-i18n="lz.kicker">项目 / LZAPI</span></p>
           <p class="a-crumb" data-i18n="lz.crumb">蓝奏云 · 直链解析</p>
         </div>
-        <div class="g12 app-hero-grid">
-          <div class="app-hero-copy" data-app-span="hero-l">
-            <h1 class="app-title">{LZAPI.name}</h1>
-            <p class="app-tagline" data-i18n="lz.tagline">{LZAPI.tagline}</p>
-            <p class="app-lead" data-i18n="lz.lead">{LZAPI.description}</p>
-            <div class="app-actions">
-              <a class="b app-btn" href="#demo">
+        <div class="g12 lz-hero-grid">
+          <div class="lz-hero-copy" data-app-span="hero-l">
+            <h1 class="lz-title">{LZAPI.name}<i aria-hidden="true"></i></h1>
+            <p class="lz-tagline" data-i18n="lz.tagline">{LZAPI.tagline}</p>
+            <p class="lz-lead" data-i18n="lz.lead">{LZAPI.description}</p>
+            <div class="lz-actions">
+              <a class="lz-btn" href="#demo">
                 <CirclePlay size={16} stroke-width={1.5} />
-                <span data-i18n="app.actions.demo">在线解析</span>
+                <span data-i18n="lz.sec.demo">在线解析</span>
               </a>
-              <a class="b app-btn" href={LZAPI.repo} target="_blank" rel="noopener noreferrer">
+              <a class="lz-btn" href={LZAPI.repo} target="_blank" rel="noopener noreferrer">
                 <Code size={16} stroke-width={1.5} />
                 <span>GitHub</span>
               </a>
-              <a class="b app-btn" href="#api">
+              <a class="lz-btn" href="#api">
                 <Terminal size={16} stroke-width={1.5} />
-                <span data-i18n="app.actions.api">接口文档</span>
+                <span data-i18n="lz.sec.api">接口</span>
               </a>
             </div>
           </div>
 
-          <div class="b app-hero-card" data-app-span="hero-r" aria-label="接口响应示例" data-i18n-aria="lz.heroCardAria">
-            <div class="app-card-bar">
-              <span class="mono">REQUEST / RESPONSE</span>
-              <span class="mono">HTTP</span>
+          <div class="lz-flow" data-app-span="hero-r" aria-label="接口响应示例" data-i18n-aria="lz.heroCardAria">
+            <div class="lz-flow-head">
+              <span class="mono">REQUEST FLOW</span>
+              <span class="mono">JSON / 302</span>
             </div>
-            <div class="app-hero-code">
-              <p>
-                <span class="tok-dim">GET</span>
-                <span class="tok-teal">/?url=</span><span class="tok-amber">https://example.lanzouq.com/example</span>
-                <span class="tok-dim">&amp;pwd=</span><span class="tok-teal">abcd</span>
-              </p>
-              <p><span class="tok-rose">→ 200 OK</span></p>
-              <p>
-                <span class="tok-dim">{</span><span class="tok-teal">"code"</span><span class="tok-dim">:</span>200,
-                <span class="tok-teal">"msg"</span><span class="tok-dim">:</span>"解析成功",
-              </p>
-              <p>
-                &nbsp;&nbsp;<span class="tok-teal">"name"</span><span class="tok-dim">:</span>"example.zip",
-                <span class="tok-teal">"filesize"</span><span class="tok-dim">:</span>"12 MB",
-              </p>
-              <p>
-                &nbsp;&nbsp;<span class="tok-teal">"downUrl"</span><span class="tok-dim">:</span><span class="tok-soft">"https://…/example.zip"</span>
-              </p>
-              <p><span class="tok-dim">}</span></p>
+            <div class="lz-flow-list">
+              <div class="lz-flow-step">
+                <b>01</b>
+                <span>粘贴分享链接 / 提取码</span>
+                <code>lanzouq.com/…</code>
+              </div>
+              <div class="lz-flow-step">
+                <b>02</b>
+                <span>请求解析接口</span>
+                <code>GET /?url=…&amp;pwd=…</code>
+              </div>
+              <div class="lz-flow-step">
+                <b>03</b>
+                <span>拿到直链或下载跳转</span>
+                <code>302 → file</code>
+              </div>
+            </div>
+            <div class="lz-flow-out">
+              <b>200</b> {`{"code":200,"name":"example.zip","downUrl":"https://…"}`}
             </div>
           </div>
         </div>
       </header>
 
-      <div class="app-body">
-        <!-- 01 在线解析 -->
-        <section class="app-sec" id="demo" aria-labelledby="demo-h">
-          <div class="app-sec-head">
-            <p class="label" id="demo-h"><b>01</b><span data-i18n="lz.sec.demo">在线解析</span></p>
-            <p class="mono app-sec-meta">LIVE DEMO</p>
-          </div>
-          <div class="g12">
-            <div class="b app-demo lz-demo" data-app-span="full">
-              <form class="bili-form" data-lz-form novalidate>
-                <label class="bili-label" for="lz-url" data-i18n="lz.form.label">粘贴蓝奏云分享链接或整段分享文字</label>
-                <div class="bili-row">
-                  <div class="b bili-field">
-                    <input
-                      id="lz-url"
-                      data-lz-input
-                      name="url"
-                      type="text"
-                      inputmode="url"
-                      autocomplete="off"
-                      spellcheck="false"
-                      placeholder="https://example.lanzouq.com/example"
-                      data-i18n-placeholder="lz.form.urlPlaceholder"
-                    />
-                  </div>
-                  <div class="b bili-field lz-pwd">
-                    <input
-                      id="lz-pwd"
-                      data-lz-pwd
-                      name="pwd"
-                      type="text"
-                      maxlength="32"
-                      autocomplete="off"
-                      spellcheck="false"
-                      placeholder="提取码（可选）"
-                      data-i18n-placeholder="lz.form.pwdPlaceholder"
-                    />
-                  </div>
-                  <button class="b bili-submit lz-submit" type="submit">
-                    <Download size={16} stroke-width={1.5} />
-                    <span data-i18n="lz.form.submit">解析直链</span>
-                  </button>
-                </div>
-                <p class="bili-error" data-lz-error role="alert" hidden></p>
-              </form>
-
-              <div class="bili-meta">
-                <div class="bili-status-wrap">
-                  <span class="bili-dot" data-lz-dot aria-hidden="true"></span>
-                  <span class="bili-status" data-lz-status role="status" data-i18n="lz.status.idle">支持无提取码与带提取码分享</span>
-                </div>
-              </div>
-
-              <div class="bili-endpoint">
-                <span class="mono bili-end-label">ENDPOINT</span>
-                <code data-lz-endpoint>{`${LZAPI.apiBase}/?url=…`}</code>
-                <button
-                  class="bili-copy"
-                  type="button"
-                  data-copy-target="[data-lz-endpoint]"
-                  aria-label="复制解析地址"
-                  title="复制解析地址"
-                  data-i18n-aria="app.copyEndpointAria"
-                  data-i18n-title="app.copyEndpointTitle"
-                >
-                  <span class="copy-idle"><Copy size={16} stroke-width={1.5} /></span>
-                  <span class="copy-done"><Check size={16} stroke-width={1.5} /></span>
+      <!-- 01 在线解析 -->
+      <section id="demo" aria-labelledby="demo-h">
+        <div class="g12 lz-console-grid">
+          <div class="lz-console" data-app-span="lz-main">
+            <div class="lz-console-bar">
+              <span class="mono">RESOLVER / LIVE</span>
+              <span class="lz-status-line">
+                <i class="lz-dot" data-lz-dot aria-hidden="true"></i>
+                <span data-lz-status role="status" data-i18n="lz.status.idle">支持无提取码与带提取码分享</span>
+              </span>
+            </div>
+            <form class="lz-form" data-lz-form novalidate>
+              <label class="lz-form-label" for="lz-url" data-i18n="lz.form.label">粘贴蓝奏云分享链接或整段分享文字</label>
+              <div class="lz-input-row">
+                <input
+                  id="lz-url"
+                  class="lz-url"
+                  data-lz-input
+                  name="url"
+                  type="text"
+                  inputmode="url"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="https://example.lanzouq.com/example"
+                  data-i18n-placeholder="lz.form.urlPlaceholder"
+                />
+                <input
+                  id="lz-pwd"
+                  class="lz-pwd"
+                  data-lz-pwd
+                  name="pwd"
+                  type="text"
+                  maxlength="32"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="提取码（可选）"
+                  data-i18n-placeholder="lz.form.pwdPlaceholder"
+                />
+                <button class="lz-form-submit" type="submit">
+                  <Download size={16} stroke-width={1.5} />
+                  <span data-i18n="lz.form.submit">解析直链</span>
                 </button>
               </div>
+              <p class="lz-error" data-lz-error role="alert" hidden></p>
+            </form>
 
-              <div class="lz-result" data-lz-result hidden>
-                <div class="lz-result-head">
-                  <span class="mono" data-i18n="lz.result.title">解析结果</span>
-                  <span class="mono" data-lz-size></span>
-                </div>
-                <p class="lz-result-name" data-lz-name></p>
-                <p class="lz-result-url"><code data-lz-down></code></p>
-                <div class="lz-result-actions">
-                  <button class="lz-action" type="button" data-lz-copy>
-                    <Copy size={16} stroke-width={1.5} />
-                    <span data-lz-copy-label data-i18n="lz.result.copy">复制直链</span>
-                  </button>
-                  <a class="lz-action" data-lz-open href="#" target="_blank" rel="noopener noreferrer">
-                    <Download size={16} stroke-width={1.5} />
-                    <span data-i18n="lz.result.open">打开下载</span>
-                  </a>
-                </div>
+            <div class="lz-result" data-lz-result hidden>
+              <div class="lz-result-head">
+                <span class="mono" data-i18n="lz.result.title">解析结果</span>
+                <span class="mono" data-lz-size></span>
               </div>
+              <p class="lz-result-name" data-lz-name></p>
+              <p class="lz-result-url"><code data-lz-down></code></p>
+              <div class="lz-result-actions">
+                <button class="lz-action" type="button" data-lz-copy>
+                  <Copy size={16} stroke-width={1.5} />
+                  <span data-lz-copy-label data-i18n="lz.result.copy">复制直链</span>
+                </button>
+                <a class="lz-action" data-lz-open href="#" target="_blank" rel="noopener noreferrer">
+                  <Download size={16} stroke-width={1.5} />
+                  <span data-i18n="lz.result.open">打开下载</span>
+                </a>
+              </div>
+            </div>
 
-              <p class="bili-note" data-i18n="lz.form.note">
-                支持有提取码和无提取码的单文件分享，不支持文件夹。直链存在时效性，需要下载时重新解析即可。
-              </p>
+            <div class="lz-endpoint">
+              <span class="mono lz-endpoint-label">ENDPOINT</span>
+              <code data-lz-endpoint>{`${LZAPI.apiBase}/?url=…`}</code>
+              <button
+                class="lz-copy"
+                type="button"
+                data-copy-target="[data-lz-endpoint]"
+                aria-label="复制解析地址"
+                title="复制解析地址"
+                data-i18n-aria="app.copyEndpointAria"
+                data-i18n-title="app.copyEndpointTitle"
+              >
+                <span class="copy-idle"><Copy size={16} stroke-width={1.5} /></span>
+                <span class="copy-done"><Check size={16} stroke-width={1.5} /></span>
+              </button>
+            </div>
+            <p class="lz-note" data-i18n="lz.form.note">
+              支持有提取码和无提取码的单文件分享，不支持文件夹。直链存在时效性，需要下载时重新解析即可。
+            </p>
+          </div>
+
+          <aside class="lz-tips" data-app-span="lz-side" aria-label="使用说明">
+            <div class="lz-tips-head">
+              <span class="mono">QUICK NOTES</span>
+              <span class="mono">01 / 02 / 03</span>
+            </div>
+            <div class="lz-tip">
+              <b>01</b>
+              <p>直接粘贴分享链接，或整段分享文字（会自动识别「密码:abcd / 提取码:abcd」）。</p>
+            </div>
+            <div class="lz-tip">
+              <b>02</b>
+              <p>接口地址固定为 <code>https://lz.cba.li</code>，解析成功返回 <code>code: 200</code> 与 <code>downUrl</code>。</p>
+            </div>
+            <div class="lz-tip">
+              <b>03</b>
+              <p>需要浏览器直接下载时，在链接后加 <code>type=down</code>，服务会返回 302 跳转。</p>
+            </div>
+            <div class="lz-tip">
+              <b>04</b>
+              <p>只支持单个文件分享，不支持文件夹；直链可能过期，需要时重新解析。</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 02 能力 -->
+      <section id="features" aria-labelledby="feat-h">
+        <div class="g12">
+          <div data-app-span="full">
+            <div class="app-sec-head" style="margin-left:0;width:auto">
+              <p class="label" id="feat-h"><b>02</b><span data-i18n="lz.sec.features">能力</span></p>
+              <p class="mono app-sec-meta">WHAT IT DOES</p>
+            </div>
+            <div class="lz-cap-list">
+              {features.map((f) => (
+                <div class="lz-cap-card">
+                  <span class="lz-cap-num">{f.n}</span>
+                  <h2 class="lz-cap-title" data-i18n={`lz.feat.${Number(f.n)}.title`}>{f.title}</h2>
+                  <p class="lz-cap-desc" data-i18n={f.key}>{f.desc}</p>
+                  <ArrowRight class="lz-cap-icon" size={16} stroke-width={1.5} />
+                </div>
+              ))}
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- 02 能力 -->
-        <section class="app-sec" id="features" aria-labelledby="feat-h">
-          <div class="app-sec-head">
-            <p class="label" id="feat-h"><b>02</b><span data-i18n="lz.sec.features">能力</span></p>
-            <p class="mono app-sec-meta">WHAT IT DOES</p>
-          </div>
-          <div class="g12">
-            <article class="b app-feat" data-app-span="feat">
-              <div class="feat-top"><span class="mono">01</span><Link size={16} stroke-width={1.5} /></div>
-              <h2 class="feat-title" data-i18n="lz.feat.1.title">直链解析</h2>
-              <p class="feat-desc" data-i18n="lz.feat.1.desc">传入蓝奏云单文件分享链接，返回文件信息与可用下载直链。</p>
-            </article>
-            <article class="b app-feat" data-app-span="feat">
-              <div class="feat-top"><span class="mono">02</span><Shield size={16} stroke-width={1.5} /></div>
-              <h2 class="feat-title" data-i18n="lz.feat.2.title">提取码支持</h2>
-              <p class="feat-desc" data-i18n="lz.feat.2.desc">支持无提取码和带提取码分享，可直接粘贴包含「密码:abcd」的整段文字。</p>
-            </article>
-            <article class="b app-feat" data-app-span="feat">
-              <div class="feat-top"><span class="mono">03</span><Layers size={16} stroke-width={1.5} /></div>
-              <h2 class="feat-title" data-i18n="lz.feat.3.title">两种返回方式</h2>
-              <p class="feat-desc" data-i18n="lz.feat.3.desc">默认返回 JSON；传入 type=down 时解析成功后直接 302 跳转下载。</p>
-            </article>
-            <article class="b app-feat" data-app-span="feat">
-              <div class="feat-top"><span class="mono">04</span><Activity size={16} stroke-width={1.5} /></div>
-              <h2 class="feat-title" data-i18n="lz.feat.4.title">短时缓存</h2>
-              <p class="feat-desc" data-i18n="lz.feat.4.desc">解析结果默认缓存 15 分钟，减少重复请求；直链过期后重新解析即可。</p>
-            </article>
-            <article class="b app-feat" data-app-span="feat">
-              <div class="feat-top"><span class="mono">05</span><Server size={16} stroke-width={1.5} /></div>
-              <h2 class="feat-title" data-i18n="lz.feat.5.title">自部署</h2>
-              <p class="feat-desc" data-i18n="lz.feat.5.desc">提供 Docker、Docker Compose 和 PHP 本地运行方式，默认使用 8001 端口。</p>
-            </article>
-            <article class="b app-feat" data-app-span="feat">
-              <div class="feat-top"><span class="mono">06</span><Zap size={16} stroke-width={1.5} /></div>
-              <h2 class="feat-title" data-i18n="lz.feat.6.title">接入简单</h2>
-              <p class="feat-desc" data-i18n="lz.feat.6.desc">一个 GET 请求即可接入站点、BoxAPI、下载器或自动化脚本。</p>
-            </article>
-          </div>
-        </section>
-
-        <!-- 03 接口 -->
-        <section class="app-sec" id="api" aria-labelledby="api-h">
-          <div class="app-sec-head">
-            <p class="label" id="api-h"><b>03</b><span data-i18n="lz.sec.api">接口</span></p>
-            <p class="mono app-sec-meta">JSON + 302</p>
-          </div>
-          <div class="g12">
-            <div class="b app-doc-code" data-app-span="docs-l">
-              <div class="app-card-bar">
-                <span class="mono">CURL / EXAMPLE</span>
-                <span class="mono">JSON + 302</span>
-              </div>
-              <pre><code><span class="tok-dim" data-i18n="lz.doc.comment"># 解析蓝奏云直链</span>
+      <!-- 03 接口 -->
+      <section class="lz-api" id="api" aria-labelledby="api-h">
+        <div class="g12">
+          <div data-app-span="full">
+            <div class="app-sec-head" style="margin-left:0;width:auto">
+              <p class="label" id="api-h"><b>03</b><span data-i18n="lz.sec.api">接口</span></p>
+              <p class="mono app-sec-meta">JSON + 302</p>
+            </div>
+            <div class="lz-api-grid">
+              <div class="lz-api-code">
+                <div class="lz-console-bar">
+                  <span class="mono">CURL / EXAMPLE</span>
+                  <span class="mono">GET</span>
+                </div>
+                <pre><code><span class="tok-dim" data-i18n="lz.doc.comment"># 解析蓝奏云直链</span>
 curl -G "{LZAPI.apiBase}/" \
   --data-urlencode "url=https://example.lanzouq.com/example" \
   --data-urlencode "pwd=abcd"
@@ -267,73 +274,69 @@ curl -I -G "{LZAPI.apiBase}/" \
   --data-urlencode "url=https://example.lanzouq.com/example" \
   --data-urlencode "pwd=abcd" \
   --data-urlencode "type=down"
-HTTP/1.1 <span class="tok-teal">302 Found</span>
-<span class="tok-dim">Location:</span> https://…/example.zip</code></pre>
-            </div>
-
-            <div class="b app-doc-info" data-app-span="docs-r">
-              <div class="app-card-bar">
-                <span class="mono">ENDPOINTS</span>
-                <span class="mono">GET /</span>
+HTTP/1.1 <span class="tok-teal">302 Found</span></code></pre>
               </div>
-              <div class="app-doc-row">
-                <p class="app-doc-path">
-                  <code>url</code>
-                  <span class="mono" data-i18n="lz.doc.parseLabel">解析</span>
-                </p>
-                <p>
-                  <span data-i18n="lz.doc.url0">GET 参数</span>
-                  <span data-i18n="lz.doc.url1">：蓝奏云单文件分享链接，只填链接，不要混入提取码文字。</span>
-                </p>
-              </div>
-              <div class="app-doc-row">
-                <p class="app-doc-path">
-                  <code>pwd</code>
-                  <span class="mono" data-i18n="lz.doc.pwd0">可选</span>
-                </p>
-                <p>
-                  <span data-i18n="lz.doc.pwd0">可选</span>
-                  <span data-i18n="lz.doc.pwd1">：分享提取码，无提取码时省略。</span>
-                </p>
-              </div>
-              <div class="app-doc-row">
-                <p class="app-doc-path">
-                  <code>type</code>
-                  <span class="mono" data-i18n="lz.doc.type0">可选</span>
-                </p>
-                <p>
-                  <span data-i18n="lz.doc.type0">可选</span>
-                  <span data-i18n="lz.doc.type1">：省略返回 JSON，设为 down 时解析成功返回 302 下载跳转。</span>
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- 04 部署 -->
-        <section class="app-sec" id="deploy" aria-labelledby="deploy-h">
-          <div class="app-sec-head">
-            <p class="label" id="deploy-h"><b>04</b><span data-i18n="lz.sec.deploy">部署</span></p>
-            <p class="mono app-sec-meta">SELF-HOSTED</p>
-          </div>
-          <div class="g12">
-            {steps.map((s) => (
-              <div class="b app-step" data-app-span="trio">
-                <div class="step-head">
-                  <span class="mono">{s.n}</span>
-                  <span class="step-title" data-i18n={s.key}>{s.title}</span>
+              <div class="lz-api-params">
+                <div class="lz-param-row">
+                  <p><code>url</code><span class="mono" data-i18n="lz.doc.parseLabel">解析</span></p>
+                  <p>
+                    <span data-i18n="lz.doc.url0">GET 参数</span>
+                    <span data-i18n="lz.doc.url1">：蓝奏云单文件分享链接，只填链接，不要混入提取码文字。</span>
+                  </p>
                 </div>
-                <code>{s.cmd}</code>
+                <div class="lz-param-row">
+                  <p><code>pwd</code><span class="mono" data-i18n="lz.doc.pwd0">可选</span></p>
+                  <p><span data-i18n="lz.doc.pwd1">：分享提取码，无提取码时省略。</span></p>
+                </div>
+                <div class="lz-param-row">
+                  <p><code>type</code><span class="mono" data-i18n="lz.doc.type0">可选</span></p>
+                  <p><span data-i18n="lz.doc.type1">：省略返回 JSON，设为 down 时解析成功返回 302 下载跳转。</span></p>
+                </div>
+                <div class="lz-param-row">
+                  <p><code>code</code><span class="mono" data-i18n="lz.doc.result0">返回字段</span></p>
+                  <p><span data-i18n="lz.doc.result1">：业务状态看 JSON 的 code，200 且 downUrl 非空表示解析成功；HTTP 状态可能仍是 200。</span></p>
+                </div>
               </div>
-            ))}
+            </div>
           </div>
-        </section>
-
-        <div class="foot app-foot" style="padding-bottom: calc(var(--u) * 2)">
-          <p class="b" data-app-span="foot-copy"><span>© <span data-year>2026</span> CBA.LI</span></p>
-          <a class="b" href="/" data-app-span="foot-link" data-i18n="nav.home">首页</a>
-          <button class="b" type="button" data-open-discover data-app-span="foot-link" data-i18n="nav.discover">发现</button>
         </div>
+      </section>
+
+      <!-- 04 部署 -->
+      <section class="lz-deploy" id="deploy" aria-labelledby="deploy-h">
+        <div class="g12">
+          <div data-app-span="full">
+            <div class="app-sec-head" style="margin-left:0;width:auto">
+              <p class="label" id="deploy-h"><b>04</b><span data-i18n="lz.sec.deploy">部署</span></p>
+              <p class="mono app-sec-meta">SELF-HOSTED</p>
+            </div>
+            <div class="lz-deploy-rows">
+              {deployRows.map((s) => (
+                <div class="lz-deploy-row">
+                  <span class="mono">{s.n}</span>
+                  <span class="lz-deploy-name" data-i18n={s.key}>{s.name}</span>
+                  <code id={s.id}>{s.cmd}</code>
+                  <button
+                    class="lz-copy"
+                    type="button"
+                    data-copy-target={`#${s.id}`}
+                    aria-label="复制命令"
+                    title="复制命令"
+                  >
+                    <span class="copy-idle"><Copy size={16} stroke-width={1.5} /></span>
+                    <span class="copy-done"><Check size={16} stroke-width={1.5} /></span>
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="foot app-foot">
+        <p class="b" data-app-span="foot-copy"><span>© <span data-year>2026</span> CBA.LI</span></p>
+        <a class="b" href="/" data-app-span="foot-link" data-i18n="nav.home">首页</a>
+        <button class="b" type="button" data-open-discover data-app-span="foot-link" data-i18n="nav.discover">发现</button>
       </div>
     </div>
   </main>

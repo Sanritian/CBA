@@ -635,6 +635,8 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       else if (kind === 'hero-r') span = heroR;
       else if (kind === 'docs-l') span = docsL;
       else if (kind === 'docs-r') span = docsR;
+      else if (kind === 'lz-main') span = flow ? C : Math.min(C - 4, Math.max(6, Math.round(C * 0.6)));
+      else if (kind === 'lz-side') span = flow ? C : C - Math.min(C - 4, Math.max(6, Math.round(C * 0.6)));
       else if (kind === 'feat') span = featCols;
       else if (kind === 'trio') span = trioCols;
       else if (kind === 'foot-copy') span = flow ? C : 3;
@@ -1396,10 +1398,17 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     var checkBtn = $('[data-bili-check]', page);
     if (checkBtn) checkBtn.addEventListener('click', checkStatus);
 
-    $$('[data-copy-target]', page).forEach(function (btn) {
+    if (base) checkStatus();
+    else setStatus('', t('app.status.idle'));
+  }
+
+  function initCopyButtons() {
+    $$('[data-copy-target]').forEach(function (btn) {
+      if (btn.dataset.copyBound) return;
+      btn.dataset.copyBound = '1';
       var timer = null;
       btn.addEventListener('click', function () {
-        var el = $(btn.dataset.copyTarget, page);
+        var el = $(btn.dataset.copyTarget);
         if (!el) return;
         copyText((el.textContent || '').trim(), function () {
           btn.classList.add('copied');
@@ -1408,9 +1417,6 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
         });
       });
     });
-
-    if (base) checkStatus();
-    else setStatus('', t('app.status.idle'));
   }
 
   /* ---------------- 返回顶部 ---------------- */
@@ -2611,6 +2617,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     }
     if ($('.app-page')) initApp();
     if ($('.lz-page')) initLzApp();
+    initCopyButtons();
     if ($('[data-status-page]')) initStatus();
     if ($('[data-bili-video]')) loadBiliVideos();
     if ($('[data-artalk]')) scheduleArtalk();
