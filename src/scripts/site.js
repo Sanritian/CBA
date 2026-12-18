@@ -2240,7 +2240,6 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     var updatedEl = $('[data-status-updated]', page);
     var sitesUpdatedEl = $('[data-status-sites-updated]', page);
     var serversUpdatedEl = $('[data-servers-updated]', page);
-    var refreshBtn = $('[data-status-refresh]', page);
     var drawer = $('[data-status-drawer]');
     var drawerTitle = $('[data-status-drawer-title]');
     var drawerSub = $('[data-status-drawer-sub]');
@@ -2567,7 +2566,6 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       statusAbort = ctrl;
       var my = ++seq;
       statusSeq = my;
-      if (refreshBtn) refreshBtn.disabled = true;
       var timer = setTimeout(function () { ctrl.abort(); }, 10000);
       function grab(url) {
         return fetch(url, { signal: ctrl.signal, cache: 'no-store' }).then(function (res) {
@@ -2590,10 +2588,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
         } else if (serverHost) {
           serverHost.innerHTML = '<p class="status-error">' + esc(t('status.error')) + '</p>';
         }
-        if (refreshBtn) refreshBtn.disabled = false;
-      }).catch(function () {
-        if (refreshBtn) refreshBtn.disabled = false;
-      });
+      }).catch(function () {});
     }
     // 先用上次缓存的快照占位，避免进入页面时整块空白
     try {
@@ -2616,7 +2611,6 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
         openDrawer(card.getAttribute('data-server-id') || '');
       });
     }
-    if (refreshBtn) refreshBtn.addEventListener('click', loadStatus);
     loadStatus();
     statusTimer = setInterval(function () {
       if (!document.hidden) loadStatus();

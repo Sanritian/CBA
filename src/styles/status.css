@@ -63,26 +63,7 @@
   gap: 12px;
   color: var(--dim);
 }
-.status-refresh {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 26px;
-  padding: 0 9px;
-  border: 1px solid var(--line);
-  color: var(--muted);
-  font: 10px/1 var(--mono);
-  letter-spacing: 0.04em;
-  transition: color 0.2s, border-color 0.2s;
-}
-.status-refresh:hover {
-  color: var(--accent);
-  border-color: var(--accent);
-}
-.status-refresh[disabled] {
-  opacity: 0.5;
-  cursor: progress;
-}
+
 .status-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
