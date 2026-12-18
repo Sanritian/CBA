@@ -23,8 +23,9 @@ html.disc-open {
   overflow: hidden;
 }
 .site-links .site-chip {
-  font-size: 13px;
-  letter-spacing: 0.02em;
+  font-size: 22px;
+  font-weight: 300;
+  letter-spacing: 0.01em;
 }
 .disc-cat-grid .chip.cat-chip {
   position: relative;
@@ -49,7 +50,7 @@ html.disc-open {
 }
 @media (max-width: 860px) {
   .site-links .site-chip {
-    font-size: 12px;
+    font-size: 18px;
   }
   .disc-cat-grid .chip.cat-chip {
     font-size: 18px;
