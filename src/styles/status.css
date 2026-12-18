@@ -464,10 +464,12 @@ html[data-theme="light"] .status-drawer-mask {
     min-height: 42px;
     padding: 8px 2px;
   }
-  .status-bars {
+  .status-bars,
+  .status-probes {
     grid-template-columns: repeat(20, minmax(2px, 1fr));
   }
-  .status-bars i:nth-child(-n + 10) {
+  .status-bars i:nth-child(-n + 10),
+  .status-probes i:nth-child(-n + 10) {
     display: none;
   }
   .status-meter {
