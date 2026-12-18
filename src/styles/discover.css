@@ -26,19 +26,32 @@ html.disc-open {
   font-size: 13px;
   letter-spacing: 0.02em;
 }
-.disc-cat-grid .cat-chip {
-  gap: 8px;
-  font-size: 13px;
-  letter-spacing: 0.02em;
+.disc-cat-grid .chip.cat-chip {
+  position: relative;
+  font-size: 14px;
+  letter-spacing: 0.01em;
 }
-.disc-cat-grid .cat-chip span:last-child {
-  font: 10px/1 var(--mono);
-  color: var(--dim);
+.disc-cat-grid .cat-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: 400 9px/1 var(--mono);
+  font-style: normal;
 }
 @media (max-width: 860px) {
-  .site-links .site-chip,
-  .disc-cat-grid .cat-chip {
+  .site-links .site-chip {
     font-size: 12px;
+  }
+  .disc-cat-grid .chip.cat-chip {
+    font-size: 13px;
   }
 }
 .disc-sec + .disc-sec {

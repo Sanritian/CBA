@@ -96,7 +96,7 @@ const CAT_DESC: Record<string, string> = {
                 style={`--tint:${tint(c)}`}
               >
                 <span data-i18n-cat={c}>{c}</span>
-                <span data-i18n="unit.posts" data-i18n-vars={JSON.stringify({ n })}>{n} 篇</span>
+                <i class="cat-badge" aria-label={`${n} posts`}>{n}</i>
               </a>
             ))}
           </div>
