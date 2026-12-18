@@ -2315,7 +2315,11 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
             var cls = d.downtime_sec > 0 ? 'down' : d.unknown_sec > 0 ? 'unknown' : '';
             return '<i class="' + cls + '" title="' + esc(fmtDateTime(d.day_start_at * 1000).slice(0, 10) + ' · ' + Number(d.uptime_pct || 0).toFixed(1) + '%') + '"></i>';
           }).join('');
-          var heartbeats = (m.heartbeats || []).slice(-30);
+          var heartbeats = (m.heartbeats || [])
+            .slice()
+            .sort(function (a, b) { return (b.checked_at || 0) - (a.checked_at || 0); })
+            .slice(0, 30)
+            .reverse();
           var hbMax = 1;
           heartbeats.forEach(function (hb) {
             var lat = Number(hb.latency_ms);
