@@ -1,0 +1,94 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/post.css';
+import '../../styles/status.css';
+import { ArrowLeft } from '@lucide/astro';
+import { localePath, type Locale } from '../../lib/locale';
+
+interface Props {
+  locale?: Locale;
+}
+const { locale = 'zh' } = Astro.props;
+const statusApi = import.meta.env.PUBLIC_MONITOR_STATUS_API || 'https://cba-ai-proxy.sanritian-e06.workers.dev/monitor/status';
+const serversApi = import.meta.env.PUBLIC_MONITOR_SERVERS_API || 'https://cba-ai-proxy.sanritian-e06.workers.dev/monitor/servers';
+---
+
+<Base
+  title={locale === 'en' ? 'Status' : '状态监控'}
+  description={
+    locale === 'en'
+      ? 'Live status of CBA.LI site monitors and servers.'
+      : 'CBA.LI 站点可用性与服务器运行状态实时监控。'
+  }
+  back={{ href: localePath(locale, '/'), label: locale === 'en' ? 'Home' : '首页' }}
+  bodyClass="page-archive page-status"
+  skipIndex={true}
+  titleKey="doc.status"
+  locale={locale}
+>
+  <main
+    id="main"
+    data-pagefind-ignore
+    data-status-page
+    data-status-api={statusApi}
+    data-servers-api={serversApi}
+  >
+    <header class="archive-head">
+      <div class="g12">
+        <p class="label" style="grid-column:1 / span 3">
+          <b>STATUS</b> <span data-i18n="status.kicker">实时监控</span>
+        </p>
+        <p class="a-crumb" style="grid-column:-4 / -1">
+          <a href={localePath(locale, '/')}><ArrowLeft size={16} stroke-width={1.5} /><span data-i18n="nav.home">首页</span></a>
+        </p>
+        <h1 class="archive-title" style="grid-column:1 / span var(--head)" data-i18n="status.title">状态监控</h1>
+      </div>
+    </header>
+
+    <div class="g12 status-wrap">
+      <div class="status-overview" data-status-overview>
+        <div>
+          <span class="status-k" data-i18n="status.overall">整体状态</span>
+          <span class="status-v" data-status-overall>—</span>
+        </div>
+        <div>
+          <span class="status-k" data-i18n="status.sitesSummary">站点监控</span>
+          <span class="status-v" data-status-sites-summary>—</span>
+        </div>
+        <div>
+          <span class="status-k" data-i18n="status.serversSummary">服务器</span>
+          <span class="status-v" data-servers-summary>—</span>
+        </div>
+        <div>
+          <span class="status-k" data-i18n="status.updated">更新时间</span>
+          <span class="status-v" data-status-updated>—</span>
+        </div>
+      </div>
+
+      <section class="status-sec" aria-labelledby="status-sites-h">
+        <div class="status-sec-head">
+          <p class="label" id="status-sites-h"><b>01</b><span data-i18n="status.sites">站点监控</span></p>
+          <div class="status-tools">
+            <span class="mono" data-status-sites-updated></span>
+            <button class="status-refresh" type="button" data-status-refresh data-i18n="status.refresh">刷新</button>
+          </div>
+        </div>
+        <div data-site-monitors>
+          <p class="status-loading" data-i18n="status.loading">加载中…</p>
+        </div>
+      </section>
+
+      <section class="status-sec" aria-labelledby="status-servers-h">
+        <div class="status-sec-head">
+          <p class="label" id="status-servers-h"><b>02</b><span data-i18n="status.servers">服务器监控</span></p>
+          <div class="status-tools">
+            <span class="mono" data-servers-updated></span>
+          </div>
+        </div>
+        <div data-server-monitors>
+          <p class="status-loading" data-i18n="status.loading">加载中…</p>
+        </div>
+      </section>
+    </div>
+  </main>
+</Base>

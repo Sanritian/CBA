@@ -17,6 +17,7 @@ export const GET: APIRoute = async ({ site }) => {
     entries.push(
       { path: localePath(locale, '/') },
       { path: localePath(locale, '/posts') },
+      { path: localePath(locale, '/status') },
       { path: localePath(locale, '/search') },
       ...posts.map((p) => ({
         path: localePath(locale, `/posts/${postSlug(p)}`),

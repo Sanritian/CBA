@@ -60,6 +60,41 @@ function extractText(result) {
   return '';
 }
 
+const MONITOR_TARGETS = {
+  '/monitor/status': 'https://jk.hupan.ru/api/v1/public/status',
+  '/monitor/servers': 'https://tz.hupan.ru/api/servers',
+};
+
+async function proxyMonitor(target, cors) {
+  try {
+    const upstream = await fetch(target, {
+      headers: { Accept: 'application/json', 'User-Agent': 'CBA.LI-Monitor/1.0' },
+      cf: { cacheTtl: 30, cacheEverything: true },
+    });
+    if (!upstream.ok) {
+      return json(
+        { error: { message: `Upstream ${upstream.status}` } },
+        502,
+        { ...cors, 'Cache-Control': 'no-store' }
+      );
+    }
+    return new Response(await upstream.text(), {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+        ...cors,
+      },
+    });
+  } catch (error) {
+    return json(
+      { error: { message: error?.message || 'Upstream request failed' } },
+      502,
+      { ...cors, 'Cache-Control': 'no-store' }
+    );
+  }
+}
+
 function hasValidToken(request, env) {
   if (!env.PROXY_TOKEN) return true;
   const auth = request.headers.get('Authorization') || '';
@@ -76,6 +111,12 @@ export default {
       return new Response(null, { status: 204, headers: cors });
     }
 
+    const url = new URL(request.url);
+
+    if (request.method === 'GET' && MONITOR_TARGETS[url.pathname]) {
+      return proxyMonitor(MONITOR_TARGETS[url.pathname], cors);
+    }
+
     if (request.method === 'GET') {
       return json({ ok: true, service: 'cba-ai-proxy' }, 200, cors);
     }
@@ -84,7 +125,6 @@ export default {
       return json({ error: { message: 'Method not allowed' } }, 405, cors);
     }
 
-    const url = new URL(request.url);
     if (!url.pathname.endsWith('/chat/completions')) {
       return json(
         { error: { message: 'Not found. Use POST /v1/chat/completions' } },

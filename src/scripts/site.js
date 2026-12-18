@@ -415,6 +415,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
   var revealIO = null, tocIO = null, counters = [];
   var discLinks = [], discSections = [], discLock = null;
   var appAbort = null, appSeq = 0;
+  var statusAbort = null, statusTimer = null, statusSeq = 0;
   var biliMod = null, biliLoading = null;
   var artalkMod = null, artalkLoading = null, artalkIO = null;
   var musicMod = null, musicLoading = null, musicPendingToggle = false;
@@ -2012,6 +2013,9 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     if (drawIO) { drawIO.disconnect(); drawIO = null; }
     if (prefetchIO) { prefetchIO.disconnect(); prefetchIO = null; }
     if (artalkIO) { artalkIO.disconnect(); artalkIO = null; }
+    if (statusAbort) { statusAbort.abort(); statusAbort = null; }
+    if (statusTimer) { clearInterval(statusTimer); statusTimer = null; }
+    statusSeq++;
     appSeq++;
     if (appAbort) { appAbort.abort(); appAbort = null; }
     if (biliMod) biliMod.cleanupBiliVideos();
@@ -2067,6 +2071,192 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     artalkIO.observe(el);
   }
 
+  function initStatus() {
+    var page = $('[data-status-page]');
+    if (!page) return;
+    var statusUrl = page.dataset.statusApi;
+    var serversUrl = page.dataset.serversApi;
+    var siteHost = $('[data-site-monitors]', page);
+    var serverHost = $('[data-server-monitors]', page);
+    var overallEl = $('[data-status-overall]', page);
+    var sitesSummaryEl = $('[data-status-sites-summary]', page);
+    var serversSummaryEl = $('[data-servers-summary]', page);
+    var updatedEl = $('[data-status-updated]', page);
+    var sitesUpdatedEl = $('[data-status-sites-updated]', page);
+    var serversUpdatedEl = $('[data-servers-updated]', page);
+    var refreshBtn = $('[data-status-refresh]', page);
+    var seq = ++statusSeq;
+
+    function esc(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+        return c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '"' ? '&quot;' : '&#39;';
+      });
+    }
+    function fmtClock(ts) {
+      if (!ts) return '—';
+      var d = new Date(Number(ts) < 1e12 ? Number(ts) * 1000 : Number(ts));
+      if (isNaN(d.getTime())) return '—';
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    }
+    function pct(a, b) {
+      if (typeof a !== 'number' || typeof b !== 'number' || !b) return null;
+      return Math.max(0, Math.min(100, (a / b) * 100));
+    }
+    function meter(label, value) {
+      if (value == null) return '';
+      var p = Math.max(0, Math.min(100, value));
+      var cls = p >= 90 ? 'bad' : p >= 75 ? 'warn' : '';
+      return (
+        '<div class="status-meter"><span>' + esc(label) + '</span>' +
+        '<div class="status-meter-track"><i class="' + cls + '" style="--p:' + p.toFixed(1) + '%"></i></div>' +
+        '<b>' + p.toFixed(0) + '%</b></div>'
+      );
+    }
+    function renderSites(data) {
+      if (!siteHost) return;
+      var monitors = Array.isArray(data.monitors) ? data.monitors : [];
+      var summary = data.summary || {};
+      var overallUp = data.overall_status === 'up' && !summary.down;
+      if (overallEl) overallEl.textContent = overallUp ? t('status.overallUp') : data.overall_status === 'down' ? t('status.overallDown') : t('status.overallUnknown');
+      if (sitesSummaryEl) {
+        sitesSummaryEl.textContent = t('status.sitesLine', {
+          up: summary.up != null ? summary.up : monitors.filter(function (m) { return m.status === 'up'; }).length,
+          total: monitors.length,
+        });
+      }
+      var ts = data.generated_at ? data.generated_at * 1000 : Date.now();
+      var clock = fmtClock(ts);
+      if (updatedEl) updatedEl.textContent = clock;
+      if (sitesUpdatedEl) sitesUpdatedEl.textContent = t('status.updatedAt', { time: clock });
+      if (!monitors.length) {
+        siteHost.innerHTML = '<p class="status-empty">' + esc(t('status.empty')) + '</p>';
+        return;
+      }
+      siteHost.innerHTML =
+        '<div class="status-cards">' +
+        monitors.map(function (m) {
+          var st = String(m.status || 'unknown');
+          var dot = /up|down|maintenance/.test(st) ? st : '';
+          var label = t('status.' + (st === 'up' || st === 'down' || st === 'maintenance' || st === 'paused' ? st : 'unknown'));
+          var upPct = m.uptime_30d && typeof m.uptime_30d.uptime_pct === 'number' ? m.uptime_30d.uptime_pct.toFixed(2) + '%' : '—';
+          var days = (m.uptime_days || []).slice(-30);
+          var bars = days.map(function (d) {
+            var cls = d.downtime_sec > 0 ? 'down' : d.unknown_sec > 0 ? 'unknown' : '';
+            return '<i class="' + cls + '" title="' + esc(fmtClock(d.day_start_at * 1000) + ' · ' + Number(d.uptime_pct || 0).toFixed(1) + '%') + '"></i>';
+          }).join('');
+          return (
+            '<article class="status-card">' +
+              '<div class="status-card-head"><div><div class="status-name">' + esc(m.name || 'Monitor') + '</div>' +
+              '<div class="status-sub">' + esc(m.group_name || (m.type || 'http')) + '</div></div>' +
+              '<span class="status-state"><i class="status-dot ' + dot + '"></i>' + esc(label) + '</span></div>' +
+              '<div class="status-meta">' +
+                '<span>' + esc(t('status.latency')) + ' <b>' + (m.last_latency_ms != null ? esc(t('status.ms', { n: Math.round(m.last_latency_ms) })) : '—') + '</b></span>' +
+                '<span>' + esc(t('status.uptime')) + ' <b>' + esc(upPct) + '</b></span>' +
+                '<span>' + esc(t('status.lastCheck')) + ' <b>' + esc(fmtClock(m.last_checked_at)) + '</b></span>' +
+              '</div>' +
+              (bars ? '<div class="status-bars">' + bars + '</div>' : '') +
+            '</article>'
+          );
+        }).join('') +
+        '</div>';
+    }
+    function renderServers(data) {
+      if (!serverHost) return;
+      var servers = Array.isArray(data.servers) ? data.servers : [];
+      var stats = data.stats || {};
+      function isOnline(s) {
+        return typeof s.ram_total === 'number' && s.ram_total > 0 && (typeof s.cpu === 'number' || typeof s.ram_used === 'number');
+      }
+      var online = stats.online != null ? stats.online : servers.filter(isOnline).length;
+      if (serversSummaryEl) serversSummaryEl.textContent = (online != null ? online : '—') + ' / ' + (stats.total != null ? stats.total : servers.length);
+      var latest = 0;
+      servers.forEach(function (s) { if (s.last_updated && s.last_updated > latest) latest = s.last_updated; });
+      if (serversUpdatedEl) serversUpdatedEl.textContent = t('status.updatedAt', { time: fmtClock(latest || Date.now()) });
+      if (!servers.length) {
+        serverHost.innerHTML = '<p class="status-empty">' + esc(t('status.empty')) + '</p>';
+        return;
+      }
+      serverHost.innerHTML =
+        '<div class="status-cards">' +
+        servers.filter(function (s) { return String(s.is_hidden) !== '1'; }).map(function (s) {
+          var on = isOnline(s);
+          var ramP = pct(s.ram_used, s.ram_total);
+          var diskP = pct(s.disk_used, s.disk_total);
+          var cpuP = typeof s.cpu === 'number' ? Math.max(0, Math.min(100, s.cpu)) : null;
+          var meta = [s.region, s.os].filter(Boolean).join(' · ');
+          var load = s.load_avg ? String(s.load_avg).split(/\s+/)[0] : '';
+          var net = s.net_in_speed != null || s.net_out_speed != null
+            ? '↓' + Math.round(Number(s.net_in_speed || 0)) + ' KB/s ↑' + Math.round(Number(s.net_out_speed || 0)) + ' KB/s'
+            : '';
+          return (
+            '<article class="status-card">' +
+              '<div class="status-card-head"><div><div class="status-name">' + esc(s.name || 'Server') + '</div>' +
+              '<div class="status-sub">' + esc(meta || (s.server_group || '')) + '</div></div>' +
+              '<span class="status-state"><i class="status-dot ' + (on ? 'up' : 'down') + '"></i>' + esc(t(on ? 'status.online' : 'status.offline')) + '</span></div>' +
+              (on
+                ? '<div class="status-meta">' +
+                    (s.ping_ct != null ? '<span>' + esc(t('status.latency')) + ' <b>' + esc(s.ping_ct + ' ms') + '</b></span>' : '') +
+                    (load ? '<span>' + esc(t('status.load')) + ' <b>' + esc(load) + '</b></span>' : '') +
+                    (net ? '<span>' + esc(t('status.net')) + ' <b>' + esc(net) + '</b></span>' : '') +
+                  '</div>' +
+                  meter(t('status.cpu'), cpuP) +
+                  meter(t('status.memory'), ramP) +
+                  meter(t('status.disk'), diskP)
+                : '<div class="status-meta"><span>' + esc(t('status.lastCheck')) + ' <b>' + esc(fmtClock(s.last_updated)) + '</b></span></div>'
+              ) +
+            '</article>'
+          );
+        }).join('') +
+        '</div>';
+    }
+    function loadStatus() {
+      if (statusAbort) statusAbort.abort();
+      var ctrl = new AbortController();
+      statusAbort = ctrl;
+      var my = ++seq;
+      statusSeq = my;
+      if (refreshBtn) refreshBtn.disabled = true;
+      var timer = setTimeout(function () { ctrl.abort(); }, 10000);
+      function grab(url) {
+        return fetch(url, { signal: ctrl.signal, cache: 'no-store' }).then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        });
+      }
+      Promise.allSettled([grab(statusUrl), grab(serversUrl)]).then(function (results) {
+        if (my !== statusSeq) return;
+        clearTimeout(timer);
+        if (results[0].status === 'fulfilled') {
+          try { localStorage.setItem('cba-status-cache-sites', JSON.stringify(results[0].value)); } catch (e) {}
+          renderSites(results[0].value);
+        } else if (siteHost) {
+          siteHost.innerHTML = '<p class="status-error">' + esc(t('status.error')) + '</p>';
+        }
+        if (results[1].status === 'fulfilled') {
+          try { localStorage.setItem('cba-status-cache-servers', JSON.stringify(results[1].value)); } catch (e) {}
+          renderServers(results[1].value);
+        } else if (serverHost) {
+          serverHost.innerHTML = '<p class="status-error">' + esc(t('status.error')) + '</p>';
+        }
+        if (refreshBtn) refreshBtn.disabled = false;
+      }).catch(function () {
+        if (refreshBtn) refreshBtn.disabled = false;
+      });
+    }
+    // 先用上次缓存的快照占位，避免进入页面时整块空白
+    try {
+      var c1 = JSON.parse(localStorage.getItem('cba-status-cache-sites') || 'null');
+      var c2 = JSON.parse(localStorage.getItem('cba-status-cache-servers') || 'null');
+      if (c1) renderSites(c1);
+      if (c2) renderServers(c2);
+    } catch (e) {}
+    if (refreshBtn) refreshBtn.addEventListener('click', loadStatus);
+    loadStatus();
+    statusTimer = setInterval(function () {
+      if (!document.hidden) loadStatus();
+    }, 60000);
+  }
+
   function initPage() {
     cleanupPage();
     root.classList.remove('disc-open');
@@ -2103,6 +2293,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       initDiscover();
     }
     if ($('.app-page')) initApp();
+    if ($('[data-status-page]')) initStatus();
     if ($('[data-bili-video]')) loadBiliVideos();
     if ($('[data-artalk]')) scheduleArtalk();
     $$('.prose .code').forEach(fitCode);
