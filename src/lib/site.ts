@@ -31,6 +31,17 @@ function hpApi() {
   return raw || 'https://cba-ai-proxy.sanritian-e06.workers.dev/bili/hp';
 }
 
+export const IBOXAPI = {
+  name: 'iBoxAPI',
+  slug: 'iboxapi',
+  version: '1.0.0',
+  repo: 'https://github.com/Sanritian/iboxapi',
+  endpoint: 'http://iboxapi.cc.cd:8000',
+  tagline: '影视源、直播源与软件下载的统一订阅入口。',
+  description:
+    '面向个人自托管的影视源管理系统。使用同一套应用管理影视源、直播源和软件下载，并发布 TVBox 订阅配置，支持草稿、发布快照与版本回滚。',
+};
+
 function lzApiBase() {
   const raw = (import.meta.env.PUBLIC_LZAPI_BASE || 'https://lz.cba.li').trim();
   return raw.replace(/\/+$/, '');

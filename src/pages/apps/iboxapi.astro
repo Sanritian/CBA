@@ -1,0 +1,263 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/post.css';
+import '../../styles/iboxapi.css';
+import {
+  Copy,
+  Check,
+  Code,
+  Terminal,
+  ArrowUpRight,
+  Server,
+  Layers,
+  RefreshCw,
+  Shield,
+} from '@lucide/astro';
+import { IBOXAPI } from '../../lib/site';
+
+const siteUrl = Astro.site ?? new URL('https://cba.li');
+const appUrl = new URL(`/apps/${IBOXAPI.slug}`, siteUrl).href;
+const endpoint = IBOXAPI.endpoint;
+
+const features = [
+  { n: '01', title: '源控制台', desc: '同一套后台管理影视源、直播源和软件下载，支持分组、排序、搜索与批量启停。', icon: Layers, key: 'ib.feat.1.desc' },
+  { n: '02', title: '草稿与发布分离', desc: '源库草稿与发布快照分离，保留最近 30 个发布版本，可随时回滚。', icon: RefreshCw, key: 'ib.feat.2.desc' },
+  { n: '03', title: '导入与同步', desc: '支持 TVBox 单仓导入、增量同步与接口源检测，只导入可信配置。', icon: Shield, key: 'ib.feat.3.desc' },
+  { n: '04', title: '自托管', desc: 'SQLite 持久化，单个管理员密码登录，提供 Docker 与 Render 部署方式。', icon: Server, key: 'ib.feat.4.desc' },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: IBOXAPI.name,
+  description: IBOXAPI.description,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Python, Docker',
+  softwareVersion: IBOXAPI.version,
+  url: appUrl,
+  sameAs: [IBOXAPI.repo],
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'CNY' },
+};
+---
+
+<Base
+  title="iBoxAPI"
+  description={IBOXAPI.description}
+  back={{ href: '/', label: '首页' }}
+  bodyClass="page-archive page-app"
+  image="/og/iboxapi.png"
+  jsonLd={jsonLd}
+  skipIndex={true}
+  titleKey="doc.iboxapi"
+>
+  <main id="main" data-pagefind-ignore>
+    <div class="app-page ib-page">
+      <header class="ib-hero">
+        <div class="app-top">
+          <p class="label"><b>API</b> <span data-i18n="ib.kicker">项目 / IBOXAPI</span></p>
+          <p class="a-crumb" data-i18n="ib.crumb">影视源 · 直播 · 软件</p>
+        </div>
+        <div class="g12 ib-hero-grid">
+          <div class="ib-hero-copy" data-app-span="hero-l">
+            <h1 class="ib-title">{IBOXAPI.name}<i aria-hidden="true"></i></h1>
+            <p class="ib-tagline" data-i18n="ib.tagline">{IBOXAPI.tagline}</p>
+            <p class="ib-lead" data-i18n="ib.lead">{IBOXAPI.description}</p>
+            <div class="ib-actions">
+              <button class="ib-btn" type="button" data-copy-target="#ib-hero-url">
+                <Copy size={16} stroke-width={1.5} />
+                <span data-i18n="ib.action.copy">复制订阅地址</span>
+              </button>
+              <a class="ib-btn" href={`${endpoint}/admin`} target="_blank" rel="noopener noreferrer">
+                <Terminal size={16} stroke-width={1.5} />
+                <span data-i18n="ib.action.admin">管理后台</span>
+              </a>
+              <a class="ib-btn" href={IBOXAPI.repo} target="_blank" rel="noopener noreferrer">
+                <Code size={16} stroke-width={1.5} />
+                <span>GitHub</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="ib-hero-card" data-app-span="hero-r" aria-label="TVBox 订阅示例" data-i18n-aria="ib.heroCardAria">
+            <div class="ib-card-bar">
+              <span class="mono">TVBOX SUBSCRIPTION</span>
+              <span class="mono">JSON / HTML</span>
+            </div>
+            <div class="ib-card-body">
+              <div class="ib-url-line">
+                <span class="mono">URL</span>
+                <code id="ib-hero-url">{endpoint}</code>
+              </div>
+              <div class="ib-json">
+                <p><span class="tok-dim">{</span></p>
+                <p>&nbsp;&nbsp;<span class="tok-teal">"sites"</span>: <span class="tok-amber">15</span><span class="tok-dim">, // 影视源</span></p>
+                <p>&nbsp;&nbsp;<span class="tok-teal">"lives"</span>: <span class="tok-amber">2</span><span class="tok-dim">, // 直播源</span></p>
+                <p>&nbsp;&nbsp;<span class="tok-teal">"parses"</span>: [],</p>
+                <p>&nbsp;&nbsp;<span class="tok-teal">"flags"</span>: []</p>
+                <p><span class="tok-dim">}</span></p>
+              </div>
+              <p class="ib-card-note" data-i18n="ib.card.note">浏览器打开自动展示订阅页，TVBox 等客户端读取 JSON 订阅。</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- 01 入口 -->
+      <section class="ib-entry" id="entry" aria-labelledby="entry-h">
+        <div class="g12">
+          <div data-app-span="full">
+            <div class="app-sec-head">
+              <p class="label" id="entry-h"><b>01</b><span data-i18n="ib.sec.entry">入口</span></p>
+              <p class="mono app-sec-meta">SUBSCRIPTION / WEB / ADMIN</p>
+            </div>
+          </div>
+        </div>
+        <div class="g12">
+          <div data-app-span="full">
+            <div class="ib-entries">
+              <article class="ib-entry-card">
+                <span class="mono">01 / SUBSCRIPTION</span>
+                <h2 data-i18n="ib.entry.sub">统一订阅地址</h2>
+                <div class="ib-copy-row">
+                  <code id="ib-entry-url">{endpoint}</code>
+                  <button class="ib-copy" type="button" data-copy-target="#ib-entry-url" aria-label="复制订阅地址" title="复制订阅地址">
+                    <span class="copy-idle"><Copy size={16} stroke-width={1.5} /></span>
+                    <span class="copy-done"><Check size={16} stroke-width={1.5} /></span>
+                  </button>
+                </div>
+                <p data-i18n="ib.entry.subDesc">把地址填进 TVBox 即可读取已发布的订阅，默认返回 JSON；不需要附加 ?format=json。</p>
+              </article>
+              <article class="ib-entry-card">
+                <span class="mono">02 / WEB</span>
+                <h2 data-i18n="ib.entry.web">订阅展示页</h2>
+                <a class="ib-link" href={`${endpoint}/?format=html`} target="_blank" rel="noopener noreferrer">
+                  <span>{endpoint}/?format=html</span>
+                  <ArrowUpRight size={14} stroke-width={1.5} />
+                </a>
+                <p data-i18n="ib.entry.webDesc">浏览器查看当前订阅配置与可下载的软件列表。</p>
+              </article>
+              <article class="ib-entry-card">
+                <span class="mono">03 / ADMIN</span>
+                <h2 data-i18n="ib.entry.admin">管理后台</h2>
+                <a class="ib-link" href={`${endpoint}/admin`} target="_blank" rel="noopener noreferrer">
+                  <span>{endpoint}/admin</span>
+                  <ArrowUpRight size={14} stroke-width={1.5} />
+                </a>
+                <p data-i18n="ib.entry.adminDesc">管理影视源、直播源、接口源库和软件下载。</p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 能力 -->
+      <section class="ib-features" id="features" aria-labelledby="feat-h">
+        <div class="g12">
+          <div data-app-span="full">
+            <div class="app-sec-head">
+              <p class="label" id="feat-h"><b>02</b><span data-i18n="ib.sec.features">能力</span></p>
+              <p class="mono app-sec-meta">WHAT IT DOES</p>
+            </div>
+            <div class="ib-feats">
+              {features.map((f) => (
+                <article class="ib-feat">
+                  <span class="mono">{f.n}</span>
+                  <div>
+                    <h2 data-i18n={`ib.feat.${Number(f.n)}.title`}>{f.title}</h2>
+                    <p data-i18n={f.key}>{f.desc}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 接入 -->
+      <section class="ib-integration" id="api" aria-labelledby="api-h">
+        <div class="g12">
+          <div data-app-span="full">
+            <div class="app-sec-head">
+              <p class="label" id="api-h"><b>03</b><span data-i18n="ib.sec.api">接入</span></p>
+              <p class="mono app-sec-meta">TVBOX / BROWSER / HEALTH</p>
+            </div>
+            <div class="ib-int-grid">
+              <div class="ib-int-code">
+                <div class="ib-card-bar">
+                  <span class="mono">CURL / EXAMPLE</span>
+                  <span class="mono">{endpoint}</span>
+                </div>
+                <pre><code><span class="tok-dim" data-i18n="ib.doc.comment"># 获取 TVBox 订阅 JSON</span>
+curl -i "{endpoint}"
+
+<span class="tok-dim" data-i18n="ib.doc.commentHtml"># 浏览器展示页</span>
+curl -i "{endpoint}/?format=html"
+
+<span class="tok-dim" data-i18n="ib.doc.commentHealth"># 健康检查</span>
+curl -i "{endpoint}/healthz"
+{`{"status":"ok"}`}</code></pre>
+              </div>
+              <div class="ib-int-list">
+                <div class="ib-int-row">
+                  <b>{endpoint}</b>
+                  <span data-i18n="ib.api.subDesc">TVBox JSON 订阅入口，启用短地址后直接返回 JSON。</span>
+                </div>
+                <div class="ib-int-row">
+                  <b>{endpoint}/?format=html</b>
+                  <span data-i18n="ib.api.webDesc">在浏览器打开同一地址的 HTML 展示页。</span>
+                </div>
+                <div class="ib-int-row">
+                  <b>{endpoint}/admin</b>
+                  <span data-i18n="ib.api.adminDesc">管理员登录入口，单管理员密码认证。</span>
+                </div>
+                <div class="ib-int-row">
+                  <b>{endpoint}/healthz</b>
+                  <span data-i18n="ib.api.healthDesc">返回 {'{"status":"ok"}'}，用于外部探活。</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 部署 -->
+      <section class="ib-deploy" id="deploy" aria-labelledby="deploy-h">
+        <div class="g12">
+          <div data-app-span="full">
+            <div class="app-sec-head">
+              <p class="label" id="deploy-h"><b>04</b><span data-i18n="ib.sec.deploy">部署</span></p>
+              <p class="mono app-sec-meta">SELF-HOSTED / DOCKER</p>
+            </div>
+            <div class="ib-deploy-grid">
+              <div class="ib-deploy-code">
+                <div class="ib-card-bar">
+                  <span class="mono">DOCKER COMPOSE</span>
+                  <span class="mono">HTTP :8000</span>
+                </div>
+                <pre><code><span class="tok-dim">$</span> git clone https://github.com/Sanritian/iboxapi.git
+<span class="tok-dim">$</span> cd iboxapi
+<span class="tok-dim">$</span> cp .env.example .env
+<span class="tok-dim">$</span> docker compose up -d --build
+<span class="tok-dim">$</span> curl http://127.0.0.1:8000/healthz
+{`{"status":"ok"}`}</code></pre>
+              </div>
+              <div class="ib-env">
+                <div class="ib-env-row"><span>ADMIN_PASSWORD</span><code>≥ 12 chars</code></div>
+                <div class="ib-env-row"><span>BIND_ADDRESS</span><code>0.0.0.0</code></div>
+                <div class="ib-env-row"><span>PORT</span><code>8000</code></div>
+                <div class="ib-env-row"><span>DATA_DIR</span><code>/data</code></div>
+              </div>
+            </div>
+            <p class="ib-note" data-i18n="ib.deploy.note">服务只提供 HTTP 订阅地址以兼容旧版 TVBox；浏览器后台可通过反向代理上 HTTPS。</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="foot">
+        <p class="b" data-app-span="foot-copy"><span>© <span data-year>2026</span> CBA.LI</span></p>
+        <a class="b" href="/" data-app-span="foot-link" data-i18n="nav.home">首页</a>
+        <button class="b" type="button" data-open-discover data-app-span="foot-link" data-i18n="nav.discover">发现</button>
+      </div>
+    </div>
+  </main>
+</Base>

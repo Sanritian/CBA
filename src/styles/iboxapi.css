@@ -1,0 +1,539 @@
+/* ============================================================
+   iBoxAPI 页面 — 源控制台 / 统一订阅入口
+   ============================================================ */
+.ib-page {
+  padding-bottom: calc(var(--u) * 2);
+}
+.ib-page .app-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--u);
+  margin-left: var(--gut);
+  width: calc(var(--cols) * var(--u));
+}
+.ib-page .app-top .a-crumb {
+  padding: 0;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--dim);
+}
+.ib-hero {
+  padding-top: var(--u);
+}
+.ib-hero-grid {
+  align-items: start;
+}
+.ib-hero-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: calc(var(--u) * 4 + 1px);
+}
+.ib-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--u);
+  margin: 0;
+  font-size: clamp(42px, 5vw, 74px);
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--text);
+}
+.ib-title i {
+  display: inline-block;
+  width: 28px;
+  height: 4px;
+  background: var(--accent);
+}
+.ib-tagline {
+  display: flex;
+  align-items: center;
+  height: var(--u);
+  margin: 0;
+  font-size: clamp(17px, 1.6vw, 22px);
+  font-weight: 300;
+  line-height: 1.4;
+  color: var(--soft);
+}
+.ib-lead {
+  display: flex;
+  align-items: center;
+  height: var(--u);
+  margin: 0;
+  max-width: 58ch;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.ib-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  height: calc(var(--u) + 1px);
+}
+.ib-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: calc(var(--u) * 2 + 1px);
+  height: calc(var(--u) + 1px);
+  margin: 0 -1px -1px 0;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  font: 11px/1 var(--mono);
+  letter-spacing: 0.03em;
+  color: var(--soft);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.25s, border-color 0.25s;
+}
+.ib-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.ib-btn.copied {
+  color: var(--accent);
+}
+
+/* Hero 订阅卡 */
+.ib-hero-card {
+  display: flex;
+  flex-direction: column;
+  height: calc(var(--u) * 4 + 1px);
+  margin: 0 -1px -1px 0;
+  border: 1px solid var(--line);
+  background: var(--code-bg);
+  overflow: hidden;
+}
+.ib-card-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: var(--u);
+  padding: 0 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--code-head);
+  color: var(--dim);
+}
+.ib-card-bar .mono {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+.ib-card-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  overflow: hidden;
+}
+.ib-url-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  min-width: 0;
+}
+.ib-url-line .mono {
+  flex: none;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--dim);
+}
+.ib-url-line code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 11px/1.5 var(--mono);
+  color: var(--soft);
+}
+.ib-json {
+  font: 10.5px/1.65 var(--mono);
+  color: var(--muted);
+}
+.ib-json p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.tok-dim {
+  color: var(--code-ln);
+}
+.tok-teal {
+  color: var(--accent);
+}
+.tok-amber {
+  color: var(--amber);
+}
+.ib-card-note {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--dim);
+}
+
+/* 通用区块头：沿用 app-sec-head 结构 */
+.ib-page .app-sec-head {
+  margin-left: 0;
+  width: auto;
+  height: var(--u);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.ib-page .app-sec-head .label {
+  align-items: center;
+}
+.ib-page .app-sec-meta {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* 01 入口 */
+.ib-entry {
+  margin-top: var(--u);
+}
+.ib-entries {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1px;
+  height: calc(var(--u) * 2 + 1px);
+  margin: 0 -1px -1px 0;
+  border: 1px solid var(--line);
+  background: var(--line);
+  overflow: hidden;
+}
+.ib-entry-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 12px 16px;
+  background: var(--bg);
+}
+.ib-entry-card > .mono {
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  color: var(--dim);
+}
+.ib-entry-card h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 300;
+  line-height: 1.3;
+  color: var(--soft);
+}
+.ib-entry-card p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ib-copy-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 8px 6px 10px;
+  border: 1px solid var(--line);
+  background: var(--code-bg);
+}
+.ib-copy-row code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 11px/1.5 var(--mono);
+  color: var(--soft);
+}
+.ib-copy {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  color: var(--dim);
+  transition: color 0.2s;
+}
+.ib-copy:hover,
+.ib-copy.copied {
+  color: var(--accent);
+}
+.ib-copy .copy-done {
+  display: none;
+}
+.ib-copy.copied .copy-idle {
+  display: none;
+}
+.ib-copy.copied .copy-done {
+  display: flex;
+}
+.ib-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 10px/1.5 var(--mono);
+  color: var(--accent);
+}
+.ib-link:hover {
+  color: var(--text);
+}
+
+/* 02 能力 */
+.ib-features {
+  margin-top: var(--u);
+}
+.ib-feats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid var(--line);
+  background: var(--line);
+  margin: 0 -1px -1px 0;
+}
+.ib-feat {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  min-width: 0;
+  height: calc(var(--u) * 2);
+  padding: 14px 18px;
+  background: var(--bg);
+}
+.ib-feat > .mono {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--accent);
+}
+.ib-feat h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 300;
+  line-height: 1.35;
+  color: var(--soft);
+}
+.ib-feat p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+/* 03 接入 */
+.ib-integration {
+  margin-top: var(--u);
+}
+.ib-int-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: 1px;
+  height: calc(var(--u) * 4 + 1px);
+  margin: 0 -1px -1px 0;
+  border: 1px solid var(--line);
+  background: var(--line);
+  overflow: hidden;
+}
+.ib-int-code {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--code-bg);
+}
+.ib-int-code pre {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 12px 18px;
+  overflow: hidden;
+  font: 10.5px/1.7 var(--mono);
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ib-int-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--bg);
+}
+.ib-int-row {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+.ib-int-row:last-child {
+  border-bottom: 0;
+}
+.ib-int-row b {
+  font: 400 12px/1.4 var(--mono);
+  color: var(--accent);
+}
+.ib-int-row span {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* 04 部署 */
+.ib-deploy {
+  margin-top: var(--u);
+}
+.ib-deploy-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: 1px;
+  height: calc(var(--u) * 3 + 1px);
+  margin: 0 -1px -1px 0;
+  border: 1px solid var(--line);
+  background: var(--line);
+  overflow: hidden;
+}
+.ib-deploy-code {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--code-bg);
+}
+.ib-deploy-code pre {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 12px 18px;
+  overflow: hidden;
+  font: 10.5px/1.75 var(--mono);
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ib-env {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--bg);
+}
+.ib-env-row {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  font: 10px/1.4 var(--mono);
+  color: var(--dim);
+}
+.ib-env-row:last-child {
+  border-bottom: 0;
+}
+.ib-env-row code {
+  color: var(--accent);
+  font: inherit;
+}
+.ib-note {
+  margin: 0;
+  padding: 8px 0 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--dim);
+}
+
+.ib-page .foot {
+  margin-top: var(--u);
+}
+
+@media (max-width: 860px) {
+  .ib-hero-copy,
+  .ib-hero-card,
+  .ib-entries,
+  .ib-int-grid,
+  .ib-deploy-grid {
+    height: auto;
+    overflow: visible;
+  }
+  .ib-hero-copy {
+    padding-bottom: 12px;
+  }
+  .ib-title {
+    font-size: 42px;
+  }
+  .ib-tagline,
+  .ib-lead {
+    height: auto;
+    min-height: 0;
+    padding: 4px 0;
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+  .ib-actions {
+    height: auto;
+    margin-top: 8px;
+  }
+  .ib-btn {
+    flex: 1 1 auto;
+    width: auto;
+    padding: 0 12px;
+  }
+  .ib-hero-card {
+    margin-top: var(--u);
+  }
+  .ib-entries {
+    grid-template-columns: 1fr;
+  }
+  .ib-entry-card {
+    padding: 12px;
+  }
+  .ib-feat {
+    height: auto;
+    padding: 12px;
+  }
+  .ib-feats {
+    grid-template-columns: 1fr;
+  }
+  .ib-int-grid,
+  .ib-deploy-grid {
+    grid-template-columns: 1fr;
+  }
+  .ib-int-row,
+  .ib-env-row {
+    flex: none;
+    min-height: 46px;
+    padding: 8px 12px;
+  }
+  .ib-int-code pre,
+  .ib-deploy-code pre {
+    padding: 10px 12px;
+    overflow-x: auto;
+  }
+}

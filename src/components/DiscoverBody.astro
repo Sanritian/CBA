@@ -42,6 +42,12 @@ const projects = [
     href: '/apps/lzapi',
     kind: '接口',
   },
+  {
+    name: 'iBoxAPI',
+    desc: '自托管影视源管理：统一管理影视源、直播源、软件下载与 TVBox 订阅。',
+    href: '/apps/iboxapi',
+    kind: '接口',
+  },
 ];
 
 const CAT_KEY: Record<string, string> = { 笔记: 'notes', 资源: 'resources', 作品: 'works' };
@@ -107,7 +113,7 @@ const CAT_DESC: Record<string, string> = {
             {projects.map((pr) => (
               <a class="b disc-row disc-proj-row" href={pr.href}>
                 <span class="dr-name">{pr.name}</span>
-                <span class="dr-desc" data-i18n={pr.name === 'LZAPI' ? 'projects.lzapi.desc' : 'projects.biliurl.desc'}>{pr.desc}</span>
+                <span class="dr-desc" data-i18n={pr.name === 'LZAPI' ? 'projects.lzapi.desc' : pr.name === 'iBoxAPI' ? 'projects.iboxapi.desc' : 'projects.biliurl.desc'}>{pr.desc}</span>
                 <span class="dr-count" data-i18n="unit.api">{pr.kind}</span>
                 <span class="dr-arrow" aria-hidden="true"><ArrowRight size={16} stroke-width={1.5} /></span>
               </a>
@@ -158,6 +164,7 @@ const CAT_DESC: Record<string, string> = {
             <a class="b chip w2 site-chip" href={localePath(locale, '/status')} data-i18n="nav.status">状态监控</a>
             <a class="b chip w2 site-chip" href="/apps/biliurl">BiliURL</a>
             <a class="b chip w2 site-chip" href="/apps/lzapi">LZAPI</a>
+            <a class="b chip w2 site-chip" href="/apps/iboxapi">iBoxAPI</a>
           </div>
         </section>
 

@@ -29,7 +29,7 @@ export const GET: APIRoute = async ({ site }) => {
       }))
     );
   }
-  entries.push({ path: '/apps/biliurl' }, { path: '/apps/lzapi' });
+  entries.push({ path: '/apps/biliurl' }, { path: '/apps/lzapi' }, { path: '/apps/iboxapi' });
 
   const urls = entries
     .map(({ path, lastmod }) => {
