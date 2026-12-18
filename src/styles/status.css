@@ -212,27 +212,13 @@
   font: 400 11px/1 var(--mono);
   color: var(--soft);
 }
-.status-card-foot {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 12px;
-}
-.status-detail-btn {
-  display: inline-flex;
-  align-items: center;
-  height: 26px;
-  padding: 0 9px;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--muted);
-  font: 10px/1 var(--mono);
-  letter-spacing: 0.04em;
+.status-card[data-server-open] {
   cursor: pointer;
-  transition: color 0.2s, border-color 0.2s;
+  transition: background-color 0.2s;
 }
-.status-detail-btn:hover {
-  color: var(--accent);
-  border-color: var(--accent);
+.status-card[data-server-open]:hover,
+.status-card[data-server-open]:focus-visible {
+  background: var(--tint-3);
 }
 .status-server-detail {
   margin-top: 14px;

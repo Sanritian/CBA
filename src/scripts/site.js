@@ -2360,7 +2360,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
             : '';
           var id = String(s.id || '');
           return (
-            '<article class="status-card" data-server-id="' + esc(id) + '">' +
+            '<article class="status-card" data-server-id="' + esc(id) + '" data-server-open role="button" tabindex="0" aria-label="' + esc(t('status.details') + ' ' + (s.name || 'Server')) + '">' +
               '<div class="status-card-head"><div><div class="status-name">' + esc(s.name || 'Server') + '</div>' +
               '<div class="status-sub">' + esc(meta || (s.server_group || '')) + '</div></div>' +
               '<span class="status-state"><i class="status-dot ' + (on ? 'up' : 'down') + '"></i>' + esc(t(on ? 'status.online' : 'status.offline')) + '</span></div>' +
@@ -2375,7 +2375,6 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
                   meter(t('status.disk'), diskP)
                 : '<div class="status-meta"><span>' + esc(t('status.lastCheck')) + ' <b>' + esc(fmtClock(s.last_updated)) + '</b></span></div>'
               ) +
-              '<div class="status-card-foot"><button class="status-detail-btn" type="button" data-server-open>'+ esc(t('status.details')) + '</button></div>' +
             '</article>'
           );
         }).join('') +
@@ -2424,10 +2423,15 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     } catch (e) {}
     if (serverHost) {
       serverHost.addEventListener('click', function (e) {
-        var btn = e.target && e.target.closest ? e.target.closest('[data-server-open]') : null;
-        if (!btn) return;
-        var card = btn.closest('.status-card');
+        var card = e.target && e.target.closest ? e.target.closest('[data-server-open]') : null;
         if (!card) return;
+        openDrawer(card.getAttribute('data-server-id') || '');
+      });
+      serverHost.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        var card = e.target && e.target.closest ? e.target.closest('[data-server-open]') : null;
+        if (!card) return;
+        e.preventDefault();
         openDrawer(card.getAttribute('data-server-id') || '');
       });
     }
