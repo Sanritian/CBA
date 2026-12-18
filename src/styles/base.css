@@ -83,6 +83,34 @@
   --lh: calc(var(--u) / 2);
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* 字体层级：显示 / 页面标题 / 区块标题 / 卡片标题 / 正文 / 说明 / 标签 / 数据 */
+  --fs-display: clamp(42px, 4.8vw, 70px);
+  --fs-hero: clamp(22px, 2.55vw, 36.5px);
+  --fs-h1: clamp(32px, 4.2vw, 60px);
+  --fs-page-title: clamp(30px, 4vw, 52px);
+  --fs-h2: clamp(28px, 2.7vw, 39px);
+  --fs-h3: clamp(22px, 2vw, 28px);
+  --fs-statement: clamp(21px, 2.5vw, 36px);
+  --fs-lead: clamp(17px, 1.5vw, 20px);
+  --fs-xl: 22px;
+  --fs-lg: 19px;
+  --fs-title: 17px;
+  --fs-body: 15px;
+  --fs-caption: 13px;
+  --fs-sm: 12px;
+  --fs-xs: 11px;
+  --fs-micro: 10px;
+  --lh-tight: 1.15;
+  --lh-snug: 1.4;
+  --lh-body: 1.7;
+  --lh-relaxed: 1.8;
+  --fw-thin: 200;
+  --fw-light: 300;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --ls-label: 0.06em;
+
   /* 拉丁字用 Montserrat，中文回落到系统字体：PingFang / 冬青黑 / 思源 / 雅黑 */
   --font: "Montserrat", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC",
     "Noto Sans CJK SC", "Source Han Sans SC", "Source Han Sans CN",
@@ -169,7 +197,7 @@ html.snap {
 body {
   margin: 0;
   color: var(--text);
-  font: 200 16.5px/1.6 var(--font);
+  font: var(--fw-light) 16px/var(--lh-body) var(--font);
   /* 中文排版：中西文自动间距、全角标点挤压、严格避头尾 */
   text-autospace: normal;
   text-spacing-trim: space-first;
@@ -293,20 +321,20 @@ main {
 .label {
   display: flex;
   gap: 0.4em;
-  font-size: 12.5px;
-  font-weight: 500;
-  letter-spacing: 0.05em;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-label);
   text-transform: uppercase;
   color: var(--label);
 }
 .label b {
-  font-weight: 300;
+  font-weight: var(--fw-regular);
   color: var(--label-b);
 }
 .mono {
-  font: 11px/1.4 var(--mono);
+  font: var(--fw-regular) var(--fs-xs)/1.45 var(--mono);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
   color: var(--mono-dim);
 }
 
@@ -851,8 +879,8 @@ html.lines .disc-overlay .b::after {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
-  font-weight: 300;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-light);
   color: var(--dim);
 }
 .foot a:hover {

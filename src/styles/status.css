@@ -109,8 +109,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 16px;
-  font-weight: 300;
+  font-size: var(--fs-title);
+  font-weight: var(--fw-light);
   line-height: 1.4;
   color: var(--soft);
 }
@@ -300,8 +300,8 @@ html[data-theme="light"] .status-drawer-mask {
 }
 .status-drawer-head h2 {
   margin: 8px 0 4px;
-  font-size: 26px;
-  font-weight: 300;
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-light);
   line-height: 1.25;
   color: var(--soft);
   overflow-wrap: anywhere;

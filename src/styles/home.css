@@ -90,8 +90,8 @@ html:not(.js) .hero .screen {
   color: var(--accent);
 }
 .hw {
-  font-size: clamp(20px, 2.55vw, 36.5px);
-  font-weight: 200;
+  font-size: var(--fs-hero);
+  font-weight: var(--fw-thin);
   line-height: var(--u);
   letter-spacing: 0.02em;
   white-space: nowrap;
@@ -116,14 +116,14 @@ html:not(.js) .hero .screen {
   padding-bottom: 14px;
 }
 .sub {
-  font-size: 12.5px;
-  font-weight: 300;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-light);
   color: var(--dim);
 }
 .head h2 {
   margin-top: 6px;
-  font-size: clamp(28px, 2.7vw, 39px);
-  font-weight: 200;
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-thin);
   line-height: 1.1;
   letter-spacing: 0.02em;
 }
@@ -132,7 +132,8 @@ html:not(.js) .hero .screen {
 }
 .cta {
   padding: 0 16px;
-  font-size: 14px;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-light);
 }
 
 /* ---------- 精选文章 ---------- */
@@ -449,7 +450,7 @@ html:not(.js) .hero .screen {
   display: block;
   width: fit-content;
   font-size: clamp(30px, min(3.5vw, 5.4vh), 50px);
-  font-weight: 300;
+  font-weight: var(--fw-light);
   line-height: 1.15;
   letter-spacing: 0.02em;
 }
@@ -462,8 +463,8 @@ html:not(.js) .hero .screen {
 .rot-desc {
   max-width: 32ch;
   margin-top: 20px;
-  font-size: 15px;
-  line-height: 1.8;
+  font-size: var(--fs-body);
+  line-height: var(--lh-relaxed);
   color: var(--muted);
 }
 .rot.go .rot-w1 {
@@ -491,9 +492,9 @@ html:not(.js) .hero .screen {
   padding: 0 24px;
 }
 .st-txt {
-  font-size: 19px;
-  font-weight: 300;
-  line-height: 1.4;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-light);
+  line-height: var(--lh-snug);
 }
 .num {
   font-size: clamp(30px, 2.8vw, 40px);
@@ -527,8 +528,8 @@ html:not(.js) .hero .screen {
   border: 1px solid var(--line);
 }
 .q blockquote {
-  font-size: 14px;
-  line-height: 1.8;
+  font-size: 15px;
+  line-height: var(--lh-relaxed);
   color: var(--muted);
 }
 .q figcaption {
@@ -544,8 +545,8 @@ html:not(.js) .hero .screen {
   display: flex;
   align-items: center;
   padding: 28px 32px;
-  font-size: clamp(21px, 2.5vw, 37px);
-  font-weight: 200;
+  font-size: var(--fs-statement);
+  font-weight: var(--fw-thin);
   line-height: 1.5;
   letter-spacing: 0.01em;
 }
@@ -629,7 +630,7 @@ html:not(.js) .hero .screen {
   outline: none;
   background: transparent;
   color: var(--text);
-  font: 200 16px/1.6 var(--font);
+  font: var(--fw-light) var(--fs-body)/1.6 var(--font);
   resize: none;
 }
 .f ::placeholder {
@@ -686,8 +687,8 @@ html:not(.js) .hero .screen {
   outline: none;
 }
 .sent p:not(.label) {
-  font-size: 19px;
-  font-weight: 200;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-light);
   line-height: 1.6;
 }
 .sent .label {

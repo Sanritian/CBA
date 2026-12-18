@@ -30,7 +30,7 @@
   outline: none;
   background: transparent;
   color: var(--text);
-  font: 300 19px/1 var(--font);
+  font: var(--fw-light) var(--fs-lg)/1 var(--font);
 }
 .search-form input[type="search"]::-webkit-search-cancel-button,
 .search-form input[type="search"]::-webkit-search-decoration {
@@ -87,8 +87,8 @@
 .s-item strong {
   display: block;
   margin: 7px 0 6px;
-  font-size: 18px;
-  font-weight: 300;
+  font-size: var(--fs-title);
+  font-weight: var(--fw-light);
   line-height: 1.5;
   color: var(--soft);
   transition: color 0.25s;

@@ -38,8 +38,8 @@
   gap: 14px;
   margin: 0;
   height: var(--u);
-  font-size: clamp(42px, 5vw, 76px);
-  font-weight: 200;
+  font-size: var(--fs-display);
+  font-weight: var(--fw-thin);
   line-height: 1;
   letter-spacing: 0.01em;
   color: var(--text);
@@ -50,8 +50,8 @@
   min-height: var(--u);
   display: flex;
   align-items: center;
-  font-size: clamp(17px, 1.6vw, 22px);
-  font-weight: 300;
+  font-size: var(--fs-lead);
+  font-weight: var(--fw-light);
   line-height: 1.4;
   color: var(--soft);
 }
@@ -61,7 +61,7 @@
   height: var(--u);
   margin: 0;
   max-width: 58ch;
-  font-size: 14px;
+  font-size: var(--fs-body);
   line-height: 1.6;
   color: var(--muted);
 }
@@ -556,8 +556,8 @@
 }
 .lz-cap-title {
   margin: 0;
-  font-size: 18px;
-  font-weight: 300;
+  font-size: var(--fs-title);
+  font-weight: var(--fw-light);
   line-height: 1.35;
   color: var(--soft);
 }
@@ -566,7 +566,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12.5px;
+  font-size: var(--fs-caption);
   line-height: 1.7;
   color: var(--muted);
 }
@@ -684,8 +684,8 @@
   color: var(--dim);
 }
 .lz-deploy-row .lz-deploy-name {
-  font-size: 14px;
-  font-weight: 300;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-light);
   color: var(--soft);
 }
 .lz-deploy-row code {
