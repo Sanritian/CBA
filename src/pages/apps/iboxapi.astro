@@ -19,6 +19,8 @@ const siteUrl = Astro.site ?? new URL('https://cba.li');
 const appUrl = new URL(`/apps/${IBOXAPI.slug}`, siteUrl).href;
 const endpoint = IBOXAPI.endpoint;
 const webUrl = IBOXAPI.webUrl;
+const adminUrl = IBOXAPI.adminUrl;
+const healthUrl = IBOXAPI.healthUrl;
 
 const features = [
   { n: '01', title: '源控制台', desc: '同一套后台管理影视源、直播源和软件下载，支持分组、排序、搜索与批量启停。', icon: Layers, key: 'ib.feat.1.desc' },
@@ -68,7 +70,7 @@ const jsonLd = {
                 <Copy size={16} stroke-width={1.5} />
                 <span data-i18n="ib.action.copy">复制订阅地址</span>
               </button>
-              <a class="ib-btn" href={`${endpoint}/admin`} target="_blank" rel="noopener noreferrer">
+              <a class="ib-btn" href={adminUrl} target="_blank" rel="noopener noreferrer">
                 <Terminal size={16} stroke-width={1.5} />
                 <span data-i18n="ib.action.admin">管理后台</span>
               </a>
@@ -140,8 +142,8 @@ const jsonLd = {
               <article class="ib-entry-card">
                 <span class="mono">03 / ADMIN</span>
                 <h2 data-i18n="ib.entry.admin">管理后台</h2>
-                <a class="ib-link" href={`${endpoint}/admin`} target="_blank" rel="noopener noreferrer">
-                  <span>{endpoint}/admin</span>
+                <a class="ib-link" href={adminUrl} target="_blank" rel="noopener noreferrer">
+                  <span>{adminUrl}</span>
                   <ArrowUpRight size={14} stroke-width={1.5} />
                 </a>
                 <p data-i18n="ib.entry.adminDesc">管理影视源、直播源、接口源库和软件下载。</p>
@@ -195,7 +197,7 @@ curl -i "{endpoint}"
 curl -i "{webUrl}"
 
 <span class="tok-dim" data-i18n="ib.doc.commentHealth"># 健康检查</span>
-curl -i "{endpoint}/healthz"
+curl -i "{healthUrl}"
 {`{"status":"ok"}`}</code></pre>
               </div>
               <div class="ib-int-list">
@@ -208,11 +210,11 @@ curl -i "{endpoint}/healthz"
                   <span data-i18n="ib.api.webDesc">在浏览器打开 HTML 订阅展示页。</span>
                 </div>
                 <div class="ib-int-row">
-                  <b>{endpoint}/admin</b>
+                  <b>{adminUrl}</b>
                   <span data-i18n="ib.api.adminDesc">管理员登录入口，单管理员密码认证。</span>
                 </div>
                 <div class="ib-int-row">
-                  <b>{endpoint}/healthz</b>
+                  <b>{healthUrl}</b>
                   <span data-i18n="ib.api.healthDesc">返回 {'{"status":"ok"}'}，用于外部探活。</span>
                 </div>
               </div>
@@ -239,7 +241,7 @@ curl -i "{endpoint}/healthz"
 <span class="tok-dim">$</span> cd iboxapi
 <span class="tok-dim">$</span> cp .env.example .env
 <span class="tok-dim">$</span> docker compose up -d --build
-<span class="tok-dim">$</span> curl http://127.0.0.1:8000/healthz
+<span class="tok-dim">$</span> curl {healthUrl}
 {`{"status":"ok"}`}</code></pre>
               </div>
               <div class="ib-env">
