@@ -457,8 +457,7 @@
 .comments .artalk-host.artalk .atk-comment > .atk-main > .atk-body > .atk-content,
 .comments .artalk-host.artalk .atk-editor-plug-preview {
   color: var(--soft);
-  font-size: 15px;
-  line-height: 1.75;
+  font: 400 15px/1.8 var(--font);
   letter-spacing: 0.005em;
   overflow-wrap: break-word;
 }
@@ -888,8 +887,8 @@
   height: 24px;
 }
 .comments .artalk-host.artalk .atk-comment-children .atk-comment > .atk-main > .atk-body > .atk-content {
-  font-size: 14.5px;
-  line-height: 1.7;
+  font-size: 15px;
+  line-height: 1.8;
 }
 .comments .artalk-host.artalk .atk-comment-children .atk-comment-children {
   margin-top: 12px;
