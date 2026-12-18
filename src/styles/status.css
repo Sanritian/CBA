@@ -218,7 +218,7 @@
 }
 .status-card[data-server-open]:hover,
 .status-card[data-server-open]:focus-visible {
-  background: var(--tint-3);
+  background: var(--accent-soft);
 }
 .status-server-detail {
   margin-top: 14px;
