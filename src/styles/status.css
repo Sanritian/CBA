@@ -160,13 +160,28 @@
   font: 400 11px/1.4 var(--mono);
   color: var(--soft);
 }
+.status-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  font: 10px/1.4 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--dim);
+}
+.status-chart-head b {
+  font-weight: 400;
+  color: var(--muted);
+  text-align: right;
+}
 .status-bars {
   display: grid;
   grid-template-columns: repeat(30, minmax(2px, 1fr));
   gap: 2px;
   align-items: end;
   height: 26px;
-  margin-top: 12px;
+  margin-top: 8px;
 }
 .status-bars i {
   display: block;
@@ -178,6 +193,25 @@
   background: var(--rose);
 }
 .status-bars i.unknown {
+  background: var(--line);
+}
+.status-probes {
+  display: grid;
+  grid-template-columns: repeat(30, minmax(2px, 1fr));
+  gap: 2px;
+  align-items: end;
+  height: 30px;
+  margin-top: 8px;
+}
+.status-probes i {
+  display: block;
+  min-height: 2px;
+  background: color-mix(in srgb, var(--accent) 72%, transparent);
+}
+.status-probes i.down {
+  background: var(--rose);
+}
+.status-probes i.unknown {
   background: var(--line);
 }
 .status-meter {

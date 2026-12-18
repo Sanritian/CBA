@@ -2263,6 +2263,13 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       if (isNaN(d.getTime())) return '—';
       return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
     }
+    function fmtDateTime(ts) {
+      if (!ts) return '—';
+      var d = new Date(Number(ts) < 1e12 ? Number(ts) * 1000 : Number(ts));
+      if (isNaN(d.getTime())) return '—';
+      function p(n) { return String(n).padStart(2, '0'); }
+      return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    }
     function pct(a, b) {
       if (typeof a !== 'number' || typeof b !== 'number' || !b) return null;
       return Math.max(0, Math.min(100, (a / b) * 100));
@@ -2307,8 +2314,26 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
           var days = (m.uptime_days || []).slice(-30);
           var bars = days.map(function (d) {
             var cls = d.downtime_sec > 0 ? 'down' : d.unknown_sec > 0 ? 'unknown' : '';
-            return '<i class="' + cls + '" title="' + esc(fmtClock(d.day_start_at * 1000) + ' · ' + Number(d.uptime_pct || 0).toFixed(1) + '%') + '"></i>';
+            return '<i class="' + cls + '" title="' + esc(fmtDateTime(d.day_start_at * 1000).slice(0, 10) + ' · ' + Number(d.uptime_pct || 0).toFixed(1) + '%') + '"></i>';
           }).join('');
+          var heartbeats = (m.heartbeats || []).slice(-30);
+          var hbMax = 1;
+          heartbeats.forEach(function (hb) {
+            var lat = Number(hb.latency_ms);
+            if (isFinite(lat) && lat > hbMax) hbMax = lat;
+          });
+          var probes = heartbeats.map(function (hb) {
+            var st = String(hb.status || 'unknown');
+            var lat = Number(hb.latency_ms) || 0;
+            var pct = Math.max(8, Math.min(100, (lat / hbMax) * 100));
+            var cls = st === 'down' ? 'down' : st === 'up' ? '' : 'unknown';
+            var stLabel = t('status.' + (st === 'up' || st === 'down' || st === 'maintenance' ? st : 'unknown'));
+            return '<i class="' + cls + '" style="height:' + pct.toFixed(0) + '%" title="' + esc(fmtDateTime(hb.checked_at) + ' · ' + stLabel + ' · ' + Math.round(lat) + ' ms') + '"></i>';
+          }).join('');
+          var lastProbe = heartbeats.length ? heartbeats[heartbeats.length - 1] : null;
+          var probeSummary = heartbeats.length
+            ? t('status.probeCount', { n: heartbeats.length }) + ' · ' + fmtDateTime(lastProbe.checked_at)
+            : '—';
           return (
             '<article class="status-card">' +
               '<div class="status-card-head"><div><div class="status-name">' + esc(m.name || 'Monitor') + '</div>' +
@@ -2316,10 +2341,12 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
               '<span class="status-state"><i class="status-dot ' + dot + '"></i>' + esc(label) + '</span></div>' +
               '<div class="status-meta">' +
                 '<span>' + esc(t('status.latency')) + ' <b>' + (m.last_latency_ms != null ? esc(t('status.ms', { n: Math.round(m.last_latency_ms) })) : '—') + '</b></span>' +
-                '<span>' + esc(t('status.uptime')) + ' <b>' + esc(upPct) + '</b></span>' +
-                '<span>' + esc(t('status.lastCheck')) + ' <b>' + esc(fmtClock(m.last_checked_at)) + '</b></span>' +
+                '<span>' + esc(t('status.lastCheck')) + ' <b>' + esc(fmtDateTime(m.last_checked_at)) + '</b></span>' +
               '</div>' +
+              '<div class="status-chart-head"><span>' + esc(t('status.uptime')) + '</span><b>' + esc(upPct) + '</b></div>' +
               (bars ? '<div class="status-bars">' + bars + '</div>' : '') +
+              '<div class="status-chart-head"><span>' + esc(t('status.probes')) + '</span><b>' + esc(probeSummary) + '</b></div>' +
+              (probes ? '<div class="status-probes">' + probes + '</div>' : '<p class="status-empty-inline">' + esc(t('status.noHistory')) + '</p>') +
             '</article>'
           );
         }).join('') +
