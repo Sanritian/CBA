@@ -509,8 +509,108 @@
   color: var(--muted);
 }
 
+/* ---------- LZAPI 专用 ---------- */
+.lz-page .app-demo {
+  height: auto;
+  min-height: calc(var(--u) * 5 + 1px);
+}
+.lz-page .bili-form {
+  height: auto;
+  min-height: calc(var(--u) * 2);
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+.lz-pwd {
+  flex: 0 0 calc(var(--u) * 2 + 1px);
+}
+.lz-pwd input {
+  padding: 0 12px;
+  font-size: 12px;
+}
+.lz-submit {
+  width: calc(var(--u) * 3 + 1px);
+}
+.lz-page .bili-note {
+  min-height: var(--u);
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+.lz-result {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--line);
+}
+.lz-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--dim);
+}
+.lz-result-name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1.4;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+.lz-result-url {
+  margin: 0;
+  padding: 8px 10px;
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.lz-result-url code {
+  font: 11px/1.6 var(--mono);
+  color: var(--muted);
+}
+.lz-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lz-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font: 10.5px/1 var(--mono);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+.lz-action:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
 /* ---------- 窄屏 ---------- */
 @media (max-width: 860px) {
+  .lz-page .bili-row {
+    flex-direction: column;
+  }
+  .lz-page .bili-field,
+  .lz-page .lz-pwd,
+  .lz-page .lz-submit {
+    flex: none;
+    width: 100%;
+  }
+  .lz-page .lz-pwd {
+    border-top: 1px solid var(--line);
+  }
+  .lz-page .bili-submit {
+    border-top: 1px solid var(--line);
+  }
   .app-top .a-crumb {
     font-size: 10px;
   }

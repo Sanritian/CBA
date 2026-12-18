@@ -362,6 +362,12 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     }
   }
 
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('[data-open-discover]') : null;
+    if (!btn) return;
+    e.preventDefault();
+    openDiscoverOverlay();
+  });
   if (discoverBtn) {
     discoverBtn.addEventListener('click', function (e) {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -416,6 +422,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
   var discLinks = [], discSections = [], discLock = null;
   var appAbort = null, appSeq = 0;
   var statusAbort = null, statusTimer = null, statusSeq = 0, statusCloseDrawer = null;
+  var lzAbort = null;
   var biliMod = null, biliLoading = null;
   var artalkMod = null, artalkLoading = null, artalkIO = null;
   var musicMod = null, musicLoading = null, musicPendingToggle = false;
@@ -1175,9 +1182,132 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
   }
 
   /* ---------------- 应用宣传页：在线解析 / 健康检查 / 复制 ---------------- */
+  function initLzApp() {
+    var page = $('.lz-page');
+    if (!page) return;
+    var apiBase = (page.dataset.lzApi || 'https://lz.cba.li').replace(/\/+$/, '');
+    var form = $('[data-lz-form]', page);
+    var input = $('[data-lz-input]', page);
+    var pwdInput = $('[data-lz-pwd]', page);
+    var errEl = $('[data-lz-error]', page);
+    var statusEl = $('[data-lz-status]', page);
+    var dotEl = $('[data-lz-dot]', page);
+    var endpoint = $('[data-lz-endpoint]', page);
+    var resultEl = $('[data-lz-result]', page);
+    var nameEl = $('[data-lz-name]', page);
+    var sizeEl = $('[data-lz-size]', page);
+    var downEl = $('[data-lz-down]', page);
+    var openEl = $('[data-lz-open]', page);
+    var copyBtn = $('[data-lz-copy]', page);
+    var copyLabel = $('[data-lz-copy-label]', page);
+    var currentUrl = '';
+    var copyTimer = null;
+
+    function setStatus(state, text) {
+      if (dotEl) dotEl.dataset.state = state;
+      if (statusEl) statusEl.textContent = text;
+    }
+    function showError(msg) {
+      if (!errEl) return;
+      errEl.hidden = !msg;
+      errEl.textContent = msg || '';
+    }
+    function endpointFor(url, pwd, type) {
+      var q = '?url=' + encodeURIComponent(url);
+      if (pwd) q += '&pwd=' + encodeURIComponent(pwd);
+      if (type) q += '&type=' + encodeURIComponent(type);
+      return apiBase + '/' + q;
+    }
+    function parseInput() {
+      var raw = input ? input.value.trim() : '';
+      var match = raw.match(/https?:\/\/[^\s]+/i);
+      var url = match ? match[0] : raw;
+      var pwd = pwdInput ? pwdInput.value.trim() : '';
+      if (!pwd && raw) {
+        var pm = raw.match(/(?:密码|提取码|pwd)\s*[:：]?\s*([A-Za-z0-9]+)/i);
+        if (pm) {
+          pwd = pm[1];
+          if (pwdInput) pwdInput.value = pwd;
+        }
+      }
+      return { url: url, pwd: pwd };
+    }
+    function syncEndpoint() {
+      if (!endpoint) return;
+      var parsed = parseInput();
+      endpoint.textContent = parsed.url ? endpointFor(parsed.url, parsed.pwd) : apiBase + '/?url=…';
+    }
+    function showResult(data) {
+      currentUrl = data.downUrl || '';
+      if (nameEl) nameEl.textContent = data.name || '—';
+      if (sizeEl) sizeEl.textContent = [data.filesize, data.fromCache ? 'CACHE' : ''].filter(Boolean).join(' · ');
+      if (downEl) downEl.textContent = currentUrl;
+      if (openEl) openEl.href = currentUrl;
+      if (resultEl) resultEl.hidden = false;
+      setStatus('ok', t('lz.status.ok', { size: data.filesize || '—' }));
+    }
+    if (input) input.addEventListener('input', function () { showError(''); syncEndpoint(); });
+    if (pwdInput) pwdInput.addEventListener('input', function () { showError(''); syncEndpoint(); });
+    if (form && input) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var parsed = parseInput();
+        if (!/^https?:\/\//i.test(parsed.url)) {
+          showError(t('lz.error.invalid'));
+          input.focus();
+          return;
+        }
+        showError('');
+        if (resultEl) resultEl.hidden = true;
+        if (lzAbort) lzAbort.abort();
+        var ctrl = new AbortController();
+        lzAbort = ctrl;
+        setStatus('checking', t('lz.status.loading'));
+        var timer = setTimeout(function () { ctrl.abort(); }, 20000);
+        fetch(endpointFor(parsed.url, parsed.pwd), { cache: 'no-store', signal: ctrl.signal })
+          .then(function (res) {
+            return res.json().catch(function () { return null; });
+          })
+          .then(function (data) {
+            if (!data) throw new Error('bad response');
+            if (data.code === 200 && data.downUrl) {
+              showResult(data);
+            } else {
+              var msg = data.msg || t('lz.error.failed');
+              showError(msg);
+              setStatus('err', msg);
+            }
+          })
+          .catch(function () {
+            if (ctrl.signal.aborted && lzAbort !== ctrl) return;
+            showError(t('lz.error.failed'));
+            setStatus('err', t('app.status.offline'));
+          })
+          .finally(function () {
+            clearTimeout(timer);
+            if (lzAbort === ctrl) lzAbort = null;
+          });
+      });
+    }
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        if (!currentUrl) return;
+        copyText(currentUrl, function () {
+          if (copyLabel) {
+            copyLabel.textContent = t('lz.result.copied');
+            clearTimeout(copyTimer);
+            copyTimer = setTimeout(function () { copyLabel.textContent = t('lz.result.copy'); }, 1600);
+          }
+        });
+      });
+    }
+    syncEndpoint();
+    setStatus('', t('lz.status.idle'));
+  }
+
   function initApp() {
     var page = $('.app-page');
-    if (!page) return;
+    if (!page || !$('[data-bili-form]', page)) return;
     var base = (page.dataset.apiBase || '').replace(/\/+$/, '');
     var hpUrl = page.dataset.hpApi || (base + '/bilihp');
     var form = $('[data-bili-form]', page);
@@ -2018,6 +2148,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     if (statusTimer) { clearInterval(statusTimer); statusTimer = null; }
     if (statusCloseDrawer) { statusCloseDrawer(true); statusCloseDrawer = null; }
     root.classList.remove('status-drawer-open');
+    if (lzAbort) { lzAbort.abort(); lzAbort = null; }
     statusSeq++;
     appSeq++;
     if (appAbort) { appAbort.abort(); appAbort = null; }
@@ -2479,6 +2610,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       initDiscover();
     }
     if ($('.app-page')) initApp();
+    if ($('.lz-page')) initLzApp();
     if ($('[data-status-page]')) initStatus();
     if ($('[data-bili-video]')) loadBiliVideos();
     if ($('[data-artalk]')) scheduleArtalk();

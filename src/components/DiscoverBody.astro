@@ -36,6 +36,12 @@ const projects = [
     href: '/apps/biliurl',
     kind: '接口',
   },
+  {
+    name: 'LZAPI',
+    desc: '蓝奏云文件直链解析服务：支持提取码与 JSON / 302 两种返回。',
+    href: '/apps/lzapi',
+    kind: '接口',
+  },
 ];
 
 const CAT_KEY: Record<string, string> = { 笔记: 'notes', 资源: 'resources', 作品: 'works' };
@@ -101,7 +107,7 @@ const CAT_DESC: Record<string, string> = {
             {projects.map((pr) => (
               <a class="b disc-row disc-proj-row" href={pr.href}>
                 <span class="dr-name">{pr.name}</span>
-                <span class="dr-desc" data-i18n="projects.biliurl.desc">{pr.desc}</span>
+                <span class="dr-desc" data-i18n={pr.name === 'LZAPI' ? 'projects.lzapi.desc' : 'projects.biliurl.desc'}>{pr.desc}</span>
                 <span class="dr-count" data-i18n="unit.api">{pr.kind}</span>
                 <span class="dr-arrow" aria-hidden="true"><ArrowRight size={16} stroke-width={1.5} /></span>
               </a>

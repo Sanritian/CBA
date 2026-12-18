@@ -31,6 +31,22 @@ function hpApi() {
   return raw || 'https://cba-ai-proxy.sanritian-e06.workers.dev/bili/hp';
 }
 
+function lzApiBase() {
+  const raw = (import.meta.env.PUBLIC_LZAPI_BASE || 'https://lz.cba.li').trim();
+  return raw.replace(/\/+$/, '');
+}
+
+export const LZAPI = {
+  name: 'LZAPI',
+  slug: 'lzapi',
+  version: '1.0.0',
+  repo: 'https://github.com/Sanritian/LZAPI',
+  apiBase: lzApiBase(),
+  tagline: '把蓝奏云分享链接，变成一条直链。',
+  description:
+    '蓝奏云单文件分享直链解析服务。支持无提取码与带提取码分享，可返回 JSON 直链或直接 302 跳转下载，适合接入站点、下载器或自动化流程。',
+};
+
 export const BILIURL = {
   name: 'BiliURL',
   slug: 'biliurl',
