@@ -18,6 +18,7 @@ import { IBOXAPI } from '../../lib/site';
 const siteUrl = Astro.site ?? new URL('https://cba.li');
 const appUrl = new URL(`/apps/${IBOXAPI.slug}`, siteUrl).href;
 const endpoint = IBOXAPI.endpoint;
+const webUrl = IBOXAPI.webUrl;
 
 const features = [
   { n: '01', title: '源控制台', desc: '同一套后台管理影视源、直播源和软件下载，支持分组、排序、搜索与批量启停。', icon: Layers, key: 'ib.feat.1.desc' },
@@ -130,8 +131,8 @@ const jsonLd = {
               <article class="ib-entry-card">
                 <span class="mono">02 / WEB</span>
                 <h2 data-i18n="ib.entry.web">订阅展示页</h2>
-                <a class="ib-link" href={`${endpoint}/?format=html`} target="_blank" rel="noopener noreferrer">
-                  <span>{endpoint}/?format=html</span>
+                <a class="ib-link" href={webUrl} target="_blank" rel="noopener noreferrer">
+                  <span>{webUrl}</span>
                   <ArrowUpRight size={14} stroke-width={1.5} />
                 </a>
                 <p data-i18n="ib.entry.webDesc">浏览器查看当前订阅配置与可下载的软件列表。</p>
@@ -191,7 +192,7 @@ const jsonLd = {
 curl -i "{endpoint}"
 
 <span class="tok-dim" data-i18n="ib.doc.commentHtml"># 浏览器展示页</span>
-curl -i "{endpoint}/?format=html"
+curl -i "{webUrl}"
 
 <span class="tok-dim" data-i18n="ib.doc.commentHealth"># 健康检查</span>
 curl -i "{endpoint}/healthz"
@@ -203,8 +204,8 @@ curl -i "{endpoint}/healthz"
                   <span data-i18n="ib.api.subDesc">TVBox JSON 订阅入口，启用短地址后直接返回 JSON。</span>
                 </div>
                 <div class="ib-int-row">
-                  <b>{endpoint}/?format=html</b>
-                  <span data-i18n="ib.api.webDesc">在浏览器打开同一地址的 HTML 展示页。</span>
+                  <b>{webUrl}</b>
+                  <span data-i18n="ib.api.webDesc">在浏览器打开 HTML 订阅展示页。</span>
                 </div>
                 <div class="ib-int-row">
                   <b>{endpoint}/admin</b>
