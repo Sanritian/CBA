@@ -161,9 +161,12 @@
 }
 
 /* 在线解析：控制台 + 说明 */
+.lz-demo-sec {
+  margin-top: var(--u);
+}
 .lz-console-grid {
   align-items: start;
-  margin-top: var(--u);
+  margin-top: 0;
 }
 .lz-console {
   margin: 0 -1px -1px 0;
@@ -716,7 +719,7 @@
     line-height: 1.7;
   }
   .lz-console-grid {
-    margin-top: calc(var(--u) * 0.75);
+    margin-top: 0;
   }
   .lz-input-row {
     flex-wrap: wrap;
