@@ -301,8 +301,9 @@ OG 图版式由 `src/lib/og.ts` 控制，本机需要有中文字体（Noto Sans
 
 - 主题由 `html[data-theme="dark"]` / `html[data-theme="light"]` 控制，颜色 token 在 `src/styles/base.css` 的 `:root` 与 `html[data-theme="light"]` 里
 - 首帧内联脚本（`src/layouts/Base.astro`）先读 `localStorage` 的 `cba-theme`，没有就用系统偏好，避免刷新闪白 / 闪黑
-- 在发现页「06 偏好」里切换明暗主题、配色和语言
-- 配色存入 `cba-palette`，切换后同步 `<meta name="theme-color">`、代码高亮、粒子球颜色和顶栏 Logo 强调色
+- 在发现页「06 偏好」里切换明暗主题、配色、背景和语言
+- 站点背景三选一，互不同时出现：[ascii-pond](https://github.com/stqfdyr/ascii-pond)（锦鲤池塘）、[ascii-ghost](https://github.com/Ethan2258/ascii-ghost)（幽灵鬼域）和粒子球（orb）；前两者源码内嵌在 `src/scripts/backgrounds/`（均为 MIT 许可），由 `src/scripts/background.js` 按选择挂载一个场景并跟随明暗主题与配色（池塘的锦鲤配色按当前强调色去饱和、混入页面底色，避免比正文更抢眼）；粒子球只在首页与文章页沿 `[data-orb]` 锚点滚动；这些页面上鬼域的幽灵和池塘的锦鲤也会复用同一滚动轨迹，追着锚点游动 / 飘移，随后慢慢散开；偏好里的「背景」开关存入 `cba-bg`，「背景样式」存入 `cba-bg-scene`（`pond` / `ghost` / `orb`），首帧脚本同步 `html[data-bg]` 与 `html[data-bg-scene]`，关闭或切换场景时销毁旧动画实例
+- 配色存入 `cba-palette`，切换后同步 `<meta name="theme-color">`、代码高亮、粒子球颜色、背景池塘配色和顶栏 Logo 强调色
 
 | 配色 | key |
 | --- | --- |

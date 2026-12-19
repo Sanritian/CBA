@@ -296,10 +296,49 @@ html.disc-open {
   transform: translateX(18px);
   background: var(--accent);
 }
+.disc-bgscene-row .dr-name {
+  width: auto;
+}
+.bg-scene-picker {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+.bg-scene-opt {
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  font: 11px/1 var(--mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.25s, border-color 0.25s;
+}
+.bg-scene-opt + .bg-scene-opt {
+  margin-left: -1px;
+}
+.bg-scene-opt:hover {
+  color: var(--accent);
+}
+.bg-scene-opt[aria-checked="true"] {
+  position: relative;
+  z-index: 1;
+  border-color: var(--accent);
+  color: var(--accent);
+}
 
 @media (max-width: 860px) {
-  .disc-palette-row .dr-desc {
+  .disc-palette-row .dr-desc,
+  .disc-bgscene-row .dr-desc {
     display: none;
+  }
+  .bg-scene-opt {
+    padding: 0 6px;
+    font-size: 10px;
   }
 }
 

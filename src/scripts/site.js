@@ -3,7 +3,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
 /* ============================================================
    CBA 博客 — 交互
    1. 网格计算：--u / --gut / --cols / --rows，宽屏钉屏、窄屏流式
-   2. 盒子描边绘制、滚动驱动、粒子球
+   2. 盒子描边绘制、滚动驱动
    3. 首页：精选轮播 / 栏目轮换 / 摘录滚动 / 逐字点亮
    4. 文章：目录高亮 / 阅读进度
    ============================================================ */
@@ -24,6 +24,69 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     if (tr) tr.setAttribute('aria-expanded', 'false');
     var menu = $('[data-lang-menu]', sel);
     if (menu) menu.hidden = true;
+  }
+
+  /* ---------------- 背景 ---------------- */
+  var bgMod = null, bgLoading = null;
+  function bgEnabled() {
+    try { return localStorage.getItem('cba-bg') !== 'off'; } catch (e) { return true; }
+  }
+  function normBgScene(v) {
+    return v === 'ghost' || v === 'orb' ? v : 'pond';
+  }
+  function bgScene() {
+    try { return normBgScene(localStorage.getItem('cba-bg-scene')); } catch (e) { return 'pond'; }
+  }
+  function currentBgScene() {
+    return normBgScene(root.dataset.bgScene);
+  }
+  function syncBgControls(on, scene) {
+    $$('[data-bg-toggle]').forEach(function (b) {
+      b.setAttribute('aria-checked', String(on));
+      b.setAttribute('aria-pressed', String(on));
+      var label = $('[data-bg-label]', b);
+      if (label) label.textContent = t(on ? 'prefs.bgOn' : 'prefs.bgOff');
+    });
+    $$('[data-bg-scene-set]').forEach(function (b) {
+      b.setAttribute('aria-checked', String(b.dataset.bgSceneSet === scene));
+    });
+  }
+  function loadBackground() {
+    if (bgMod) return Promise.resolve(bgMod);
+    if (bgLoading) return bgLoading;
+    bgLoading = import('./background.js').then(
+      function (m) {
+        bgMod = m;
+        bgLoading = null;
+        return m;
+      },
+      function (err) {
+        bgLoading = null;
+        throw err;
+      }
+    );
+    return bgLoading;
+  }
+  function applyBackground(on, persist, scene) {
+    on = !!on;
+    scene = scene ? normBgScene(scene) : bgScene();
+    root.dataset.bg = on ? 'on' : 'off';
+    root.dataset.bgScene = scene;
+    syncBgControls(on, scene);
+    if (persist) {
+      try {
+        localStorage.setItem('cba-bg', on ? 'on' : 'off');
+        localStorage.setItem('cba-bg-scene', scene);
+      } catch (e) {}
+    }
+    if (on) {
+      loadBackground().then(function (m) {
+        if (root.dataset.bg === 'off') return;
+        m.startBackground(currentBgScene());
+      }).catch(function () {});
+    } else if (bgMod) {
+      bgMod.stopBackground();
+    }
   }
 
   /* ---------------- 主题与配色 ---------------- */
@@ -52,6 +115,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     if (persist) {
       try { localStorage.setItem('cba-palette', p); } catch (e) {}
     }
+    if (bgMod) bgMod.syncPalette();
     syncThemeColor();
   }
   function syncThemeControls(theme) {
@@ -64,17 +128,20 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     });
   }
   function applyTheme(t, persist) {
+    var changed = root.dataset.theme !== t;
     root.dataset.theme = t;
     syncThemeControls(t);
     syncThemeColor();
     if (persist) {
       try { localStorage.setItem('cba-theme', t); } catch (e) {}
     }
+    if (bgMod) bgMod.setTheme(t === 'light', changed ? 560 : 0);
     if (artalkMod) artalkMod.updateArtalkTheme();
   }
   applyPalette(paletteName(), false);
   applyTheme(themeName(), false);
   applyI18n();
+  applyBackground(bgEnabled(), false);
   // 偏好设置里的开关、配色与语言选项按需渲染，用事件委托兼容 ClientRouter 换页
   document.addEventListener('click', function (e) {
     var target = e.target;
@@ -105,6 +172,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       var box2 = lopt.closest('[data-lang-select]');
       switchContentLang(lopt.dataset.langOption);
       syncThemeControls(themeName());
+      syncBgControls(root.dataset.bg !== 'off', currentBgScene());
       closeLangSelect(box2);
       var tr = box2 && $('[data-lang-trigger]', box2);
       if (tr) tr.focus();
@@ -114,11 +182,22 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     if (lbtn) {
       switchContentLang(lbtn.dataset.langSet);
       syncThemeControls(themeName());
+      syncBgControls(root.dataset.bg !== 'off', currentBgScene());
       return;
     }
     var btn = target.closest('[data-theme-toggle]');
     if (btn) {
       applyTheme(themeName() === 'light' ? 'dark' : 'light', true);
+      return;
+    }
+    var bgb = target.closest('[data-bg-toggle]');
+    if (bgb) {
+      applyBackground(!bgEnabled(), true);
+      return;
+    }
+    var bgscene = target.closest('[data-bg-scene-set]');
+    if (bgscene) {
+      applyBackground(root.dataset.bg !== 'off', true, bgscene.dataset.bgSceneSet);
       return;
     }
     var pbtn = target.closest('[data-palette-set]');
@@ -1860,144 +1939,6 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     }
   });
 
-  /* ---------------- 粒子球 ---------------- */
-  (function () {
-    var canvas = $('.orb');
-    if (!canvas) return;
-    var ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    var anchors = $$('main [data-orb]');
-    var N = innerWidth < 700 ? 280 : innerWidth < 1200 ? 680 : 960;
-    var pts = new Float32Array(N * 3), seed = new Float32Array(N);
-    for (var i = 0; i < N; i++) {
-      var y = 1 - ((i + 0.5) / N) * 2, r = Math.sqrt(1 - y * y), th = i * 2.399963;
-      pts[i * 3] = Math.cos(th) * r; pts[i * 3 + 1] = y; pts[i * 3 + 2] = Math.sin(th) * r;
-      seed[i] = Math.random();
-    }
-    var SHAPES = { sphere: [0.035, 0], blob: [0.13, 0], dust: [0.05, 0.38] };
-    var PALETTE_COLORS = {
-      teal: {
-        dark: { white: [250, 250, 250], teal: [67, 202, 188], amber: [217, 164, 65], rose: [224, 138, 124] },
-        light: { white: [23, 23, 26], teal: [18, 137, 125], amber: [156, 109, 19], rose: [180, 85, 63] },
-      },
-      amber: {
-        dark: { white: [251, 247, 239], teal: [231, 164, 76], amber: [214, 179, 111], rose: [230, 142, 118] },
-        light: { white: [28, 24, 19], teal: [163, 95, 12], amber: [127, 103, 24], rose: [176, 82, 60] },
-      },
-      indigo: {
-        dark: { white: [244, 248, 255], teal: [93, 169, 255], amber: [224, 179, 92], rose: [232, 144, 158] },
-        light: { white: [18, 23, 34], teal: [31, 99, 196], amber: [138, 100, 22], rose: [178, 74, 97] },
-      },
-      rose: {
-        dark: { white: [253, 244, 247], teal: [240, 127, 160], amber: [224, 176, 106], rose: [196, 155, 230] },
-        light: { white: [29, 20, 24], teal: [192, 61, 104], amber: [142, 105, 27], rose: [118, 83, 181] },
-      },
-    };
-    function themeCol(name) {
-      var pal = PALETTE_COLORS[root.dataset.palette] || PALETTE_COLORS.teal;
-      var set = pal[themeName()] || pal.dark;
-      return set[name] || set.white;
-    }
-    var col0 = themeCol('white').slice();
-    var cur = { x: innerWidth / 2, y: innerHeight / 2, r: 0, blob: 0.035, dust: 0, a: 0, col: col0.slice() };
-    var tgt = { x: cur.x, y: cur.y, r: 0, blob: 0.035, dust: 0, a: 0, col: col0.slice(), name: 'sphere' };
-    var mx = 0, my = 0, smx = 0, smy = 0, dpr = 1, W = 0, H = 0;
-    var readout = $('[data-readout]'), pMeta = $('[data-p-meta]'), lastRead = 0;
-    document.addEventListener('astro:page-load', function () {
-      anchors = $$('main [data-orb]');
-      readout = $('[data-readout]');
-      pMeta = $('[data-p-meta]');
-    });
-
-    var cleared = true;
-    function size() {
-      // 高分屏上把画布像素比封顶：点阵本身很小，再高的倍率只会白烧 GPU
-      dpr = Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.25 : 1.5);
-      W = innerWidth; H = innerHeight;
-      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      cleared = true;
-    }
-    var lastPick = -1e9;
-    function pick(now) {
-      if (now - lastPick < 160) return;
-      lastPick = now;
-      var best = null, bd = Infinity, vc = H / 2;
-      for (var k = 0; k < anchors.length; k++) {
-        var rc = anchors[k].getBoundingClientRect();
-        if (rc.bottom < 0 || rc.top > H || rc.width === 0) continue;
-        var d = Math.abs((rc.top + rc.bottom) / 2 - vc);
-        if (d < bd) { bd = d; best = { el: anchors[k], rc: rc }; }
-      }
-      if (!best) { tgt.a = 0; return; }
-      var el = best.el, rc2 = best.rc, sh = SHAPES[el.dataset.orb] || SHAPES.sphere;
-      tgt.x = rc2.left + rc2.width / 2;
-      tgt.y = rc2.top + rc2.height / 2;
-      tgt.r = Math.min(rc2.width, rc2.height) * (+el.dataset.orbScale || 0.3);
-      tgt.blob = sh[0]; tgt.dust = sh[1]; tgt.a = 1;
-      tgt.col = themeCol(el.dataset.orbColor);
-      tgt.name = el.dataset.orb;
-    }
-    var lastFrame = -1e9;
-    function draw(t) {
-      if (!RM && t - lastFrame < 32) {
-        requestAnimationFrame(draw);
-        return;
-      }
-      lastFrame = t;
-      pick(t);
-      var k = RM ? 1 : 0.12, kc = RM ? 1 : 0.06;
-      if (cur.r === 0) { cur.x = tgt.x; cur.y = tgt.y; }
-      cur.x += (tgt.x - cur.x) * k; cur.y += (tgt.y - cur.y) * k; cur.r += (tgt.r - cur.r) * k;
-      cur.blob += (tgt.blob - cur.blob) * kc; cur.dust += (tgt.dust - cur.dust) * kc;
-      cur.a += (tgt.a - cur.a) * kc;
-      for (var c = 0; c < 3; c++) cur.col[c] += (tgt.col[c] - cur.col[c]) * kc;
-      smx += (mx - smx) * 0.05; smy += (my - smy) * 0.05;
-      if (cur.a > 0.01 && cur.r > 2) {
-        cleared = false;
-        ctx.clearRect(0, 0, W, H);
-        var time = RM ? 0 : t;
-        var ry = time * 0.00018 + smx * 0.6, rx = 0.35 + smy * 0.4;
-        var cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
-        ctx.fillStyle = 'rgb(' + (cur.col[0] | 0) + ',' + (cur.col[1] | 0) + ',' + (cur.col[2] | 0) + ')';
-        for (var i2 = 0; i2 < N; i2++) {
-          var x = pts[i2 * 3], y2 = pts[i2 * 3 + 1], z = pts[i2 * 3 + 2];
-          var d2 = 1 + cur.blob * 2.2 * Math.sin(x * 3.1 + time * 0.0011) * Math.sin(y2 * 2.7 + time * 0.0013) * Math.sin(z * 3.3 + time * 0.0009);
-          d2 += cur.dust * (seed[i2] - 0.5) * 2 * (0.7 + 0.3 * Math.sin(time * 0.0006 + seed[i2] * 6.28));
-          x *= d2; y2 *= d2; z *= d2;
-          var x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
-          var y1 = y2 * cx - z1 * sx, z2 = y2 * sx + z1 * cx;
-          var p2 = 2.8 / (2.8 - z2);
-          var sz = (0.55 + (z2 + 1) * 0.5) * (cur.dust > 0.2 ? 0.8 : 1);
-          ctx.globalAlpha = Math.max(0, (0.14 + (z2 + 1) * 0.36) * cur.a);
-          ctx.fillRect(cur.x + x1 * cur.r * p2, cur.y + y1 * cur.r * p2, sz, sz);
-        }
-        ctx.globalAlpha = 1;
-      } else if (!cleared) {
-        ctx.clearRect(0, 0, W, H);
-        cleared = true;
-      }
-      if (t - lastRead > 250) {
-        lastRead = t;
-        if (readout) readout.textContent = 'points ' + N + ' · rot ' + ((t * 0.00018) % 6.283).toFixed(2) + ' rad · blob ' + cur.blob.toFixed(2);
-        if (pMeta) pMeta.textContent = 'shape ' + tgt.name + ' · ' + cur.blob.toFixed(2);
-      }
-      if (!RM) requestAnimationFrame(draw);
-    }
-    addEventListener('pointermove', function (e) {
-      mx = (e.clientX / innerWidth) * 2 - 1;
-      my = (e.clientY / innerHeight) * 2 - 1;
-    }, { passive: true });
-    addEventListener('resize', function () { size(); if (RM) draw(0); });
-    size();
-    if (RM) {
-      addEventListener('scroll', function () { requestAnimationFrame(function () { draw(0); }); }, { passive: true });
-      draw(0);
-    } else {
-      requestAnimationFrame(draw);
-    }
-  })();
-
   /* ---------------- 订阅表单 ---------------- */
   var captchaPending = null;
   function mountCaptcha(node, siteKey) {
@@ -2797,6 +2738,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     applyPalette(p, false);
     applyTheme(t, false);
     applyI18n();
+    applyBackground(bgEnabled(), false);
     root.classList.add('js');
     if (!RM && 'IntersectionObserver' in window) root.classList.add('lines');
   }

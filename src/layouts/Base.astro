@@ -206,6 +206,14 @@ const ld = jsonLd ?? defaultLd;
         var tc = document.querySelector('[data-theme-color]');
         if (tc) tc.setAttribute('content', PAL_BG[pal][theme]);
 
+        var bg = '', bgScene = '';
+        try {
+          bg = localStorage.getItem('cba-bg') || '';
+          bgScene = localStorage.getItem('cba-bg-scene') || '';
+        } catch (e) {}
+        r.dataset.bg = bg === 'off' ? 'off' : 'on';
+        r.dataset.bgScene = bgScene === 'ghost' || bgScene === 'orb' ? bgScene : 'pond';
+
         try {
           var slowNet = navigator.connection && (navigator.connection.saveData || /(^|-)2g$/.test(navigator.connection.effectiveType || ''));
           if (r.dataset.intro === '1' && !rm && innerWidth > 860 && !slowNet && !sessionStorage.getItem('cba-intro')) {
@@ -219,6 +227,8 @@ const ld = jsonLd ?? defaultLd;
   <body class={bodyClass} data-pagefind-ignore={skipIndex ? '' : undefined}>
     <a class="skip" href="#main" data-i18n="a11y.skip">跳到正文</a>
     {intro && <Intro />}
+    <canvas class="bg-canvas bg-ghost" data-bg-ghost aria-hidden="true" transition:persist="site-bg-ghost"></canvas>
+    <canvas class="bg-canvas bg-pond" data-bg-pond aria-hidden="true" transition:persist="site-bg-pond"></canvas>
     <canvas class="orb" aria-hidden="true" transition:persist="site-orb"></canvas>
     <Header back={back} locale={locale} />
     <button class="b top-btn" type="button" data-to-top aria-label="返回顶部" title="返回顶部" data-i18n-aria="nav.top" data-i18n-title="nav.top" transition:persist="site-top">

@@ -194,6 +194,63 @@ const CAT_DESC: Record<string, string> = {
                 <span class="pref-track" aria-hidden="true"><span class="pref-knob"></span></span>
               </button>
             </div>
+            <div class="b disc-row disc-pref-row">
+              <span class="dr-name pref-name" data-i18n="prefs.background">背景</span>
+              <span class="dr-desc" data-i18n="prefs.backgroundDesc">显示字符池塘与幽灵鬼域背景。</span>
+              <button
+                class="pref-toggle"
+                type="button"
+                role="switch"
+                aria-checked="true"
+                aria-label="背景"
+                title="开关背景"
+                data-i18n-aria="prefs.backgroundSwitch"
+                data-i18n-title="prefs.backgroundToggleTitle"
+                data-bg-toggle
+              >
+                <span class="pref-label" data-bg-label>开启</span>
+                <span class="pref-track" aria-hidden="true"><span class="pref-knob"></span></span>
+              </button>
+            </div>
+            <div class="b disc-row disc-pref-row disc-bgscene-row">
+              <span class="dr-name pref-name" data-i18n="prefs.backgroundScene">背景样式</span>
+              <span class="dr-desc" data-i18n="prefs.backgroundSceneDesc">选择锦鲤池塘、幽灵鬼域或粒子球。</span>
+              <div
+                class="bg-scene-picker"
+                role="radiogroup"
+                aria-label="背景样式"
+                data-i18n-aria="prefs.backgroundSceneGroup"
+                data-bg-scene-picker
+              >
+                <button
+                  class="bg-scene-opt"
+                  type="button"
+                  role="radio"
+                  aria-checked="true"
+                  data-bg-scene-set="pond"
+                  data-i18n="prefs.bgScenePond"
+                  data-i18n-aria="prefs.bgScenePond"
+                >锦鲤池塘</button>
+                <button
+                  class="bg-scene-opt"
+                  type="button"
+                  role="radio"
+                  aria-checked="false"
+                  data-bg-scene-set="ghost"
+                  data-i18n="prefs.bgSceneGhost"
+                  data-i18n-aria="prefs.bgSceneGhost"
+                >幽灵鬼域</button>
+                <button
+                  class="bg-scene-opt"
+                  type="button"
+                  role="radio"
+                  aria-checked="false"
+                  data-bg-scene-set="orb"
+                  data-i18n="prefs.bgSceneOrb"
+                  data-i18n-aria="prefs.bgSceneOrb"
+                >粒子球</button>
+              </div>
+            </div>
             <div class="b disc-row disc-pref-row disc-palette-row">
               <span class="dr-name pref-name" data-i18n="prefs.palette">配色</span>
               <span class="dr-desc" data-i18n="prefs.paletteDesc">切换站点强调色</span>

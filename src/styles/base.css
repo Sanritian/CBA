@@ -303,6 +303,34 @@ img {
 .skip:focus {
   left: 16px;
 }
+/* ---------- ASCII 背景层：鬼域在下，池塘在上 ---------- */
+.bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+.bg-ghost {
+  opacity: 0.86;
+}
+.bg-pond {
+  opacity: 0.9;
+}
+html[data-theme="light"] .bg-ghost {
+  opacity: 0.58;
+}
+html[data-bg="off"] .bg-canvas,
+html[data-bg="off"] .orb,
+html[data-bg="on"][data-bg-scene="pond"] .bg-ghost,
+html[data-bg="on"][data-bg-scene="pond"] .orb,
+html[data-bg="on"][data-bg-scene="ghost"] .bg-pond,
+html[data-bg="on"][data-bg-scene="ghost"] .orb,
+html[data-bg="on"][data-bg-scene="orb"] .bg-ghost,
+html[data-bg="on"][data-bg-scene="orb"] .bg-pond {
+  display: none;
+}
 .orb {
   position: fixed;
   inset: 0;
