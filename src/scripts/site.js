@@ -1815,8 +1815,9 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
         var bordered = el.matches('h2, .code, figure.img, .bili-video, hr, table');
         var grid = bordered ? u : lh;
         // 二级标题：至少空出一整格，并且顶线落在整格线上
+        // 盒子高度常带 1px 描边偏移，容差取 1.5px，避免刚好越过格线时多跳一格
         var target2 = el.matches('.prose h2')
-          ? Math.ceil((ptop - 0.5) / u) * u
+          ? Math.ceil((ptop - 1.5) / u) * u
           : Math.round(ptop / grid) * grid;
         var prev2 = el.previousElementSibling;
         while (prev2 && !prev2.getClientRects().length) prev2 = prev2.previousElementSibling;
