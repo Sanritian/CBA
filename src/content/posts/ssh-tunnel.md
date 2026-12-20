@@ -1,72 +1,68 @@
 ---
-title: SSH 隧道：把内网服务拉到手边
-description: 服务器上的服务只监听 127.0.0.1，外面访问不到？用 SSH 的 -L / -R / -D 把内网服务拉到手边，长期运行再交给 systemd。
+title: SSH 隧道，一篇就够
+description: 把你电脑上的端口接到服务器端口，用 ssh -L 访问只监听 127.0.0.1 的内网服务；长期运行交给 systemd，顺便了解 -R 和 -D。
 date: 2026-12-20
 category: 笔记
-tags: [SSH, 网络, 运维]
+tags: [SSH, 隧道, 运维]
 featured: false
 ---
 
-平时会碰到这种情况：服务器上的服务只监听 `127.0.0.1`，外面访问不到；或者一台机器只开了 SSH 端口，里面的网页拿不出来。SSH 隧道就是干这个的。
+## 它是干嘛的
 
-## 最常用：-L
+服务器上跑了个网页，但只允许服务器自己访问。你在自己电脑上打不开。
+
+SSH 隧道就是搭根管子：把你电脑上的一个端口，接到服务器上的那个端口。之后你访问自己电脑的端口，实际看到的是服务器上的网页。
+
+## 最简单的用法
 
 ```sh
 ssh -L 18002:127.0.0.1:8002 root@example.com
 ```
 
-意思是在本机开一个 `18002`，访问它就等于访问 `example.com` 的 `8002`。
+这行命令从左往右读：
+
+- `18002`：你电脑上开的端口
+- `127.0.0.1:8002`：服务器要连的地址和端口
+- `root@example.com`：你平时 ssh 登录的服务器
+
+跑完这行，终端会停住，别关。然后浏览器打开：
 
 ```text
-本机 127.0.0.1:18002
-        │
-        ▼
-   SSH 加密连接
-        │
-        ▼
-example.com 上的 127.0.0.1:8002
+http://127.0.0.1:18002
 ```
 
-命令跑着，别关终端。然后浏览器打开 `http://127.0.0.1:18002`。
+看到的就是服务器上 `8002` 的服务。
 
-中间那个 `127.0.0.1` 是站在 `example.com` 的角度看的。如果服务在它内网的另一台机器上，就写那台的 IP，比如 `-L 18002:192.168.1.10:8002`。
+## 中间那个地址写谁
 
-## 不想占着终端
+写服务器能访问到的地址。
 
-加 `-N` 和 `-f`：
+- 服务就在服务器本机：写 `127.0.0.1`
+- 服务在服务器内网的另一台机器：写那台的 IP，比如 `192.168.1.10`
+
+很多人在这里写自己电脑的 `127.0.0.1`，然后连不上。这个地址是站在服务器的角度看的。
+
+## 不想一直开着终端
+
+加三个字母：
 
 ```sh
 ssh -fNT -L 18002:127.0.0.1:8002 root@example.com
 ```
 
-`-N` 表示不执行远程命令，`-T` 表示不分配终端，`-f` 表示认证后转到后台。
+`-f` 是转到后台，`-N` 是不执行远程命令，`-T` 是不分配终端。终端可以关，隧道还在。
 
-关掉：
+要关掉：
 
 ```sh
 pkill -f 'ssh -fNT -L 18002'
 ```
 
-## 几个常用参数
+## 让它一直跑
 
-```sh
-ssh -NT \
-  -i ~/.ssh/id_ed25519 \
-  -o ServerAliveInterval=30 \
-  -o ExitOnForwardFailure=yes \
-  -L 18002:127.0.0.1:8002 \
-  root@example.com
-```
+后台跑的命令，服务器一重启就没了。用 systemd 管起来。
 
-- `-i` 指定密钥
-- `ServerAliveInterval=30` 每 30 秒发个包，防止空闲被断
-- `ExitOnForwardFailure=yes` 端口占用时直接退出，不然会出现“命令在跑但没转发”的情况
-
-## 长期跑：systemd
-
-临时用 `-f` 可以，服务器一重启就没了。要长期跑，写个 systemd 服务。
-
-`/etc/systemd/system/ssh-tunnel.service`：
+新建 `/etc/systemd/system/ssh-tunnel.service`，把里面的地址和端口换成你的：
 
 ```ini
 [Unit]
@@ -79,12 +75,10 @@ ExecStart=/usr/bin/ssh -NT \
   -i /root/.ssh/tunnel_key \
   -o IdentitiesOnly=yes \
   -o BatchMode=yes \
-  -o StrictHostKeyChecking=accept-new \
   -o ServerAliveInterval=30 \
-  -o ServerAliveCountMax=3 \
   -o ExitOnForwardFailure=yes \
   -L 127.0.0.1:18002:127.0.0.1:8002 \
-  -p 2222 root@example.com
+  root@example.com
 Restart=always
 RestartSec=5
 
@@ -97,90 +91,51 @@ WantedBy=multi-user.target
 ```sh
 systemctl daemon-reload
 systemctl enable --now ssh-tunnel
-systemctl status ssh-tunnel
 ```
 
-几个坑：
+就这两条。之后开机会自己启动，断了会自己重连。
 
-- 不要在 systemd 里用 `-f`，SSH 转到后台，systemd 会以为进程退出了
-- 一定要加 `BatchMode=yes`，不然启动时等密码输入，卡住
-- 密钥提前配好，先手动 ssh 一次确认能通
+有两个地方别写错：
 
-## 把隧道放到公网
+- 不要加 `-f`，systemd 会以为程序已经退出
+- 加上 `BatchMode=yes`，不然启动时卡在输入密码
 
-隧道跑在公网服务器上，但只想自己访问，绑定 `127.0.0.1` 就行，然后本机再 `ssh -L` 一次。
+## 出问题了先看这三个
 
-想让别人访问，前面加个 Nginx：
+**connection refused**
 
-```nginx
-server {
-    listen 80;
-    server_name app.example.com;
+隧道是通的，但服务器那个端口没服务。去服务器上执行 `curl 127.0.0.1:8002` 看看。
 
-    location / {
-        proxy_pass http://127.0.0.1:18002;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-    }
-}
-```
+**Permission denied (publickey)**
 
-不要直接把 `-L` 绑到 `0.0.0.0` 然后裸奔，除非你清楚后果。
+公钥没配好。检查 `~/.ssh` 权限是 700，`~/.ssh/authorized_keys` 是 600。
 
-## 反向：-R
+**Address already in use**
 
-`-L` 是把远程服务拉到本地，`-R` 是把本地服务推到远程。
+你电脑上的端口被占了。换个数字，比如把 `18002` 改成 `18003`。
+
+## 另外两种，知道就行
+
+`-R` 反过来，把本机服务推到服务器上：
 
 ```sh
 ssh -R 8080:127.0.0.1:3000 root@example.com
 ```
 
-这样访问 `example.com:8080` 就是访问你本机的 `3000`。
+访问 `example.com:8080` 就是访问你电脑的 `3000`。
 
-默认只有 `example.com` 自己能访问 `8080`。要让外面访问，服务端 `/etc/ssh/sshd_config` 加：
-
-```conf
-GatewayPorts clientspecified
-```
-
-然后：
-
-```sh
-ssh -R 0.0.0.0:8080:127.0.0.1:3000 root@example.com
-```
-
-改完重启 sshd。
-
-## 代理：-D
+`-D` 把服务器当代理：
 
 ```sh
 ssh -D 1080 -N root@example.com
 ```
 
-浏览器设置 SOCKS5 `127.0.0.1:1080`，流量就从服务器走。注意是 SOCKS5，不是 HTTP 代理。
+浏览器里填 SOCKS5 `127.0.0.1:1080`，流量就从服务器走。
 
-## 出问题看这里
-
-**connection refused**
-
-隧道通了，但对面端口没服务。去服务器上 `curl 127.0.0.1:8002` 看看。
-
-**Permission denied (publickey)**
-
-公钥没加上，或者权限不对。`~/.ssh` 是 700，`authorized_keys` 是 600。
-
-**Address already in use**
-
-本地端口被占了。`ss -ltnp | grep 18002` 看一下，换个端口。
-
-**命令在跑但访问不了**
-
-加 `-v` 看日志，或者检查目标地址是不是写错了。`127.0.0.1` 是相对 SSH 服务器来说的。
-
-## 平时够用的一条
+## 记住这一条
 
 ```sh
 ssh -L 18002:127.0.0.1:8002 user@host
 ```
 
-需要长期跑就套 systemd，加 `Restart=always`。别的都是在这个基础上加参数。
+大部分时候这就够了。需要长期跑，再套上面的 systemd。
