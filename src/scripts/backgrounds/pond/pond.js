@@ -97,6 +97,9 @@ export class Pond {
     this.avoid = [];
     /** Shared [data-orb] follow point (canvas space), set by mount when a trajectory is given. */
     this.attractor = null;
+    /** Trail ring geometry derived from width once per resize (see koi.js). */
+    this.trailSpreadMax = 380;
+    this.trailRingScale = 1;
     this.nextId = 1;
     this.settleAt = 0;
   }
@@ -105,6 +108,8 @@ export class Pond {
     const first = this.width === 0;
     this.width = width;
     this.height = height;
+    this.trailSpreadMax = clamp(width * 0.3, 90, 380);
+    this.trailRingScale = clamp(width / 900, 0.55, 1);
     if (first) for (const s of this.species) s.seed(this);
     else this.settleAt = this.time + RESIZE_SETTLE;
   }

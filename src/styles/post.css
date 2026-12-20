@@ -297,9 +297,10 @@
   color: var(--inline-text);
 }
 .prose pre {
+  /* Shiki 把背景写进 pre 的行内样式，这里改写变量让代码框透出页面背景 */
+  --astro-code-background: transparent;
   padding: 20px 22px;
   border: 1px solid var(--line);
-  background: var(--code-bg);
   overflow-x: auto;
   font: 13.5px/1.85 var(--mono);
   color: var(--code-text);
@@ -320,7 +321,6 @@
   flex-direction: column;
   margin-top: 0;
   border: 1px solid var(--line);
-  background: var(--code-bg);
   overflow: hidden;
   transition: height 0.35s var(--ease);
 }
@@ -338,16 +338,9 @@
   pointer-events: none;
   z-index: 2;
 }
-.prose .code.is-collapsed::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: var(--code-foot-h, 0px);
-  height: calc(var(--lh) * 1.5);
-  background: linear-gradient(to bottom, transparent, var(--code-bg) 88%);
-  pointer-events: none;
-  z-index: 1;
+.prose .code.is-collapsed pre {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.775em), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 2.775em), transparent);
 }
 .prose .code pre {
   flex: 1;
@@ -356,7 +349,6 @@
   padding: 14px 0;
   border: 0;
   border-radius: 0;
-  background: var(--code-bg);
   overflow-x: auto;
   overflow-y: hidden;
   font: 13.5px/1.85 var(--mono);
@@ -399,7 +391,6 @@
   align-items: stretch;
   height: var(--lh);
   border-bottom: 1px solid var(--line);
-  background: var(--code-head);
   font: 10px/1 var(--mono);
   letter-spacing: 0.12em;
   color: var(--code-lang);
@@ -408,7 +399,6 @@
   flex: none;
   height: var(--lh);
   border-top: 1px solid var(--line);
-  background: var(--code-head);
 }
 .code-more {
   display: flex;
@@ -843,7 +833,12 @@
     z-index: 28;
     padding: 0;
     border: 0;
-    background: var(--bg);
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: var(--u) var(--u);
+    background-position: 0 0;
     outline: 1px solid var(--line);
     outline-offset: -1px;
     box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);

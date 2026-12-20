@@ -121,6 +121,7 @@ export function mount(canvas, opts = {}) {
   let P = THEMES[opts.theme === "light" ? "light" : "dark"];
 
   let W = 0, H = 0, S = 0, dpr = 1, cw = 9, ch = 12, cols = 0, rows = 0, horizon = 0;
+  let rScale = 1, trailSpreadMax = 380, trailRingScale = 1;
   let dens, trail, hole, ground, hillRow, avoid, gcols = 0, grows = 0, fogGrid;
   let opB, opK, opC, counts, starts, order;
   let ghosts = [];
@@ -156,6 +157,10 @@ export function mount(canvas, opts = {}) {
 
   function layout(w, h, ratio) {
     W = w; H = h; dpr = ratio; S = Math.min(W, H);
+    // 窄屏按比例缩小幽灵与轨迹半径；rScale 在每次布局时算一次，避免每帧每只重复计算
+    rScale = embed ? 1.45 : rec ? 1.15 : clamp(S / 800, 0.55, 1);
+    trailSpreadMax = clamp(W * 0.3, 90, 380);
+    trailRingScale = clamp(W / 900, 0.55, 1);
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     cw = embed ? 9 : clamp(Math.round(W / 165), 6, 10);
@@ -403,7 +408,8 @@ export function mount(canvas, opts = {}) {
     };
   }
 
-  const radius = (g) => clamp(S * (0.055 + 0.03 * g.z), 22, 72) * g.K.size * (embed ? 1.45 : rec ? 1.15 : 1);
+  // 窄屏按比例缩小，避免幽灵在手机上一屏只装得下一两个
+  const radius = (g) => clamp(S * (0.055 + 0.03 * g.z), 22, 72) * g.K.size * rScale;
 
   // --------------------------------------------------------------- motion
 
@@ -670,12 +676,12 @@ export function mount(canvas, opts = {}) {
           g.trailSeed = Math.random();
         }
         g.trailLife = Math.max(0, g.trailLife - dt);
-        g.trailSpread = Math.min(380, (g.trailSpread || 0) + dt * (14 + 30 * g.trailSeed));
+        g.trailSpread = Math.min(trailSpreadMax, (g.trailSpread || 0) + dt * (14 + 30 * g.trailSeed));
         trailW = clamp(g.trailLife / 1.6, 0, 1);
         g.trailW = trailW;
         if (trailW > 0.01) {
-          const ring = Math.max(26, follow.r * 1.5) + 18 + g.trailSpread;
-          g.trailAng += g.trailDir * dt * (0.55 + 0.5 * g.rest) * (1 - 0.45 * g.trailSpread / 380);
+          const ring = (Math.max(26, follow.r * 1.5) + 18) * trailRingScale + g.trailSpread;
+          g.trailAng += g.trailDir * dt * (0.55 + 0.5 * g.rest) * (1 - 0.45 * g.trailSpread / trailSpreadMax);
           const dLead = Math.hypot(follow.x - g.x, follow.y - g.y) || 1;
           const near = clamp(1 - (dLead - ring * 0.55) / (ring * 1.3 + 70), 0, 1);
           const sx0 = follow.x + Math.cos(g.trailAng) * ring * (0.82 + 0.36 * g.trailSeed);
@@ -797,7 +803,7 @@ export function mount(canvas, opts = {}) {
       // a flicker is a slow waver in strength, never a hard on/off strobe
       g.fadeMood = (g.fadeMood ?? 1) + ((g.mood === "retreat" ? 0.55 : 1) - (g.fadeMood ?? 1)) * Math.min(1, dt * 1.5);
       g.vis = life * (flickering ? 0.72 + 0.28 * Math.cos(time * 9 + g.id) : 1) * (1 - 0.85 * (g.scatter || 0)) * g.fadeMood
-        * (1 - 0.28 * clamp((g.trailSpread || 0) / 380, 0, 1) * (g.trailW || 0));
+        * (1 - 0.28 * clamp((g.trailSpread || 0) / trailSpreadMax, 0, 1) * (g.trailW || 0));
     }
     // now and then a silent sheet of lightning lights the graves from behind; the ghosts flinch
     if (!embed && (nextFlash -= dt) <= 0) {

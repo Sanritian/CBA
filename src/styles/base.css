@@ -459,7 +459,6 @@ main {
   display: flex;
   align-items: center;
   border-top: 0;
-  background: var(--bar-solid);
   pointer-events: auto;
 }
 .logo {

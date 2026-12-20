@@ -12,7 +12,6 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0;
   border: 1px solid var(--line);
-  background: var(--bg);
 }
 .status-overview > * {
   padding: 16px 18px;
@@ -67,15 +66,19 @@
 .status-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
+  gap: 0;
   margin-top: 12px;
   border: 1px solid var(--line);
-  background: var(--line);
 }
 .status-cards > * {
   min-width: 0;
   padding: 16px 18px;
-  background: var(--bg);
+}
+.status-cards > *:nth-child(even) {
+  border-left: 1px solid var(--line);
+}
+.status-cards > *:nth-child(n + 3) {
+  border-top: 1px solid var(--line);
 }
 .status-card-head {
   display: flex;
@@ -437,6 +440,12 @@ html[data-theme="light"] .status-drawer-mask {
   }
   .status-cards {
     grid-template-columns: 1fr;
+  }
+  .status-cards > *:nth-child(even) {
+    border-left: 0;
+  }
+  .status-cards > *:nth-child(n + 2) {
+    border-top: 1px solid var(--line);
   }
   .status-sec-head {
     height: auto;

@@ -193,10 +193,16 @@ function pickVariety() {
 }
 
 // ─── life ───────────────────────────────────────────────────────────────────
+/** 窄屏缩小锦鲤，避免一条鱼横跨半个手机屏幕。 */
+function screenScale(W, H) {
+  return W < 700 || H < 480 ? 0.55 : W < 1024 ? 0.75 : 1;
+}
+
 /** Add one koi; `offscreen` starts it just outside the edge, heading in. */
 function spawn(pond, species, { young = false, offscreen = false } = {}) {
   const W = pond.width, H = pond.height;
-  const baseLength = clamp(Math.min(W, H) * 0.5, 170, 420);
+  const sizeScale = screenScale(W, H);
+  const baseLength = clamp(Math.min(W, H) * 0.5, 170, 420) * sizeScale;
   const length = baseLength * (young ? rand(0.32, 0.45) : rand(0.6, 1));
   const depthMax = young ? 0.72 : 1;
   const seg = length / (NODES - 1);
@@ -219,6 +225,7 @@ function spawn(pond, species, { young = false, offscreen = false } = {}) {
     id: pond.nextId++,
     variety: pickVariety(),
     length,
+    sizeScale,
     nodes,
     heading,
     speed: 20,
@@ -320,6 +327,13 @@ function seed(pond, species, config) {
  */
 function grow(pond, species, config) {
   const { max = MAX_KOI } = config;
+  // 窗口跨过尺寸档位后，已有锦鲤也按比例更新体型，避免竖屏转横屏后突然偏小。
+  const scale = screenScale(pond.width, pond.height);
+  for (const k of pond.creatures) {
+    if (k.species !== species || !k.sizeScale || k.sizeScale === scale) continue;
+    k.length *= scale / k.sizeScale;
+    k.sizeScale = scale;
+  }
   const want = wanted(pond, config);
   let room = max - pond.creatures.filter((c) => c.species === species && !c.leaving).length;
   for (const young of [false, true]) {
@@ -394,7 +408,7 @@ function step(pond, k, dt) {
       k.trailSeed = Math.random();
     }
     k.trailLife = Math.max(0, k.trailLife - dt);
-    k.trailSpread = Math.min(380, (k.trailSpread || 0) + dt * (16 + 30 * k.trailSeed));
+    k.trailSpread = Math.min(pond.trailSpreadMax, (k.trailSpread || 0) + dt * (16 + 30 * k.trailSeed));
     trailW = clamp(k.trailLife / 1.5, 0, 1);
     k.trailW = trailW;
   } else if (k.trailW) {
@@ -490,8 +504,8 @@ function step(pond, k, dt) {
   // head for it while far, circle it once near, and let the ring slowly widen so the school fans out.
   const trailing = tw > 0.05 && !!(att && att.active) && !fleeing && !food && !k.leaving;
   if (trailing) {
-    const ring = Math.max(18, att.r * 0.9) + 18 + k.trailSpread;
-    k.trailAng += k.trailDir * dt * (0.55 + 0.5 * k.energy) * (1 - 0.5 * k.trailSpread / 380);
+    const ring = (Math.max(18, att.r * 0.9) + 18) * pond.trailRingScale + k.trailSpread;
+    k.trailAng += k.trailDir * dt * (0.55 + 0.5 * k.energy) * (1 - 0.5 * k.trailSpread / pond.trailSpreadMax);
     const ax = att.x - hx, ay = att.y - hy, ad = Math.hypot(ax, ay) || 1;
     const near = clamp(1 - (ad - ring * 0.5) / (ring * 1.3 + L * 0.7), 0, 1);
     const sx0 = att.x + Math.cos(k.trailAng) * ring * (0.8 + 0.35 * k.trailSeed);
