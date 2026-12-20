@@ -47,5 +47,6 @@ ai_providers:
 - `url` 里的 `/v1` 不需要写成完整 `/v1/chat/completions`，Sveltia 会自动补全
 - 配置了 `PROXY_TOKEN` 后，在 Sveltia 后台「设置 → AI」里把同样的 token 作为 API Key 填入
 - 默认允许 `https://cba.li`、`https://www.cba.li` 和本地 4321/3000 端口跨域；如需修改，给 Worker 设置环境变量 `ALLOWED_ORIGINS`，多个域名用逗号分隔
+- `POST /ascify/render` 会将 multipart 图片转换请求转发到 `https://ascify.cba.li/api/render`，并透传二进制结果；响应会开放 Ascify 的列数、耗时、动画与下载文件名响应头
 - 模型调用使用 Worker 的 `AI` binding，不需要在浏览器里放 Cloudflare API Token
 - Workers AI 免费额度为每天 10,000 Neurons

@@ -29,6 +29,7 @@ function getCorsHeaders(request, env) {
   const headers = {
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Access-Control-Allow-Headers': 'authorization, content-type, x-api-key',
+    'Access-Control-Expose-Headers': 'Content-Disposition, X-Ascify-Animated, X-Ascify-Cache, X-Ascify-Columns, X-Ascify-Frames, X-Ascify-Ms, X-Ascify-Rows',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   };
@@ -113,6 +114,37 @@ async function proxyMonitor(target, cors) {
   }
 }
 
+async function proxyAscify(request, cors) {
+  const contentType = request.headers.get('Content-Type') || '';
+  if (!contentType.toLowerCase().startsWith('multipart/form-data;')) {
+    return json({ error: 'Expected a multipart form with an image file.' }, 400, cors);
+  }
+
+  try {
+    const upstream = await fetch('https://ascify.cba.li/api/render', {
+      method: 'POST',
+      headers: {
+        'Content-Type': contentType,
+        Accept: request.headers.get('Accept') || '*/*',
+      },
+      body: request.body,
+    });
+    const headers = new Headers(upstream.headers);
+    for (const [name, value] of Object.entries(cors)) headers.set(name, value);
+    headers.set('Cache-Control', 'no-store');
+    return new Response(upstream.body, {
+      status: upstream.status,
+      statusText: upstream.statusText,
+      headers,
+    });
+  } catch (error) {
+    return json({ error: error?.message || 'Ascify upstream request failed.' }, 502, {
+      ...cors,
+      'Cache-Control': 'no-store',
+    });
+  }
+}
+
 function hasValidToken(request, env) {
   if (!env.PROXY_TOKEN) return true;
   const auth = request.headers.get('Authorization') || '';
@@ -130,6 +162,10 @@ export default {
     }
 
     const url = new URL(request.url);
+
+    if (request.method === 'POST' && url.pathname === '/ascify/render') {
+      return proxyAscify(request, cors);
+    }
 
     if (request.method === 'GET' && url.pathname === '/ibox/version') {
       return proxyIboxVersion(cors);

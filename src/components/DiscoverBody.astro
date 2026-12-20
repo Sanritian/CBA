@@ -35,18 +35,28 @@ const projects = [
     desc: 'B 站视频直链解析服务：一个 GET 请求，返回 302 直链。',
     href: '/apps/biliurl',
     kind: '接口',
+    descKey: 'projects.biliurl.desc',
   },
   {
     name: 'LZAPI',
     desc: '蓝奏云文件直链解析服务：支持提取码与 JSON / 302 两种返回。',
     href: '/apps/lzapi',
     kind: '接口',
+    descKey: 'projects.lzapi.desc',
   },
   {
     name: 'iBoxAPI',
     desc: '自托管影视源管理：统一管理影视源、直播源、软件下载与 TVBox 订阅。',
     href: '/apps/iboxapi',
     kind: '接口',
+    descKey: 'projects.iboxapi.desc',
+  },
+  {
+    name: 'Ascify',
+    desc: '把照片与动图转换成字符画，支持 TXT、PNG、SVG、GIF 和 WebP。',
+    href: '/apps/ascify',
+    kind: '创作工具',
+    descKey: 'projects.ascify.desc',
   },
 ];
 
@@ -115,7 +125,7 @@ const CAT_DESC: Record<string, string> = {
             {projects.map((pr) => (
               <a class="b disc-row disc-proj-row" href={pr.href}>
                 <span class="dr-name">{pr.name}</span>
-                <span class="dr-desc" data-i18n={pr.name === 'LZAPI' ? 'projects.lzapi.desc' : pr.name === 'iBoxAPI' ? 'projects.iboxapi.desc' : 'projects.biliurl.desc'}>{pr.desc}</span>
+                <span class="dr-desc" data-i18n={pr.descKey}>{pr.desc}</span>
                 <span class="dr-count" data-i18n="unit.api">{pr.kind}</span>
                 <span class="dr-arrow" aria-hidden="true"><ArrowRight size={16} stroke-width={1.5} /></span>
               </a>
@@ -167,6 +177,7 @@ const CAT_DESC: Record<string, string> = {
             <a class="b chip w2 site-chip" href="/apps/biliurl">BiliURL</a>
             <a class="b chip w2 site-chip" href="/apps/lzapi">LZAPI</a>
             <a class="b chip w2 site-chip" href="/apps/iboxapi">iBoxAPI</a>
+            <a class="b chip w2 site-chip" href="/apps/ascify">Ascify</a>
           </div>
         </section>
 

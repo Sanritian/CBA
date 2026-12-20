@@ -1,0 +1,182 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/post.css';
+import '../../styles/app.css';
+import '../../styles/ascify.css';
+import { Activity, ArrowDownToLine, ArrowUpRight, Check, Code, ImagePlus, Layers, Languages, RotateCcw, Shield, Sparkles, Zap } from '@lucide/astro';
+import { ASCIFY } from '../../lib/ascify';
+
+const siteUrl = Astro.site ?? new URL('https://cba.li');
+const appUrl = new URL(`/apps/${ASCIFY.slug}`, siteUrl).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: ASCIFY.name,
+  description: ASCIFY.description,
+  applicationCategory: 'MultimediaApplication',
+  operatingSystem: 'Web',
+  url: appUrl,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'CNY' },
+};
+---
+<Base title="Ascify" description={ASCIFY.description} back={{ href: '/', label: '首页' }} bodyClass="page-archive page-app" image="/og/ascify.png" jsonLd={jsonLd} skipIndex={true}>
+  <main id="main" data-pagefind-ignore>
+    <div class="app-page asc-page" data-api={ASCIFY.api}>
+      <header class="app-hero asc-hero">
+        <div class="app-top">
+          <p class="label"><b>TOOL</b><span>项目 / ASCIFY</span></p>
+          <a class="a-crumb asc-service" href={ASCIFY.service} target="_blank" rel="noopener noreferrer">ASCIFY.CBA.LI <ArrowUpRight size={14} stroke-width={1.5} /></a>
+        </div>
+        <div class="g12 app-hero-grid">
+          <div class="app-hero-copy asc-hero-copy" data-app-span="hero-l">
+            <h1 class="app-title">Ascify</h1>
+            <p class="app-tagline">给图像一副字符骨架。</p>
+            <p class="app-lead">上传照片或动图，调好字符密度与色彩，生成可以复制、保存和分享的字符画。</p>
+            <div class="app-actions">
+              <a class="b app-btn" href="#studio"><ImagePlus size={15} stroke-width={1.5} /><span>在线转换</span></a>
+              <a class="b app-btn" href={ASCIFY.service} target="_blank" rel="noopener noreferrer"><ArrowUpRight size={15} stroke-width={1.5} /><span>完整工作台</span></a>
+              <a class="b app-btn" href={ASCIFY.repo} target="_blank" rel="noopener noreferrer"><Code size={15} stroke-width={1.5} /><span>GitHub</span></a>
+            </div>
+          </div>
+          <div class="b app-hero-card asc-hero-card" data-app-span="hero-r" aria-label="字符密度示意图">
+            <div class="app-card-bar"><span class="mono">IMAGE / CHARACTER FIELD</span><span class="mono">ASCII</span></div>
+            <div class="asc-mark" aria-hidden="true"><pre>@@@@@@%%%%%%######******++++++======
+@@@@@%%%%%%######******++++++======----
+@@@@%%%%%%######******++++++======------::
+@@@%%%%%%######******++++++======------::::..
+@@%%%%%%######******++++++======------::::....
+@%%%%%%######******++++++======------::::......
+%%%%%%######******++++++======------::::......  
+%%%%%######******++++++======------::::......   
+%%%%######******++++++======------::::......     
+%%%######******++++++======------::::......       
+%%######******++++++======------::::......         
+%######******++++++======------::::......           </pre></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="app-body">
+        <section class="app-sec asc-work" id="studio" aria-labelledby="studio-title">
+          <div class="app-sec-head">
+            <p class="label" id="studio-title"><b>01</b><span>字符画工作台</span></p>
+            <p class="mono app-sec-meta">JPG · PNG · GIF · WEBP</p>
+          </div>
+          <div class="g12">
+            <div data-app-span="full">
+              <div class="asc-layout">
+                <section class="asc-input b" data-app-span="asc-controls" aria-label="图片与转换设置">
+                  <div class="asc-panel-head"><span class="mono">SOURCE / SETTINGS</span><span data-asc-source-state>等待图片</span></div>
+                  <label class="asc-drop" data-asc-drop for="asc-file">
+                    <input id="asc-file" type="file" accept="image/*,.gif,.webp" data-asc-file />
+                    <span class="asc-upload-icon"><ImagePlus size={22} stroke-width={1.4} /></span>
+                    <strong>拖入一张图片</strong>
+                    <span>或点击选择文件 · 最大 12 MB</span>
+                    <span class="asc-file-name" data-asc-file-name>JPG、PNG、GIF、WebP</span>
+                  </label>
+                  <div class="asc-settings">
+                    <label class="asc-control"><span>输出格式</span><select data-asc-format><option value="txt">纯文本 · TXT</option><option value="png">图片 · PNG</option><option value="svg">矢量 · SVG</option><option value="webp">动图 · WebP</option><option value="gif">动图 · GIF</option></select></label>
+                    <label class="asc-control"><span>字符语言</span><select data-asc-language><option value="english">English</option><option value="chinese">中文</option><option value="japanese">日本語</option><option value="korean">한국어</option><option value="german">Deutsch</option><option value="french">Français</option><option value="spanish">Español</option><option value="italian">Italiano</option><option value="portuguese">Português</option><option value="polish">Polski</option><option value="russian">Русский</option></select></label>
+                    <label class="asc-control"><span>字符列数 <output data-asc-columns-out>100</output></span><input type="range" min="16" max="240" value="100" data-asc-columns /></label>
+                    <label class="asc-control"><span>细节</span><select data-asc-mode><option value="complex">细腻</option><option value="simple">简洁</option></select></label>
+                    <label class="asc-check"><input type="checkbox" data-asc-color /><span>保留原图颜色</span></label>
+                    <label class="asc-check"><input type="checkbox" data-asc-invert /><span>反转明暗</span></label>
+                    <button class="asc-render" type="button" data-asc-render><Sparkles size={16} stroke-width={1.5} /><span>生成字符画</span></button>
+                    <p class="asc-status" data-asc-status role="status" aria-live="polite">选择图片后即可开始转换。</p>
+                  </div>
+                </section>
+
+                <section class="asc-output b" data-app-span="asc-preview" aria-label="字符画结果">
+                  <div class="asc-panel-head"><span class="mono">OUTPUT / PREVIEW</span><span class="asc-output-meta" data-asc-meta>等待生成</span></div>
+                  <div class="asc-preview" data-asc-preview>
+                    <div class="asc-empty"><span class="asc-empty-art">&nbsp;&nbsp;.:--==++**##%%@@<br />&nbsp;.:--==++**##%%@@@<br />.:--==++**##%%@@@@<br />:--==++**##%%@@@@@<br />--==++**##%%@@@@@@<br />-==++**##%%@@@@@@@<br />==++**##%%@@@@@@@@</span><p>你的字符画会出现在这里</p></div>
+                    <img data-asc-image alt="生成的字符画预览" hidden />
+                    <pre data-asc-text hidden></pre>
+                    <div class="asc-progress" data-asc-progress hidden><span></span></div>
+                  </div>
+                  <div class="asc-result-bar"><span data-asc-result-note>支持文本复制与图片下载</span><div><button type="button" data-asc-copy disabled><Check size={14} stroke-width={1.5} /><span data-asc-copy-label>复制文本</span></button><a data-asc-download class="is-disabled" aria-disabled="true"><ArrowDownToLine size={14} stroke-width={1.5} />下载结果</a><button type="button" data-asc-reset><RotateCcw size={14} stroke-width={1.5} />重置</button></div></div>
+                </section>
+              </div>
+              <p class="asc-privacy">图片仅用于本次转换。Ascify 不会持久保存上传内容。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="app-sec" id="features" aria-labelledby="asc-features-title">
+          <div class="app-sec-head">
+            <p class="label" id="asc-features-title"><b>02</b><span>项目特色</span></p>
+            <p class="mono app-sec-meta">IMAGE / TEXT / MOTION</p>
+          </div>
+          <div class="g12">
+            <article class="b app-feat" data-app-span="feat">
+              <div class="feat-top"><span class="mono">01</span><Languages size={16} stroke-width={1.5} /></div>
+              <h2 class="feat-title">11 种字符语言</h2>
+              <p class="feat-desc">英文、中文、日文、韩文等字符集，适配不同图像质感。</p>
+            </article>
+            <article class="b app-feat" data-app-span="feat">
+              <div class="feat-top"><span class="mono">02</span><Layers size={16} stroke-width={1.5} /></div>
+              <h2 class="feat-title">五种导出格式</h2>
+              <p class="feat-desc">输出 TXT、PNG、SVG、GIF 或 WebP，文本和图像都能继续使用。</p>
+            </article>
+            <article class="b app-feat" data-app-span="feat">
+              <div class="feat-top"><span class="mono">03</span><Activity size={16} stroke-width={1.5} /></div>
+              <h2 class="feat-title">处理 GIF 与 WebP</h2>
+              <p class="feat-desc">保留动图帧序列，可显示处理进度并导出动画结果。</p>
+            </article>
+            <article class="b app-feat" data-app-span="feat">
+              <div class="feat-top"><span class="mono">04</span><Zap size={16} stroke-width={1.5} /></div>
+              <h2 class="feat-title">细节自由调整</h2>
+              <p class="feat-desc">控制字符列数、明暗、对比度、反色与颜色，细调画面效果。</p>
+            </article>
+            <article class="b app-feat" data-app-span="feat">
+              <div class="feat-top"><span class="mono">05</span><Shield size={16} stroke-width={1.5} /></div>
+              <h2 class="feat-title">图片不做持久保存</h2>
+              <p class="feat-desc">图片只用于当前转换，服务端不建立上传图片档案。</p>
+            </article>
+            <article class="b app-feat" data-app-span="feat">
+              <div class="feat-top"><span class="mono">06</span><Code size={16} stroke-width={1.5} /></div>
+              <h2 class="feat-title">网页与命令行</h2>
+              <p class="feat-desc">浏览器在线创作，也可在 Python 环境中用 CLI 批量生成。</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="app-sec" id="deploy" aria-labelledby="asc-deploy-title">
+          <div class="app-sec-head">
+            <p class="label" id="asc-deploy-title"><b>03</b><span>部署方式</span></p>
+            <p class="mono app-sec-meta">DOCKER / PYTHON / HTTP API</p>
+          </div>
+          <div class="g12">
+            <div class="b app-doc-code" data-app-span="docs-l">
+              <div class="app-card-bar"><span class="mono">DOCKER COMPOSE</span><span class="mono">PORT 8002</span></div>
+              <pre><code><span class="tok-dim">$</span> git clone https://github.com/Sanritian/Ascify.git
+<span class="tok-dim">$</span> cd Ascify
+<span class="tok-dim">$</span> docker compose up -d --build
+
+<span class="tok-dim"># open</span> http://127.0.0.1:8002/
+<span class="tok-dim"># health</span> http://127.0.0.1:8002/health</code></pre>
+            </div>
+            <div class="b app-doc-info" data-app-span="docs-r">
+              <div class="app-card-bar"><span class="mono">RUN OPTIONS</span><span class="mono">PYTHON 3.10+</span></div>
+              <div class="app-doc-row">
+                <p class="app-doc-path"><b>Python</b><span class="mono">LOCAL</span></p>
+                <p>创建虚拟环境并安装依赖后，运行 <code>uvicorn ascify.app:app --reload --port 8002</code>。</p>
+              </div>
+              <div class="app-doc-row">
+                <p class="app-doc-path"><b>HTTP API</b><span class="mono">/api/docs</span></p>
+                <p>图片渲染接口为 <code>POST /api/render</code>，也提供交互式 API 文档。</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="foot app-foot" style="padding-bottom: calc(var(--u) * 2)">
+          <p class="b" data-app-span="foot-copy"><span>© <span data-year>2026</span> CBA.LI</span></p>
+          <a class="b" href="/" data-app-span="foot-link" data-i18n="nav.home">首页</a>
+          <button class="b" type="button" data-open-discover data-app-span="foot-link" data-i18n="nav.discover">发现</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</Base>
+<script src="../../scripts/ascify.js"></script>

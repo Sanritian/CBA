@@ -706,6 +706,8 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     var docsL = flow ? C : Math.min(C - 5, Math.max(6, Math.round(C * 0.58)));
     var docsR = flow ? C : Math.max(1, C - docsL);
     var featCols = flow ? C : C >= 12 ? Math.floor(C / 3) : Math.floor(C / 2);
+    var ascControls = flow ? C : Math.min(C - 5, Math.max(5, Math.round(C * 0.42)));
+    var ascPreview = flow ? C : C - ascControls;
     var trioCols = flow || C < 12 ? C : Math.floor(C / 3);
     $$('[data-app-span]', page).forEach(function (el) {
       var kind = el.dataset.appSpan;
@@ -714,6 +716,8 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       else if (kind === 'hero-r') span = heroR;
       else if (kind === 'docs-l') span = docsL;
       else if (kind === 'docs-r') span = docsR;
+      else if (kind === 'asc-controls') span = ascControls;
+      else if (kind === 'asc-preview') span = ascPreview;
       else if (kind === 'lz-main') span = flow ? C : Math.min(C - 4, Math.max(6, Math.round(C * 0.6)));
       else if (kind === 'lz-side') span = flow ? C : C - Math.min(C - 4, Math.max(6, Math.round(C * 0.6)));
       else if (kind === 'feat') span = featCols;
