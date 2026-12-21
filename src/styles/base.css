@@ -455,6 +455,15 @@ main {
   padding-left: var(--gut);
   pointer-events: none;
 }
+html.bar-hidden:not(.disc-open) .bar:not(:has(:focus-visible)) {
+  /* 格子下边线比顶栏多出 1px */
+  transform: translateY(calc(-100% - 1px));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bar {
+    transition: transform 0.2s var(--ease);
+  }
+}
 .bar > * {
   display: flex;
   align-items: center;

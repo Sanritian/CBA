@@ -1076,10 +1076,27 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     wl = K.wl && K.wl[0]; wr = K.wr && K.wr[0];
     labels = $$('.h-lab'); prog = $('.prog'); progTick = $('.prog i');
   }
+  // 从滚动转折点累计距离，慢滚也能触发；上滚比下滚更灵敏。
+  var barAnchor = 0;
+  function updateBar(y) {
+    if (root.classList.contains('bar-hidden')) {
+      barAnchor = Math.max(barAnchor, y);
+      if (y > 0 && barAnchor - y < 4) return;
+      root.classList.remove('bar-hidden');
+    } else {
+      barAnchor = Math.min(barAnchor, y);
+      if (y < G.u || y - barAnchor < 12) return;
+      root.classList.add('bar-hidden');
+    }
+    barAnchor = y;
+  }
+
   var queued = false;
   function update() {
     queued = false;
     var vh = innerHeight;
+    var max = Math.max(0, root.scrollHeight - vh);
+    updateBar(clamp(scrollY, 0, max));
 
     if (hero && wl && wr) {
       var hr = hero.getBoundingClientRect();
@@ -1103,7 +1120,6 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     }
 
     if (progTick) {
-      var max = root.scrollHeight - vh;
       progTick.style.left = (clamp(scrollY / Math.max(1, max)) * 100) + '%';
       if (prog) prog.style.opacity = String(1 - clamp((scrollY - max + 220) / 160));
     }
@@ -2599,7 +2615,8 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
 
   function initPage() {
     cleanupPage();
-    root.classList.remove('disc-open');
+    root.classList.remove('disc-open', 'bar-hidden');
+    barAnchor = scrollY;
     root.style.overflow = '';
     var staleIntro = $('.intro');
     if (staleIntro && !root.classList.contains('js-intro')) staleIntro.remove();
