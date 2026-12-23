@@ -1,0 +1,174 @@
+---
+import '../styles/prefs.css';
+import { ChevronDown, X } from '@lucide/astro';
+import LangFlag from './LangFlag.astro';
+
+const palettes = [
+  { id: 'teal', name: '青绿', dark: '#43cabc', light: '#12897d' },
+  { id: 'amber', name: '琥珀', dark: '#e7a44c', light: '#a35f0c' },
+  { id: 'indigo', name: '靛蓝', dark: '#5da9ff', light: '#1f63c4' },
+  { id: 'rose', name: '玫瑰', dark: '#f07fa0', light: '#c03d68' },
+];
+---
+
+<div class="prefs-float" id="prefs-float" hidden transition:persist="site-prefs">
+  <div class="pf-mask" data-prefs-close></div>
+  <section
+    class="pf-panel"
+    role="dialog"
+    aria-modal="true"
+    aria-label="偏好"
+    data-i18n-aria="nav.prefs"
+    tabindex="-1"
+    data-prefs-panel
+  >
+    <div class="pf-head">
+      <p class="label"><b>PREFS</b> <span data-i18n="prefs.title">偏好</span></p>
+      <button
+        class="pf-close"
+        type="button"
+        data-prefs-close
+        aria-label="关闭偏好"
+        title="关闭偏好（Esc）"
+        data-i18n-aria="prefs.closeAria"
+        data-i18n-title="prefs.closeTitle"
+      >
+        <X size={16} stroke-width={1.5} />
+      </button>
+    </div>
+    <div class="pf-body">
+      <div class="pf-row">
+        <span class="pf-name" data-i18n="prefs.appearance">外观</span>
+        <span class="pf-desc" data-i18n="prefs.appearanceDesc">在深色与浅色主题之间切换。</span>
+        <button
+          class="pref-toggle"
+          type="button"
+          role="switch"
+          aria-checked="false"
+          aria-label="浅色模式"
+          title="切换明暗主题"
+          data-i18n-aria="prefs.lightModeSwitch"
+          data-i18n-title="prefs.themeToggleTitle"
+          data-theme-toggle
+        >
+          <span class="pref-label" data-theme-label>深色</span>
+          <span class="pref-track" aria-hidden="true"><span class="pref-knob"></span></span>
+        </button>
+      </div>
+      <div class="pf-row">
+        <span class="pf-name" data-i18n="prefs.background">背景</span>
+        <span class="pf-desc" data-i18n="prefs.backgroundDesc">显示网站的字符动画背景。</span>
+        <button
+          class="pref-toggle"
+          type="button"
+          role="switch"
+          aria-checked="true"
+          aria-label="背景"
+          title="开关背景"
+          data-i18n-aria="prefs.backgroundSwitch"
+          data-i18n-title="prefs.backgroundToggleTitle"
+          data-bg-toggle
+        >
+          <span class="pref-label" data-bg-label>开启</span>
+          <span class="pref-track" aria-hidden="true"><span class="pref-knob"></span></span>
+        </button>
+      </div>
+      <div class="pf-row">
+        <span class="pf-name" data-i18n="prefs.backgroundScene">背景样式</span>
+        <span class="pf-desc" data-i18n="prefs.backgroundSceneDesc">选择锦鲤池塘、幽灵鬼域或粒子球。</span>
+        <div
+          class="bg-scene-picker"
+          role="radiogroup"
+          aria-label="背景样式"
+          data-i18n-aria="prefs.backgroundSceneGroup"
+          data-bg-scene-picker
+        >
+          <button
+            class="bg-scene-opt"
+            type="button"
+            role="radio"
+            aria-checked="true"
+            data-bg-scene-set="pond"
+            data-i18n="prefs.bgScenePond"
+            data-i18n-aria="prefs.bgScenePond"
+          >锦鲤池塘</button>
+          <button
+            class="bg-scene-opt"
+            type="button"
+            role="radio"
+            aria-checked="false"
+            data-bg-scene-set="ghost"
+            data-i18n="prefs.bgSceneGhost"
+            data-i18n-aria="prefs.bgSceneGhost"
+          >幽灵鬼域</button>
+          <button
+            class="bg-scene-opt"
+            type="button"
+            role="radio"
+            aria-checked="false"
+            data-bg-scene-set="orb"
+            data-i18n="prefs.bgSceneOrb"
+            data-i18n-aria="prefs.bgSceneOrb"
+          >粒子球</button>
+        </div>
+      </div>
+      <div class="pf-row">
+        <span class="pf-name" data-i18n="prefs.palette">配色</span>
+        <span class="pf-desc" data-i18n="prefs.paletteDesc">切换站点强调色</span>
+        <div class="palette-picker" role="radiogroup" aria-label="配色方案" data-i18n-aria="prefs.palette">
+          {palettes.map((p) => (
+            <button
+              class="palette-opt"
+              type="button"
+              role="radio"
+              aria-checked={p.id === 'teal' ? 'true' : 'false'}
+              aria-label={`${p.name}配色`}
+              title={`${p.name} · 含日夜两版`}
+              data-i18n-aria={`palette.${p.id}.aria`}
+              data-i18n-title={`palette.${p.id}.title`}
+              data-palette-set={p.id}
+            >
+              <span
+                class="palette-sw"
+                style={`--sw-dark:${p.dark};--sw-light:${p.light}`}
+                aria-hidden="true"
+              ></span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div class="pf-row">
+        <span class="pf-name" data-i18n="prefs.language">语言</span>
+        <span class="pf-desc" data-i18n="prefs.languageDesc">界面语言</span>
+        <div class="lang-select" data-lang-select>
+          <button
+            class="lang-trigger"
+            type="button"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            aria-controls="lang-menu"
+            aria-label="语言"
+            data-i18n-aria="prefs.languageGroup"
+            data-lang-trigger
+          >
+            <LangFlag code="zh" />
+            <LangFlag code="en" />
+            <span class="lang-val-zh">中文</span>
+            <span class="lang-val-en">English</span>
+            <ChevronDown class="lang-chevron" size={16} stroke-width={1.5} />
+          </button>
+          <div class="lang-menu" id="lang-menu" role="listbox" aria-label="语言" data-i18n-aria="prefs.languageGroup" data-lang-menu hidden>
+            <button class="lang-option" type="button" role="option" aria-selected="true" data-lang-option="zh">
+              <LangFlag code="zh" />
+              <span>中文</span>
+            </button>
+            <button class="lang-option" type="button" role="option" aria-selected="false" data-lang-option="en">
+              <LangFlag code="en" />
+              <span>English</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

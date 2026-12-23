@@ -1,6 +1,7 @@
 ---
-import { Search, Compass, X, ArrowLeft } from '@lucide/astro';
+import { Search, X } from '@lucide/astro';
 import { localePath, type Locale } from '../lib/locale';
+import PrefsPanel from './PrefsPanel.astro';
 
 interface Props {
   back?: { href: string; label: string };
@@ -25,13 +26,13 @@ const backKey = back ? (back.href === homeHref ? 'nav.backHome' : back.href === 
   <button
     class="b discover-btn"
     type="button"
-    aria-label="发现"
-    title="发现"
+    aria-label="索引"
+    title="索引"
     data-i18n-aria="nav.discover"
     data-i18n-title="nav.discover"
   >
-    <Compass class="i-discover" size={16} stroke-width={1.5} />
-    <X class="i-close" size={16} stroke-width={1.5} />
+    <span class="nav-label i-discover" data-i18n="nav.discover">索引</span>
+    <span class="nav-label i-close" data-i18n="a11y.close">关闭</span>
   </button>
   <a
     class="b back"
@@ -42,11 +43,24 @@ const backKey = back ? (back.href === homeHref ? 'nav.backHome' : back.href === 
     data-i18n-title={backKey || undefined}
     hidden={!back}
   >
-    <ArrowLeft size={16} stroke-width={1.5} />
+    <span class="nav-label" data-i18n="nav.back">返回</span>
   </a>
   <a class="b search-btn" href={localePath(locale, '/search')} data-search-open aria-label="搜索文章" title="搜索（/）" data-i18n-aria="nav.searchAria" data-i18n-title="nav.searchTitle">
-    <Search size={16} stroke-width={1.5} />
+    <span class="nav-label" data-i18n="nav.search">搜索</span>
   </a>
+  <button
+    class="b prefs-btn"
+    type="button"
+    aria-label="偏好"
+    title="偏好"
+    data-i18n-aria="nav.prefs"
+    data-i18n-title="nav.prefs"
+    aria-expanded="false"
+    aria-controls="prefs-float"
+    data-prefs-toggle
+  >
+    <span class="nav-label" data-i18n="nav.prefs">偏好</span>
+  </button>
   <div class="b clock">
     <span class="mono">HGH</span>
     <span data-clock data-tz="Asia/Shanghai">--:--</span>
@@ -94,3 +108,5 @@ const backKey = back ? (back.href === homeHref ? 'nav.backHome' : back.href === 
     </div>
   </section>
 </div>
+
+<PrefsPanel>

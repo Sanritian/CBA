@@ -1,0 +1,366 @@
+/* ============================================================
+   偏好弹窗 — 从顶栏「偏好」打开，外观 / 背景 / 配色 / 语言
+   ============================================================ */
+.prefs-float {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+}
+.prefs-float[hidden] {
+  display: none !important;
+}
+.pf-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 8, 8, 0.55);
+  animation: pf-fade 0.25s var(--ease) both;
+}
+html[data-theme="light"] .pf-mask {
+  background: rgba(60, 60, 56, 0.3);
+}
+.pf-panel {
+  position: absolute;
+  top: calc(var(--u) * 2);
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: min(calc(8 * var(--u) + 1px), calc(100% - 32px));
+  box-sizing: border-box;
+  max-height: calc(100vh - var(--u) * 4);
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 1px;
+  outline: none;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(to right, var(--grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size: var(--u) var(--u);
+  background-position: 0 0;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+  animation: pf-pop 0.32s var(--ease) both;
+}
+.pf-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--line);
+  pointer-events: none;
+  z-index: 2;
+}
+html[data-theme="light"] .pf-panel {
+  box-shadow: 0 24px 60px rgba(40, 40, 36, 0.16);
+}
+.pf-head {
+  flex: none;
+  height: var(--u);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--u);
+  align-items: stretch;
+  margin-right: 1px;
+  padding-left: 20px;
+}
+.pf-head .label {
+  align-self: center;
+  margin: 0;
+}
+.pf-close {
+  width: var(--u);
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  box-shadow: inset 1px 0 0 var(--line);
+  color: var(--muted);
+  transition: color 0.25s, background-color 0.25s;
+}
+.pf-close:hover {
+  color: var(--accent);
+}
+.pf-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-right: 1px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.pf-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: var(--u);
+  padding: 0 20px;
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.pf-name {
+  flex: none;
+  width: 4.5em;
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-light);
+  line-height: 1.2;
+  color: var(--soft);
+}
+.pf-desc {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-caption);
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+/* ---------- 外观 / 背景开关 ---------- */
+.pref-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  height: 100%;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: 11.5px/1 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--soft);
+  cursor: pointer;
+  transition: color 0.25s;
+}
+.pref-toggle:hover {
+  color: var(--accent);
+}
+.pref-label {
+  min-width: 2.4em;
+  text-align: right;
+}
+.pref-track {
+  position: relative;
+  display: block;
+  width: 44px;
+  height: 26px;
+  border: 1px solid var(--line);
+  background: transparent;
+}
+.pref-knob {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 16px;
+  height: 16px;
+  background: var(--dim);
+  transition: transform 0.25s var(--ease), background-color 0.25s;
+}
+.pref-toggle[aria-checked="true"] .pref-knob {
+  transform: translateX(18px);
+  background: var(--accent);
+}
+
+/* ---------- 背景样式 ---------- */
+.bg-scene-picker {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+.bg-scene-opt {
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  font: 11px/1 var(--mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.25s, border-color 0.25s;
+}
+.bg-scene-opt + .bg-scene-opt {
+  margin-left: -1px;
+}
+.bg-scene-opt:hover {
+  color: var(--accent);
+}
+.bg-scene-opt[aria-checked="true"] {
+  position: relative;
+  z-index: 1;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---------- 配色 ---------- */
+.palette-picker {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-left: auto;
+}
+.palette-opt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.palette-sw {
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: linear-gradient(135deg, var(--sw-dark) 50%, var(--sw-light) 50%);
+}
+.palette-opt[aria-checked="true"] .palette-sw {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- 语言 ---------- */
+.lang-select {
+  position: relative;
+  flex: none;
+  margin-left: auto;
+}
+.lang-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--soft);
+  font: 11px/1 var(--mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.25s;
+}
+.lang-trigger:hover,
+.lang-select.open .lang-trigger {
+  color: var(--accent);
+}
+.lang-flag {
+  display: block;
+  flex: none;
+  width: 21px;
+  height: 14px;
+}
+.lang-trigger .lang-flag-en,
+.lang-trigger .lang-val-en {
+  display: none;
+}
+html[data-lang="en"] .lang-trigger .lang-flag-zh,
+html[data-lang="en"] .lang-trigger .lang-val-zh {
+  display: none;
+}
+html[data-lang="en"] .lang-trigger .lang-flag-en {
+  display: block;
+}
+html[data-lang="en"] .lang-trigger .lang-val-en {
+  display: inline;
+}
+.lang-chevron {
+  flex: none;
+  color: currentColor;
+  transition: transform 0.25s var(--ease);
+}
+.lang-select.open .lang-chevron {
+  transform: rotate(180deg);
+}
+.lang-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  min-width: 100%;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+}
+.lang-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 11px/1 var(--mono);
+  letter-spacing: 0.04em;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.25s;
+}
+.lang-option + .lang-option {
+  border-top: 1px solid var(--line);
+}
+.lang-option:hover,
+.lang-option[aria-selected="true"] {
+  color: var(--accent);
+}
+
+@keyframes pf-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes pf-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .pf-head {
+    padding-left: 14px;
+  }
+  .pf-row {
+    gap: 10px;
+    padding: 0 12px;
+  }
+  .pf-name {
+    width: auto;
+    font-size: 18px;
+  }
+  .pf-desc {
+    display: none;
+  }
+  .bg-scene-opt {
+    padding: 0 6px;
+    font-size: 10px;
+  }
+  .lang-trigger,
+  .lang-option {
+    font-size: 10.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-mask,
+  .pf-panel {
+    animation: none;
+  }
+}

@@ -1,8 +1,7 @@
 ---
 import '../styles/post.css';
 import '../styles/discover.css';
-import { ArrowRight, ChevronDown } from '@lucide/astro';
-import LangFlag from './LangFlag.astro';
+import { ArrowRight } from '@lucide/astro';
 import {
   fmtDate,
   readingTime,
@@ -21,13 +20,6 @@ interface Props {
   overlay?: boolean;
 }
 const { locale = 'zh', posts, tags, categories, overlay = false } = Astro.props;
-
-const palettes = [
-  { id: 'teal', name: '青绿', dark: '#43cabc', light: '#12897d' },
-  { id: 'amber', name: '琥珀', dark: '#e7a44c', light: '#a35f0c' },
-  { id: 'indigo', name: '靛蓝', dark: '#5da9ff', light: '#1f63c4' },
-  { id: 'rose', name: '玫瑰', dark: '#f07fa0', light: '#c03d68' },
-];
 
 const projects = [
   {
@@ -58,8 +50,18 @@ const projects = [
     kind: '创作工具',
     descKey: 'projects.ascify.desc',
   },
+  {
+    name: '状态监控',
+    desc: '查看站点服务与服务器运行状态。',
+    href: '/status',
+    kind: '工具',
+    localized: true,
+    nameKey: 'nav.status',
+    descKey: 'projects.status.desc',
+  },
 ];
 
+const KIND_KEY: Record<string, string> = { 接口: 'unit.api', 创作工具: 'unit.creative', 工具: 'unit.tool' };
 const CAT_KEY: Record<string, string> = { 笔记: 'notes', 资源: 'resources', 作品: 'works' };
 
 const CAT_DESC: Record<string, string> = {
@@ -73,22 +75,20 @@ const CAT_DESC: Record<string, string> = {
     <div class="toc-backdrop" data-toc-close hidden></div>
     <header class="archive-head">
       <div class="g12">
-        <p class="label" style="grid-column:1 / span 3"><b>DISCOVER</b> <span data-i18n="discover.kicker">发现</span></p>
+        <p class="label" style="grid-column:1 / span 3"><b>INDEX</b> <span data-i18n="discover.kicker">索引</span></p>
         <p class="a-crumb" style="grid-column:-4 / -1" data-i18n="discover.stats" data-i18n-vars={JSON.stringify({ posts: posts.length, tags: tags.length })}>{posts.length} 篇文章 · {tags.length} 个标签</p>
-        <h1 class="archive-title" style="grid-column:1 / span var(--head)" data-i18n="discover.title">发现</h1>
+        <h1 class="archive-title" style="grid-column:1 / span var(--head)" data-i18n="discover.title">索引</h1>
       </div>
     </header>
 
     <div class="disc-wrap">
-      <aside class="disc-nav toc" id="disc-toc" aria-label="发现页目录">
-        <p class="toc-h" data-i18n="toc.count" data-i18n-vars='{"n":6}'>目录 / 6</p>
+      <aside class="disc-nav toc" id="disc-toc" aria-label="索引页目录">
+        <p class="toc-h" data-i18n="toc.count" data-i18n-vars='{"n":4}'>目录 / 4</p>
         <ol>
           <li><a class="active" href="#categories"><b>01</b><span data-i18n="discover.navCategories">分类</span></a></li>
           <li><a href="#projects"><b>02</b><span data-i18n="discover.navProjects">我的项目</span></a></li>
           <li><a href="#recent"><b>03</b><span data-i18n="discover.navRecent">最近文章</span></a></li>
           <li><a href="#tags"><b>04</b><span data-i18n="discover.navTags">标签</span></a></li>
-          <li><a href="#sites"><b>05</b><span data-i18n="discover.navSites">站点入口</span></a></li>
-          <li><a href="#prefs"><b>06</b><span data-i18n="discover.navPrefs">偏好</span></a></li>
         </ol>
       </aside>
 
@@ -123,10 +123,10 @@ const CAT_DESC: Record<string, string> = {
           </div>
           <div class="disc-list">
             {projects.map((pr) => (
-              <a class="b disc-row disc-proj-row" href={pr.href}>
-                <span class="dr-name">{pr.name}</span>
+              <a class="b disc-row disc-proj-row" href={pr.localized ? localePath(locale, pr.href) : pr.href}>
+                <span class="dr-name" data-i18n={pr.nameKey}>{pr.name}</span>
                 <span class="dr-desc" data-i18n={pr.descKey}>{pr.desc}</span>
-                <span class="dr-count" data-i18n="unit.api">{pr.kind}</span>
+                <span class="dr-count" data-i18n={KIND_KEY[pr.kind] || 'unit.api'}>{pr.kind}</span>
                 <span class="dr-arrow" aria-hidden="true"><ArrowRight size={16} stroke-width={1.5} /></span>
               </a>
             ))}
@@ -168,159 +168,6 @@ const CAT_DESC: Record<string, string> = {
           </div>
         </section>
 
-        <section class="disc-sec" id="sites" aria-labelledby="disc-sites-h">
-          <div class="disc-sec-h">
-            <p class="label" id="disc-sites-h"><b>05</b><span data-i18n="discover.secSites">站点入口</span></p>
-          </div>
-          <div class="filters site-links">
-            <a class="b chip w2 site-chip" href={localePath(locale, '/status')} data-i18n="nav.status">状态监控</a>
-            <a class="b chip w2 site-chip" href="/apps/biliurl">BiliURL</a>
-            <a class="b chip w2 site-chip" href="/apps/lzapi">LZAPI</a>
-            <a class="b chip w2 site-chip" href="/apps/iboxapi">iBoxAPI</a>
-            <a class="b chip w2 site-chip" href="/apps/ascify">Ascify</a>
-          </div>
-        </section>
-
-        <section class="disc-sec" id="prefs" aria-labelledby="disc-prefs-h">
-          <div class="disc-sec-h">
-            <p class="label" id="disc-prefs-h"><b>06</b><span data-i18n="discover.secPrefs">偏好</span></p>
-            <span class="mono" data-i18n="prefs.appearanceGroup">外观</span>
-          </div>
-          <div class="disc-list">
-            <div class="b disc-row disc-pref-row">
-              <span class="dr-name pref-name" data-i18n="prefs.appearance">外观</span>
-              <span class="dr-desc" data-i18n="prefs.appearanceDesc">在深色与浅色主题之间切换。</span>
-              <button
-                class="pref-toggle"
-                type="button"
-                role="switch"
-                aria-checked="false"
-                aria-label="浅色模式"
-                title="切换明暗主题"
-                data-i18n-aria="prefs.lightModeSwitch"
-                data-i18n-title="prefs.themeToggleTitle"
-                data-theme-toggle
-              >
-                <span class="pref-label" data-theme-label>深色</span>
-                <span class="pref-track" aria-hidden="true"><span class="pref-knob"></span></span>
-              </button>
-            </div>
-            <div class="b disc-row disc-pref-row">
-              <span class="dr-name pref-name" data-i18n="prefs.background">背景</span>
-              <span class="dr-desc" data-i18n="prefs.backgroundDesc">显示字符池塘与幽灵鬼域背景。</span>
-              <button
-                class="pref-toggle"
-                type="button"
-                role="switch"
-                aria-checked="true"
-                aria-label="背景"
-                title="开关背景"
-                data-i18n-aria="prefs.backgroundSwitch"
-                data-i18n-title="prefs.backgroundToggleTitle"
-                data-bg-toggle
-              >
-                <span class="pref-label" data-bg-label>开启</span>
-                <span class="pref-track" aria-hidden="true"><span class="pref-knob"></span></span>
-              </button>
-            </div>
-            <div class="b disc-row disc-pref-row disc-bgscene-row">
-              <span class="dr-name pref-name" data-i18n="prefs.backgroundScene">背景样式</span>
-              <span class="dr-desc" data-i18n="prefs.backgroundSceneDesc">选择锦鲤池塘、幽灵鬼域或粒子球。</span>
-              <div
-                class="bg-scene-picker"
-                role="radiogroup"
-                aria-label="背景样式"
-                data-i18n-aria="prefs.backgroundSceneGroup"
-                data-bg-scene-picker
-              >
-                <button
-                  class="bg-scene-opt"
-                  type="button"
-                  role="radio"
-                  aria-checked="true"
-                  data-bg-scene-set="pond"
-                  data-i18n="prefs.bgScenePond"
-                  data-i18n-aria="prefs.bgScenePond"
-                >锦鲤池塘</button>
-                <button
-                  class="bg-scene-opt"
-                  type="button"
-                  role="radio"
-                  aria-checked="false"
-                  data-bg-scene-set="ghost"
-                  data-i18n="prefs.bgSceneGhost"
-                  data-i18n-aria="prefs.bgSceneGhost"
-                >幽灵鬼域</button>
-                <button
-                  class="bg-scene-opt"
-                  type="button"
-                  role="radio"
-                  aria-checked="false"
-                  data-bg-scene-set="orb"
-                  data-i18n="prefs.bgSceneOrb"
-                  data-i18n-aria="prefs.bgSceneOrb"
-                >粒子球</button>
-              </div>
-            </div>
-            <div class="b disc-row disc-pref-row disc-palette-row">
-              <span class="dr-name pref-name" data-i18n="prefs.palette">配色</span>
-              <span class="dr-desc" data-i18n="prefs.paletteDesc">切换站点强调色</span>
-              <div class="palette-picker" role="radiogroup" aria-label="配色方案" data-i18n-aria="prefs.palette">
-                {palettes.map((p) => (
-                  <button
-                    class="palette-opt"
-                    type="button"
-                    role="radio"
-                    aria-checked={p.id === 'teal' ? 'true' : 'false'}
-                    aria-label={`${p.name}配色`}
-                    title={`${p.name} · 含日夜两版`}
-                    data-i18n-aria={`palette.${p.id}.aria`}
-                    data-i18n-title={`palette.${p.id}.title`}
-                    data-palette-set={p.id}
-                  >
-                    <span
-                      class="palette-sw"
-                      style={`--sw-dark:${p.dark};--sw-light:${p.light}`}
-                      aria-hidden="true"
-                    ></span>
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div class="b disc-row disc-pref-row disc-lang-row">
-              <span class="dr-name pref-name" data-i18n="prefs.language">语言</span>
-              <span class="dr-desc" data-i18n="prefs.languageDesc">界面语言</span>
-              <div class="lang-select" data-lang-select>
-                <button
-                  class="lang-trigger"
-                  type="button"
-                  aria-haspopup="listbox"
-                  aria-expanded="false"
-                  aria-controls="lang-menu"
-                  aria-label="语言"
-                  data-i18n-aria="prefs.languageGroup"
-                  data-lang-trigger
-                >
-                  <LangFlag code="zh" />
-                  <LangFlag code="en" />
-                  <span class="lang-val-zh">中文</span>
-                  <span class="lang-val-en">English</span>
-                  <ChevronDown class="lang-chevron" size={16} stroke-width={1.5} />
-                </button>
-                <div class="lang-menu" id="lang-menu" role="listbox" aria-label="语言" data-i18n-aria="prefs.languageGroup" data-lang-menu hidden>
-                  <button class="lang-option" type="button" role="option" aria-selected="true" data-lang-option="zh">
-                    <LangFlag code="zh" />
-                    <span>中文</span>
-                  </button>
-                  <button class="lang-option" type="button" role="option" aria-selected="false" data-lang-option="en">
-                    <LangFlag code="en" />
-                    <span>English</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
       </div>
     </div>
   </main>

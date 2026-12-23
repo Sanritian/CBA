@@ -301,7 +301,7 @@ OG 图版式由 `src/lib/og.ts` 控制，本机需要有中文字体（Noto Sans
 
 - 主题由 `html[data-theme="dark"]` / `html[data-theme="light"]` 控制，颜色 token 在 `src/styles/base.css` 的 `:root` 与 `html[data-theme="light"]` 里
 - 首帧内联脚本（`src/layouts/Base.astro`）先读 `localStorage` 的 `cba-theme`，没有就用系统偏好，避免刷新闪白 / 闪黑
-- 在发现页「06 偏好」里切换明暗主题、配色、背景和语言
+- 在顶栏「偏好」弹窗里切换明暗主题、配色、背景和语言
 - 站点背景三选一，互不同时出现：[ascii-pond](https://github.com/stqfdyr/ascii-pond)（锦鲤池塘）、[ascii-ghost](https://github.com/Ethan2258/ascii-ghost)（幽灵鬼域）和粒子球（orb）；前两者源码内嵌在 `src/scripts/backgrounds/`（均为 MIT 许可），由 `src/scripts/background.js` 按选择挂载一个场景并跟随明暗主题与配色（池塘的锦鲤配色按当前强调色去饱和、混入页面底色，避免比正文更抢眼）；粒子球只在首页与文章页沿 `[data-orb]` 锚点滚动；这些页面上鬼域的幽灵和池塘的锦鲤也会复用同一滚动轨迹，追着锚点游动 / 飘移，随后慢慢散开；偏好里的「背景」开关存入 `cba-bg`，「背景样式」存入 `cba-bg-scene`（`pond` / `ghost` / `orb`，默认 `pond` 锦鲤池塘），首帧脚本同步 `html[data-bg]` 与 `html[data-bg-scene]`，关闭或切换场景时销毁旧动画实例
 - 配色存入 `cba-palette`，切换后同步 `<meta name="theme-color">`、代码高亮、粒子球颜色、背景池塘配色和顶栏 Logo 强调色
 
@@ -312,7 +312,7 @@ OG 图版式由 `src/lib/og.ts` 控制，本机需要有中文字体（Noto Sans
 | 靛蓝 | `indigo` |
 | 玫瑰 | `rose` |
 
-界面支持中 / 英双语，通过发现覆盖层「06 偏好 → 语言」切换：中文在根路径，英文在 `/en/...` 路径下（例如 `/en/posts`、`/en/rss.xml`）。发现页不再单独占用路由，点击顶栏按钮时以覆盖层弹出在当前页面上。字典在 `src/scripts/i18n.js`，使用 `data-i18n` / `data-i18n-aria` / `data-i18n-title` / `data-i18n-placeholder` / `data-i18n-cat` 与 `data-i18n-vars` 切换文案，兼容 `<ClientRouter />`。文章内容也支持中 / 英双语，缺少译文时回退中文原文；界面、首页、发现、归档、分类、标签、搜索、文章页控件和 BiliURL 宣传页均已翻译。
+界面支持中 / 英双语，通过顶栏「偏好 → 语言」切换：中文在根路径，英文在 `/en/...` 路径下（例如 `/en/posts`、`/en/rss.xml`）。索引页不再单独占用路由，点击顶栏按钮时以覆盖层弹出在当前页面上。字典在 `src/scripts/i18n.js`，使用 `data-i18n` / `data-i18n-aria` / `data-i18n-title` / `data-i18n-placeholder` / `data-i18n-cat` 与 `data-i18n-vars` 切换文案，兼容 `<ClientRouter />`。文章内容也支持中 / 英双语，缺少译文时回退中文原文；界面、首页、索引、归档、分类、标签、搜索、文章页控件和 BiliURL 宣传页均已翻译。
 
 ## 部署
 
@@ -422,11 +422,12 @@ sudo cloudflared service install
 | 文章分类、色调、阅读时长 | `src/lib/posts.ts` |
 | 文章 schema | `src/content.config.ts` |
 | 首页文案、统计、关于、订阅 | `src/pages/index.astro` |
-| 顶栏、发现入口、搜索入口 | `src/components/Header.astro` |
+| 顶栏、索引入口、搜索 / 偏好入口 | `src/components/Header.astro` |
+| 偏好弹窗 | `src/components/PrefsPanel.astro`、`src/styles/prefs.css` |
 | 颜色 / 字号 / 网格 | `src/styles/base.css` |
 | 首页版式 | `src/styles/home.css` |
 | 文章、归档、搜索排版 | `src/styles/post.css` |
-| 发现覆盖层 | `src/styles/discover.css` |
+| 索引覆盖层 | `src/styles/discover.css` |
 | 交互与网格计算 | `src/scripts/site.js` |
 | 搜索页逻辑 | `src/scripts/search.js` |
 | 评论服务地址 / 站点名 | `src/lib/site.ts`（或 `.env` 的 `PUBLIC_ARTALK_*`） |
@@ -455,7 +456,7 @@ sudo cloudflared service install
 
 ## 应用页
 
-`/apps/biliurl` 是 BiliURL 的独立宣传页，包含在线解析、`/bilihp` 服务状态检测、能力介绍、接口参考和部署命令。入口已加入发现页「站点入口」、sitemap 和 OG 图 `/og/biliurl.png`。
+`/apps/biliurl` 是 BiliURL 的独立宣传页，包含在线解析、`/bilihp` 服务状态检测、能力介绍、接口参考和部署命令。入口已加入索引页「我的项目」、sitemap 和 OG 图 `/og/biliurl.png`。
 
 对接 BiliURL 有两种方式：
 

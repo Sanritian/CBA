@@ -18,7 +18,10 @@ interface Props {
   locale?: Locale;
 }
 const { locale = 'zh' } = Astro.props;
+const aboutStatusApi = import.meta.env.PUBLIC_MONITOR_STATUS_API || 'https://cba-ai-proxy.sanritian-e06.workers.dev/monitor/status';
+const aboutServersApi = import.meta.env.PUBLIC_MONITOR_SERVERS_API || 'https://cba-ai-proxy.sanritian-e06.workers.dev/monitor/servers';
 const posts = await allPosts(locale);
+const projectCount = 5;
 
 // 精选：标了 featured 的优先，不够 6 篇就用最新的补齐
 const featured = posts.filter((p) => p.data.featured).slice(0, 6);
@@ -40,8 +43,13 @@ const excerpts = posts
 
 const chars = totalChars(posts);
 const years = new Set(posts.map((p) => p.data.date.getFullYear())).size;
+const catCounts = posts.reduce((acc, p) => {
+  acc[p.data.category] = (acc[p.data.category] || 0) + 1;
+  return acc;
+}, {} as Record<string, number>);
+const catCount = Object.keys(catCounts).length;
+const tagCount = new Set(posts.flatMap((p) => p.data.tags || [])).size;
 const firstYear = Math.min(...posts.map((p) => p.data.date.getFullYear()));
-
 const json = carousel.map((p, i) => ({
   name: p.data.title.length > 12 ? p.data.title.slice(0, 12) + '…' : p.data.title,
   meta: `${p.data.category} · ${fmtDate(p.data.date)} · ${readingTime(p.body)} 分钟`,
@@ -171,24 +179,28 @@ const json = carousel.map((p, i) => ({
       </div>
     </section>
 
-    <!-- 03 / 分类 -->
+    <!-- 03 / 项目 -->
     <section class="sec topics" id="topics" aria-labelledby="topics-h">
       <div class="screen">
         <div class="head" data-k="s-head" data-snap>
-          <p class="sub" data-reveal data-i18n="home.topics.sub">三个分类，一个作者，一条主线。</p>
-          <h2 id="topics-h" data-reveal style="--d:.08s"><span data-i18n="home.topics.h1a">写什么</span> <span data-i18n="home.topics.h1b">为什么写</span></h2>
+          <p class="sub" data-reveal data-i18n="home.topics.sub">几个长期维护的小工具，解决自己每天遇到的问题。</p>
+          <h2 id="topics-h" data-reveal style="--d:.08s"><span data-i18n="home.topics.h1a">在做</span> <span data-i18n="home.topics.h1b">为什么做</span></h2>
         </div>
-        <a class="b btn cta" href={localePath(locale, '/posts')} data-k="s-cta" data-rows="1" data-i18n="home.topics.cta">按标签浏览</a>
+        <button class="b btn cta" type="button" data-k="s-cta" data-rows="1" data-open-discover data-i18n="home.topics.cta">查看索引</button>
 
         <div class="b rot" data-k="rot" data-rows="5" data-rot>
           <div class="rot-sq" data-rot-squares></div>
           <p class="rot-w">
-            <span class="rot-w1" data-rot-a data-i18n="home.services.notes.a">笔记</span>
-            <span class="rot-w2" data-rot-b data-i18n="home.services.notes.b">思考</span>
+            <span class="rot-w1" data-rot-a data-i18n="home.projects.biliurl.a">视频</span>
+            <span class="rot-w2" data-rot-b data-i18n="home.projects.biliurl.b">BiliURL</span>
           </p>
-          <p class="rot-desc" data-rot-d data-i18n="home.services.notes.d">
-            把写代码、做设计和阅读时反复试错的过程记下来，先写清楚，再谈结论。
+          <p class="rot-desc" data-rot-d data-i18n="projects.biliurl.desc">
+            B 站视频直链解析服务：一个 GET 请求，返回 302 直链。
           </p>
+          <a class="rot-link" data-rot-link href={localePath(locale, '/apps/biliurl')} data-i18n-aria="home.projects.view" data-i18n-vars='{"name":"BiliURL"}'>
+            <span data-i18n="home.projects.cta">查看项目</span>
+            <span aria-hidden="true">↗</span>
+          </a>
         </div>
 
         <div
@@ -237,13 +249,66 @@ const json = carousel.map((p, i) => ({
     <section class="sec about" id="about" aria-labelledby="about-h">
       <div class="screen">
         <div class="head" data-k="a-head" data-snap>
-          <p class="sub" data-reveal data-i18n="home.about.sub">一个人维护的站点，更新不算勤，但每篇都改过三遍。</p>
+          <p class="sub" data-reveal data-i18n="home.about.sub">实时记录这个站此刻的样子。</p>
           <h2 id="about-h" data-reveal style="--d:.08s"><span data-i18n="home.about.h1a">关于</span> <span data-i18n="home.about.h1b">这个站</span></h2>
         </div>
 
-        <p class="b a-text" data-k="a-text" data-snap data-words data-i18n="home.about.text">
-          我做前端与版式设计，喜欢把网页当成排印来做：先定网格，再定字号，最后才是内容。这个博客记录我在两者之间反复试错的过程。
-        </p>
+        <div
+          class="b a-summary"
+          data-k="a-text"
+          data-rows="6"
+          data-snap
+          data-about-summary
+          data-status-api={aboutStatusApi}
+          data-servers-api={aboutServersApi}
+          aria-label="实时站点摘要"
+          data-i18n-aria="home.about.summaryAria"
+        >
+          <div class="as-clock">
+            <p class="label as-now"><b>NOW</b> <span data-i18n="home.about.clockLabel">此刻</span><span class="as-tz mono">GMT+8</span></p>
+            <p class="as-time" data-about-clock>--:--:--</p>
+            <p class="as-date mono" data-about-date>—</p>
+          </div>
+
+          <div class="as-grid">
+            <div class="as-cell">
+              <span class="label" data-i18n="home.about.posts">文章</span>
+              <p class="as-num"><span data-count={posts.length}>{posts.length}</span> <span data-i18n="home.about.unitPost">篇</span></p>
+            </div>
+            <div class="as-cell">
+              <span class="label" data-i18n="home.about.projects">项目</span>
+              <p class="as-num"><span data-count={projectCount}>{projectCount}</span> <span data-i18n="home.about.unitProject">个</span></p>
+            </div>
+            <div class="as-cell">
+              <span class="label" data-i18n="home.about.since">始于</span>
+              <p class="as-num">{firstYear}</p>
+            </div>
+            <div class="as-cell">
+              <span class="label" data-i18n="home.about.status">站点状态</span>
+              <p class="as-status" data-about-status>
+                <i class="as-dot" data-about-dot aria-hidden="true"></i>
+                <span data-about-status-text data-i18n="home.about.status.loading">同步中…</span>
+              </p>
+            </div>
+            <div class="as-cell">
+              <span class="label" data-i18n="home.about.uptime">可用率</span>
+              <p class="as-num" data-about-uptime>—</p>
+            </div>
+            <div class="as-cell">
+              <span class="label" data-i18n="home.about.avg">平均响应</span>
+              <p class="as-num" data-about-avg>—</p>
+            </div>
+            <div class="as-cell">
+              <span class="label" data-i18n="home.about.cats">分类</span>
+              <p class="as-num">{catCount} <span data-i18n="home.about.unitCat">类</span></p>
+            </div>
+            <div class="as-cell">
+              <span class="label" data-i18n="home.about.tags">标签</span>
+              <p class="as-num">{tagCount} <span data-i18n="home.about.unitTag">个</span></p>
+            </div>
+          </div>
+
+        </div>
 
         <div
           class="b a-orb"
@@ -254,13 +319,15 @@ const json = carousel.map((p, i) => ({
           data-orb-scale=".3"
         ></div>
 
-        <ul class="tools" aria-label="常用工具与关注点" data-i18n-aria="home.about.toolsAria">
-          <li class="b" data-k="tool" data-i18n="home.tools.grid">网格系统</li>
-          <li class="b" data-k="tool" data-i18n="home.tools.typography">中文排版</li>
-          <li class="b" data-k="tool">Astro</li>
-          <li class="b" data-k="tool" data-i18n="home.tools.motion">CSS 动效</li>
-          <li class="b" data-k="tool" data-i18n="home.tools.a11y">可访问性</li>
-          <li class="b" data-k="tool" data-i18n="home.tools.reading">阅读体验</li>
+        <ul class="tools" aria-label="站点构成" data-i18n-aria="home.about.toolsAria">
+          <li class="b" data-k="tool" data-i18n="home.tools.astro">Astro 5</li>
+          <li class="b" data-k="tool" data-i18n="home.tools.deploy">Cloudflare</li>
+          <li class="b" data-k="tool" data-i18n="home.tools.content">MDX</li>
+          <li class="b" data-k="tool" data-i18n="home.tools.search">Pagefind</li>
+          <li class="b" data-k="tool" data-i18n="home.tools.comments">Artalk</li>
+          <li class="b" data-k="tool" data-i18n="home.tools.grid">CSS Grid</li>
+          <li class="b" data-k="tool" data-i18n="home.tools.i18n">中英双语</li>
+          <li class="b" data-k="tool" data-i18n="home.tools.palettes">四套配色</li>
         </ul>
       </div>
     </section>

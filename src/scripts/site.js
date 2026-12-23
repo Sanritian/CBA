@@ -205,7 +205,10 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
   });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    $$('.lang-select.open').forEach(function (sel) {
+    var open = $$('.lang-select.open');
+    if (!open.length) return;
+    e.stopImmediatePropagation();
+    open.forEach(function (sel) {
       closeLangSelect(sel);
       var tr = $('[data-lang-trigger]', sel);
       if (tr) tr.focus();
@@ -258,7 +261,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
   }
 
 
-  // 发现页：作为当前页面上的覆盖层弹出，不切换路由、不重播当前页动画
+  // 索引页：作为当前页面上的覆盖层弹出，不切换路由、不重播当前页动画
   var discoverBtn = $('.discover-btn');
   var discoverOverlayTimer = null;
   var discoverLastFocus = null;
@@ -463,7 +466,14 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     });
   }
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && root.classList.contains('disc-open')) {
+    if (e.key !== 'Escape') return;
+    if (prefsOpen) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      closePrefs();
+      return;
+    }
+    if (root.classList.contains('disc-open')) {
       e.preventDefault();
       closeDiscoverOverlay();
     }
@@ -501,6 +511,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
   var discLinks = [], discSections = [], discLock = null;
   var appAbort = null, appSeq = 0;
   var statusAbort = null, statusTimer = null, statusSeq = 0, statusCloseDrawer = null;
+  var aboutClockTimer = null, aboutStatusTimer = null, aboutAbort = null, aboutSeq = 0;
   var lzAbort = null;
   var biliMod = null, biliLoading = null;
   var artalkMod = null, artalkLoading = null, artalkIO = null;
@@ -606,9 +617,33 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       }
 
       /* 关于 */
-      var OW = big ? 5 : 4, base = Math.floor(C / 6), rest = C % 6, c = 1;
+      var OW = big ? 5 : 4, toolN = K.tool && K.tool.length ? K.tool.length : 8;
+      var base = Math.floor(C / toolN), rest = C % toolN, c = 1;
       A('a-head', top - 2, 1, top, C + 1);
       A('a-text', top, 1, R - 1, C + 1 - OW); A('a-orb', top, C + 1 - OW, R - 1, C + 1);
+      var sum = K['a-text'] && K['a-text'][0];
+      if (sum) {
+        var asCols = C - OW, asRows = R - 1 - top;
+        // 右侧为 4 列 × 2 行信息格；选使右栏列数为 4 的倍数的最窄时钟栏
+        var clockMin = 2;
+        var asSplit = clockMin, asGridCols = asCols - asSplit;
+        for (var sp = clockMin; sp <= asCols - 4; sp++) {
+          if ((asCols - sp) % 4 === 0) { asSplit = sp; asGridCols = asCols - sp; break; }
+        }
+        if (asGridCols % 4 !== 0) {
+          asSplit = Math.max(2, asCols - 4);
+          asGridCols = asCols - asSplit;
+        }
+        var asRowA = Math.ceil(asRows / 2), asRowB = asRows - asRowA;
+        sum.classList.toggle('is-compact', asRows < 4);
+        sum.classList.toggle('is-narrow', asSplit <= 2);
+        sum.classList.toggle('is-dense', asGridCols / 4 < 2);
+        sum.style.setProperty('--as-cols', asCols);
+        sum.style.setProperty('--as-rows', asRows);
+        sum.style.setProperty('--as-row-a', asRowA);
+        sum.style.setProperty('--as-row-b', asRowB);
+        sum.style.setProperty('--as-split', asSplit);
+      }
       K.tool && K.tool.forEach(function (t, i) {
         var w = base + (i < rest ? 1 : 0);
         A('tool', R - 1, c, R, c + w, i);
@@ -636,6 +671,14 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       }
     } else {
       /* 窄屏主视觉 */
+      var sumFlow = K['a-text'] && K['a-text'][0];
+      if (sumFlow) {
+        sumFlow.classList.toggle('odd-cols', C % 2 !== 0);
+        sumFlow.classList.remove('is-compact', 'is-narrow', 'is-dense');
+      }
+      $$('[data-k="tool"]').forEach(function (el, i) {
+        el.style.gridColumn = 'span ' + (i % 2 === 0 ? Math.ceil(C / 2) : Math.floor(C / 2));
+      });
       var mf0 = Math.max(5, Math.floor((R - fc) / 2) + 1), half = Math.ceil(C / 2) + 1;
       s.setProperty('--hrows', Math.max(R, mf0 + fc + 3));
       A('tl', 2, 1, 3, half); A('tr', 2, half, 3, C + 1);
@@ -665,7 +708,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     }
   }
 
-  // 发现页：PC 左侧目录固定 4 格 + 右侧内容；<=989px 目录收进右下角抽屉（与文章目录共用 .toc）
+  // 索引页：PC 左侧目录固定 4 格 + 右侧内容；<=989px 目录收进右下角抽屉（与文章目录共用 .toc）
   function layoutDiscover() {
     var wrap = $('.disc-wrap');
     if (!wrap) return;
@@ -816,6 +859,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
   var searchOpen = false, searchLastFocus = null;
   function openSearch(trigger) {
     if (!searchFloat) return;
+    if (prefsOpen) closePrefs(false);
     if (tocBox && tocBox.classList.contains('open')) setToc(false);
     searchLastFocus = trigger || document.activeElement;
     searchFloat.hidden = false;
@@ -843,6 +887,51 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       el.addEventListener('click', closeSearch);
     });
   }
+
+  /* ---------------- 偏好浮层 ---------------- */
+  var prefsFloat = $('#prefs-float');
+  var prefsOpen = false, prefsLastFocus = null;
+  function syncPrefsButton() {
+    $$('[data-prefs-toggle]').forEach(function (b) {
+      b.setAttribute('aria-expanded', String(prefsOpen));
+    });
+  }
+  function openPrefs(trigger) {
+    if (!prefsFloat) return;
+    if (searchOpen) closeSearch();
+    prefsLastFocus = trigger || document.activeElement;
+    prefsFloat.hidden = false;
+    prefsOpen = true;
+    root.style.overflow = 'hidden';
+    syncPrefsButton();
+    var panel = $('.pf-panel', prefsFloat);
+    if (panel && panel.focus) {
+      try { panel.focus({ preventScroll: true }); } catch (e) {}
+    }
+  }
+  function closePrefs(restoreFocus) {
+    if (!prefsFloat || prefsFloat.hidden) return;
+    $$('.lang-select.open', prefsFloat).forEach(closeLangSelect);
+    prefsFloat.hidden = true;
+    prefsOpen = false;
+    root.style.overflow = root.classList.contains('disc-open') ? 'hidden' : '';
+    syncPrefsButton();
+    if (restoreFocus !== false && prefsLastFocus && prefsLastFocus.focus) {
+      try { prefsLastFocus.focus({ preventScroll: true }); } catch (e) {}
+    }
+  }
+  document.addEventListener('click', function (e) {
+    var target = e.target;
+    if (!target || !target.closest) return;
+    var toggle = target.closest('[data-prefs-toggle]');
+    if (toggle) {
+      e.preventDefault();
+      if (prefsOpen) closePrefs();
+      else openPrefs(toggle);
+      return;
+    }
+    if (prefsOpen && target.closest('[data-prefs-close]')) closePrefs();
+  });
 
   /* ---------------- 进场 ---------------- */
   function count(el) {
@@ -940,10 +1029,12 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     }
   }
 
-  var SERVICES = [
-    { a: 'home.services.notes.a', b: 'home.services.notes.b', d: 'home.services.notes.d' },
-    { a: 'home.services.resources.a', b: 'home.services.resources.b', d: 'home.services.resources.d' },
-    { a: 'home.services.works.a', b: 'home.services.works.b', d: 'home.services.works.d' }
+  var PROJECTS = [
+    { a: 'home.projects.biliurl.a', b: 'home.projects.biliurl.b', d: 'projects.biliurl.desc', href: '/apps/biliurl' },
+    { a: 'home.projects.lzapi.a', b: 'home.projects.lzapi.b', d: 'projects.lzapi.desc', href: '/apps/lzapi' },
+    { a: 'home.projects.iboxapi.a', b: 'home.projects.iboxapi.b', d: 'projects.iboxapi.desc', href: '/apps/iboxapi' },
+    { a: 'home.projects.ascify.a', b: 'home.projects.ascify.b', d: 'projects.ascify.desc', href: '/apps/ascify' },
+    { a: 'home.projects.status.a', b: 'home.projects.status.b', d: 'projects.status.desc', href: '/status' }
   ];
   function initHome() {
     // 精选轮播
@@ -963,42 +1054,50 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       showPost(0);
     }
 
-    // 栏目轮换
+    // 项目轮换
     rot = $('[data-rot]'); squares = $('[data-rot-squares]');
     sIdx = 0;
     if (rot && squares) {
+      var rotLink = $('[data-rot-link]');
+      var isEn = location.pathname === '/en' || location.pathname.startsWith('/en/');
       var setI18nText = function (el, key) {
         if (!el) return;
         el.setAttribute('data-i18n', key);
         el.textContent = t(key);
       };
-      var showService = function (i) {
-        sIdx = (i + SERVICES.length) % SERVICES.length;
-        var sv = SERVICES[sIdx];
+      var showProject = function (i) {
+        sIdx = (i + PROJECTS.length) % PROJECTS.length;
+        var sv = PROJECTS[sIdx];
+        var name = t(sv.b);
         setI18nText($('[data-rot-a]'), sv.a);
         setI18nText($('[data-rot-b]'), sv.b);
         setI18nText($('[data-rot-d]'), sv.d);
+        if (rotLink) {
+          rotLink.setAttribute('href', isEn ? '/en' + sv.href : sv.href);
+          rotLink.setAttribute('data-i18n-vars', JSON.stringify({ name: name }));
+          rotLink.setAttribute('aria-label', t('home.projects.view', { name: name }));
+        }
         $$('button', squares).forEach(function (b, j) {
           b.setAttribute('aria-current', String(j === sIdx));
-          b.setAttribute('aria-label', t('home.services.view', { name: t(SERVICES[j].a) }));
+          b.setAttribute('aria-label', t('home.projects.view', { name: t(PROJECTS[j].b) }));
         });
         if (!RM) replay(rot, 'go');
       };
       var restart = function () {
         clearInterval(rotTimer);
-        if (!RM) rotTimer = setInterval(function () { showService(sIdx + 1); }, 3600);
+        if (!RM) rotTimer = setInterval(function () { showProject(sIdx + 1); }, 3600);
       };
-      SERVICES.forEach(function (sv, i) {
+      PROJECTS.forEach(function (sv, i) {
         var b = document.createElement('button');
         b.type = 'button';
-        b.setAttribute('aria-label', t('home.services.view', { name: t(sv.a) }));
-        b.addEventListener('click', function () { showService(i); restart(); });
+        b.setAttribute('aria-label', t('home.projects.view', { name: t(sv.b) }));
+        b.addEventListener('click', function () { showProject(i); restart(); });
         squares.appendChild(b);
       });
       rot.addEventListener('mouseenter', function () { clearInterval(rotTimer); });
       rot.addEventListener('mouseleave', restart);
       rot.addEventListener('focusin', function () { clearInterval(rotTimer); });
-      showService(0);
+      showProject(0);
       rot.classList.remove('go');
       restart();
     }
@@ -1222,7 +1321,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     }
   }
 
-  /* ---------------- 发现页：目录高亮与锚点跳转 ---------------- */
+  /* ---------------- 索引页：目录高亮与锚点跳转 ---------------- */
   function updateDiscover() {
     if (!discSections.length) return;
     var overlay = root.classList.contains('disc-open') ? getDiscoverOverlay() : null;
@@ -1931,6 +2030,22 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
         }
       }
     }
+    if (e.key === 'Tab' && prefsOpen && prefsFloat) {
+      var pFocusables = $$('button:not([disabled]), a[href]', prefsFloat).filter(function (el) {
+        return !!el.getClientRects().length;
+      });
+      if (pFocusables.length) {
+        var pFirst = pFocusables[0], pLast = pFocusables[pFocusables.length - 1];
+        var active = document.activeElement;
+        if (e.shiftKey && (active === pFirst || active === $('.pf-panel', prefsFloat))) {
+          e.preventDefault();
+          pLast.focus();
+        } else if (!e.shiftKey && active === pLast) {
+          e.preventDefault();
+          pFirst.focus();
+        }
+      }
+    }
     if (e.key === 'Escape') {
       if (searchOpen) {
         closeSearch();
@@ -2130,6 +2245,10 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     if (artalkIO) { artalkIO.disconnect(); artalkIO = null; }
     if (statusAbort) { statusAbort.abort(); statusAbort = null; }
     if (statusTimer) { clearInterval(statusTimer); statusTimer = null; }
+    if (aboutClockTimer) { clearInterval(aboutClockTimer); aboutClockTimer = null; }
+    if (aboutStatusTimer) { clearInterval(aboutStatusTimer); aboutStatusTimer = null; }
+    if (aboutAbort) { aboutAbort.abort(); aboutAbort = null; }
+    aboutSeq++;
     if (statusCloseDrawer) { statusCloseDrawer(true); statusCloseDrawer = null; }
     root.classList.remove('status-drawer-open');
     if (lzAbort) { lzAbort.abort(); lzAbort = null; }
@@ -2187,6 +2306,246 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       });
     }, { rootMargin: '500px 0px' });
     artalkIO.observe(el);
+  }
+
+
+  /* ---------------- 首页：实时站点摘要 ---------------- */
+  function initAboutSummary() {
+    var box = $('[data-about-summary]');
+    if (!box) return;
+    var statusUrl = box.dataset.statusApi;
+    var serversUrl = box.dataset.serversApi;
+    var clockTime = $('[data-about-clock]', box);
+    var clockDate = $('[data-about-date]', box);
+    var statusText = $('[data-about-status-text]', box);
+    var statusDot = $('[data-about-dot]', box);
+    var uptimeEl = $('[data-about-uptime]', box);
+    var avgEl = $('[data-about-avg]', box);
+    var sitesData = null, serversData = null;
+
+    if (clockTime || clockDate) {
+      try {
+        var tf = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Shanghai',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        });
+        var df = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Shanghai',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        });
+        var isEn = (document.documentElement.lang || 'zh').toLowerCase().indexOf('en') === 0;
+        var wf = new Intl.DateTimeFormat(isEn ? 'en-US' : 'zh-CN', {
+          timeZone: 'Asia/Shanghai',
+          weekday: 'short'
+        });
+        var tickClock = function () {
+          var now = new Date();
+          if (clockTime) clockTime.textContent = tf.format(now);
+          if (clockDate) clockDate.textContent = df.format(now).replace(/-/g, '.') + ' · ' + wf.format(now);
+        };
+        tickClock();
+        if (aboutClockTimer) clearInterval(aboutClockTimer);
+        aboutClockTimer = setInterval(tickClock, 1000);
+      } catch (e) {}
+    }
+
+    function setStatus(key, cls) {
+      if (!statusText) return;
+      statusText.setAttribute('data-i18n', key);
+      statusText.textContent = t(key);
+      if (statusDot) statusDot.className = 'as-dot' + (cls ? ' ' + cls : '');
+    }
+    function toMs(v) {
+      if (!v) return 0;
+      var n = Number(v);
+      if (isNaN(n)) n = Date.parse(v);
+      if (!n || isNaN(n)) return 0;
+      return n < 1e12 ? n * 1000 : n;
+    }
+    function serverOnline(sv) {
+      return sv && typeof sv.ram_total === 'number' && sv.ram_total > 0 &&
+        (typeof sv.cpu === 'number' || typeof sv.ram_used === 'number');
+    }
+    function fmtClock(ts) {
+      if (!ts) return '—';
+      try {
+        return new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', hour12: false
+        }).format(new Date(ts));
+      } catch (e) {
+        var d = new Date(ts);
+        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+    }
+    function summaryStats() {
+      var vals = [], up = 0, down = 0, total = 0, latest = 0;
+      var monitorTotal = 0, monitorUp = 0;
+      if (sitesData && Array.isArray(sitesData.monitors)) {
+        monitorTotal = sitesData.monitors.length;
+        monitorUp = sitesData.summary && sitesData.summary.up != null
+          ? Number(sitesData.summary.up)
+          : sitesData.monitors.filter(function (m) { return m && m.status === 'up'; }).length;
+        var beats = [];
+        var fallbackUptimes = [];
+        sitesData.monitors.forEach(function (m) {
+          if (m && m.uptime_30d && typeof m.uptime_30d.uptime_pct === 'number') {
+            fallbackUptimes.push(m.uptime_30d.uptime_pct);
+          }
+          (m && m.heartbeats || []).forEach(function (h) {
+            if (!h) return;
+            var st = String(h.status || '');
+            var t = toMs(h.checked_at);
+            if (t > latest) latest = t;
+            if (st === 'down') down++;
+            else if (st === 'up') up++;
+            if (st === 'down') return;
+            var v = Number(h.latency_ms);
+            if (!isFinite(v) || v < 0) return;
+            beats.push({ t: t, v: v });
+          });
+        });
+        beats.sort(function (a, b) { return a.t - b.t; });
+        beats.slice(-24).forEach(function (b) { vals.push(b.v); });
+        total = up + down;
+        if (!total && fallbackUptimes.length) {
+          var sumU = fallbackUptimes.reduce(function (a, b) { return a + b; }, 0);
+          up = sumU / fallbackUptimes.length;
+          total = 100;
+        }
+      }
+      if (!vals.length && serversData && Array.isArray(serversData.servers)) {
+        serversData.servers.forEach(function (sv) {
+          if (!sv || String(sv.is_hidden) === '1' || sv.ping_ct == null) return;
+          var v = Number(sv.ping_ct);
+          if (isFinite(v) && v >= 0) vals.push(v);
+        });
+      }
+      var avg = vals.length ? vals.reduce(function (a, b) { return a + b; }, 0) / vals.length : null;
+      var uptime = total > 0 ? (up / total) * 100 : null;
+      var online = null, serversTotal = 0, cpuSum = 0, cpuN = 0, ramSum = 0, ramN = 0;
+      if (serversData) {
+        var list = Array.isArray(serversData.servers) ? serversData.servers : [];
+        var stats = serversData.stats || {};
+        serversTotal = stats.total != null ? Number(stats.total) : list.filter(function (s) { return String(s.is_hidden) !== '1'; }).length;
+        online = stats.online != null ? Number(stats.online) : list.filter(serverOnline).length;
+        list.forEach(function (sv) {
+          if (!sv || String(sv.is_hidden) === '1') return;
+          if (sv.last_updated) {
+            var lt = toMs(sv.last_updated);
+            if (lt > latest) latest = lt;
+          }
+          if (!serverOnline(sv)) return;
+          if (typeof sv.cpu === 'number' && isFinite(sv.cpu)) { cpuSum += sv.cpu; cpuN++; }
+          if (typeof sv.ram_used === 'number' && typeof sv.ram_total === 'number' && sv.ram_total > 0) {
+            ramSum += (sv.ram_used / sv.ram_total) * 100; ramN++;
+          }
+        });
+      }
+      if (sitesData && sitesData.generated_at) {
+        var gt = toMs(sitesData.generated_at);
+        if (gt > latest) latest = gt;
+      }
+      return {
+        vals: vals,
+        avg: avg,
+        uptime: uptime,
+        monitorUp: monitorUp,
+        monitorTotal: monitorTotal,
+        serversOnline: online,
+        serversTotal: serversTotal,
+        cpu: cpuN ? cpuSum / cpuN : null,
+        memory: ramN ? ramSum / ramN : null,
+        latest: latest
+      };
+    }
+    function drawPulse() {
+      var st = summaryStats();
+      if (uptimeEl) uptimeEl.textContent = st.uptime == null ? '—' : st.uptime.toFixed(1) + '%';
+      if (avgEl) avgEl.textContent = st.avg == null ? '—' : Math.round(st.avg) + ' ms';
+    }
+    function renderSummary() {
+      if (!sitesData && !serversData) return;
+      var down = false, maintenance = false;
+      if (sitesData) {
+        if (sitesData.overall_status === 'down') down = true;
+        if (sitesData.overall_status === 'maintenance') maintenance = true;
+        if (sitesData.summary && sitesData.summary.down > 0) down = true;
+      }
+      if (serversData) {
+        var st = serversData.stats || {};
+        if (st.offline > 0) down = true;
+      }
+      if (down) setStatus('home.about.status.down', 'down');
+      else if (maintenance) setStatus('home.about.status.maintenance', 'maintenance');
+      else setStatus('home.about.status.up', 'up');
+    }
+    function loadAboutStatus() {
+      if (!statusUrl && !serversUrl) return;
+      if (aboutAbort) aboutAbort.abort();
+      var ctrl = new AbortController();
+      aboutAbort = ctrl;
+      var my = ++aboutSeq;
+      var timer = setTimeout(function () { ctrl.abort(); }, 10000);
+      function grab(url) {
+        if (!url) return Promise.reject(new Error('missing'));
+        return fetch(url, { signal: ctrl.signal, cache: 'no-store' }).then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        });
+      }
+      Promise.allSettled([grab(statusUrl), grab(serversUrl)]).then(function (results) {
+        if (my !== aboutSeq) return;
+        clearTimeout(timer);
+        var ok = false;
+        if (results[0].status === 'fulfilled') {
+          sitesData = results[0].value;
+          ok = true;
+          try { localStorage.setItem('cba-status-cache-sites', JSON.stringify(sitesData)); } catch (e) {}
+        }
+        if (results[1].status === 'fulfilled') {
+          serversData = results[1].value;
+          ok = true;
+          try { localStorage.setItem('cba-status-cache-servers', JSON.stringify(serversData)); } catch (e) {}
+        }
+        if (ok) {
+          renderSummary();
+          drawPulse();
+        } else if (!sitesData && !serversData) {
+          setStatus('home.about.status.error', 'error');
+          if (uptimeEl) uptimeEl.textContent = '—';
+          if (avgEl) avgEl.textContent = '—';
+        }
+      }).catch(function () {
+        if (my !== aboutSeq) return;
+        clearTimeout(timer);
+        if (!sitesData && !serversData) {
+          setStatus('home.about.status.error', 'error');
+          if (uptimeEl) uptimeEl.textContent = '—';
+          if (avgEl) avgEl.textContent = '—';
+        }
+      });
+    }
+
+    try {
+      var c1 = JSON.parse(localStorage.getItem('cba-status-cache-sites') || 'null');
+      var c2 = JSON.parse(localStorage.getItem('cba-status-cache-servers') || 'null');
+      if (c1) sitesData = c1;
+      if (c2) serversData = c2;
+    } catch (e) {}
+    if (sitesData || serversData) {
+      renderSummary();
+      drawPulse();
+    }
+    loadAboutStatus();
+    if (aboutStatusTimer) clearInterval(aboutStatusTimer);
+    aboutStatusTimer = setInterval(function () {
+      if (!document.hidden && box.isConnected) loadAboutStatus();
+    }, 60000);
   }
 
   function initStatus() {
@@ -2638,6 +2997,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     if (home) {
       initHome();
       initSubscribe();
+      initAboutSummary();
     }
     if (prose) {
       initToc();
@@ -2675,14 +3035,15 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
 
   window.__cbaSnap = queueSnap;
   function closeOverlays() {
-    // 发现覆盖层不提前收起，等新页面 DOM 就绪并切换时再一起替换，避免中间露出底页干等
+    // 索引覆盖层不提前收起，等新页面 DOM 就绪并切换时再一起替换，避免中间露出底页干等
+    if (prefsOpen) closePrefs(false);
     if (searchOpen) closeSearch();
     if (tocBox && tocBox.classList.contains('open')) setToc(false);
     closeMusicPanel();
     closeLightbox();
   }
 
-  // Astro ClientRouter 换页生命周期：顶栏 / 发现入口 / 搜索浮层 / 灯箱 / 粒子画布都通过 persist 常驻，
+  // Astro ClientRouter 换页生命周期：顶栏 / 索引入口 / 搜索浮层 / 灯箱 / 粒子画布都通过 persist 常驻，
   // 换页时只需要同步顶栏状态、恢复主题类并重新初始化 #page 内容。
   var nextHeader = null;
   document.addEventListener('astro:before-preparation', closeOverlays);
