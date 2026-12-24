@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { allPosts, allTags, CATEGORIES, postSlug } from '../lib/posts';
 import { localePath, LOCALES } from '../lib/locale';
+import { APPS } from '../lib/projects';
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) =>
@@ -29,7 +30,7 @@ export const GET: APIRoute = async ({ site }) => {
       }))
     );
   }
-  entries.push({ path: '/apps/biliurl' }, { path: '/apps/lzapi' }, { path: '/apps/iboxapi' });
+  for (const app of APPS) entries.push({ path: app.href });
 
   const urls = entries
     .map(({ path, lastmod }) => {

@@ -3,6 +3,8 @@ import Base from '../../layouts/Base.astro';
 import '../../styles/home.css';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from '@lucide/astro';
 import { SITE } from '../../lib/site';
+import { projectsFor } from '../../lib/projects';
+import { MESSAGES } from '../../scripts/i18n';
 import { localePath, type Locale } from '../../lib/locale';
 import {
   allPosts,
@@ -21,7 +23,9 @@ const { locale = 'zh' } = Astro.props;
 const aboutStatusApi = import.meta.env.PUBLIC_MONITOR_STATUS_API || 'https://cba-ai-proxy.sanritian-e06.workers.dev/monitor/status';
 const aboutServersApi = import.meta.env.PUBLIC_MONITOR_SERVERS_API || 'https://cba-ai-proxy.sanritian-e06.workers.dev/monitor/servers';
 const posts = await allPosts(locale);
-const projectCount = 5;
+const projects = projectsFor(locale);
+const firstProject = projects[0];
+const labels = MESSAGES[locale];
 
 // 精选：标了 featured 的优先，不够 6 篇就用最新的补齐
 const featured = posts.filter((p) => p.data.featured).slice(0, 6);
@@ -191,13 +195,11 @@ const json = carousel.map((p, i) => ({
         <div class="b rot" data-k="rot" data-rows="5" data-rot>
           <div class="rot-sq" data-rot-squares></div>
           <p class="rot-w">
-            <span class="rot-w1" data-rot-a data-i18n="home.projects.biliurl.a">视频</span>
-            <span class="rot-w2" data-rot-b data-i18n="home.projects.biliurl.b">BiliURL</span>
+            <span class="rot-w1" data-rot-a data-i18n={firstProject.titleKey}>{labels[firstProject.titleKey]}</span>
+            <span class="rot-w2" data-rot-b data-i18n={firstProject.nameKey}>{labels[firstProject.nameKey]}</span>
           </p>
-          <p class="rot-desc" data-rot-d data-i18n="projects.biliurl.desc">
-            B 站视频直链解析服务：一个 GET 请求，返回 302 直链。
-          </p>
-          <a class="rot-link" data-rot-link href={localePath(locale, '/apps/biliurl')} data-i18n-aria="home.projects.view" data-i18n-vars='{"name":"BiliURL"}'>
+          <p class="rot-desc" data-rot-d data-i18n={firstProject.descKey}>{labels[firstProject.descKey]}</p>
+          <a class="rot-link" data-rot-link href={firstProject.href} data-i18n-aria="home.projects.view" data-i18n-vars={JSON.stringify({ name: labels[firstProject.nameKey] })}>
             <span data-i18n="home.projects.cta">查看项目</span>
             <span aria-hidden="true">↗</span>
           </a>
@@ -277,7 +279,7 @@ const json = carousel.map((p, i) => ({
             </div>
             <div class="as-cell">
               <span class="label" data-i18n="home.about.projects">项目</span>
-              <p class="as-num"><span data-count={projectCount}>{projectCount}</span> <span data-i18n="home.about.unitProject">个</span></p>
+              <p class="as-num"><span data-count={projects.length}>{projects.length}</span> <span data-i18n="home.about.unitProject">个</span></p>
             </div>
             <div class="as-cell">
               <span class="label" data-i18n="home.about.since">始于</span>

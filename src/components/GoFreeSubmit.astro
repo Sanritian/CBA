@@ -1,0 +1,305 @@
+---
+import { X, ArrowRight, Check } from '@lucide/astro';
+---
+
+<dialog id="gf-submit-dialog" aria-labelledby="gf-submit-title">
+  <header>
+    <h2 id="gf-submit-title">提交线报</h2>
+    <button type="button" aria-label="关闭" data-close><X size={18} /></button>
+  </header>
+  <form method="dialog">
+    <fieldset>
+      <label>活动链接
+        <input type="url" name="url" required placeholder="https://" autocomplete="off" autofocus />
+      </label>
+      <label>标题
+        <input name="title" required maxlength="80" placeholder="例如：新用户送 100 万 Token" />
+      </label>
+      <div class="pair">
+        <label>分类
+          <select name="categorySlug" required>
+            <option value="" disabled selected>请选择分类</option>
+            <option value="ai-api">AI API</option>
+            <option value="free-vps">VPS</option>
+            <option value="free-domain">域名</option>
+            <option value="public-relay">公益中转站</option>
+            <option value="redeem-code">兑换码</option>
+            <option value="other">其他</option>
+          </select>
+        </label>
+        <label>有效期
+          <select name="validity">
+            <option value="timed">限时活动</option>
+            <option value="longterm">长期有效</option>
+            <option value="oneshot">领完即止</option>
+          </select>
+        </label>
+      </div>
+      <button type="button" data-retry hidden>正在使用预设分类，点击重新同步</button>
+      <label><span>优惠额度 <small>选填</small></span>
+        <input name="value" maxlength="60" placeholder="例如：每天 10 万 Token" />
+      </label>
+      <label class="description"><span>补充说明 <small>选填</small></span>
+        <textarea name="content" rows="3" maxlength="2000" placeholder="领取步骤、使用条件、截止时间等"></textarea>
+      </label>
+      <label class="referral"><input type="checkbox" name="hasReferral" /> 链接含邀请码或推广参数</label>
+    </fieldset>
+    <p role="alert" hidden></p>
+    <footer>
+      <small>审核通过后发布</small>
+      <button type="submit"><span>提交审核</span> <ArrowRight size={16} /></button>
+    </footer>
+  </form>
+  <section hidden aria-live="polite">
+    <Check size={28} />
+    <h3>线报已提交</h3>
+    <p>投稿编号 <span class="mono"></span>，正在等待审核。</p>
+    <button type="button" data-close>返回列表</button>
+  </section>
+</dialog>
+
+<script>
+  const api = 'https://h.cba.li/api';
+
+  function setupSubmission() {
+    const dialog = document.querySelector<HTMLDialogElement>('#gf-submit-dialog');
+    const open = document.querySelector<HTMLButtonElement>('[data-gf-submit]');
+    if (!dialog || !open || open.onclick) return;
+
+    const form = dialog.querySelector('form')!;
+    const fields = form.querySelector('fieldset')!;
+    const category = form.querySelector<HTMLSelectElement>('[name="categorySlug"]')!;
+    const retry = form.querySelector<HTMLButtonElement>('[data-retry]')!;
+    const send = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
+    const sendLabel = send.querySelector('span')!;
+    const error = form.querySelector<HTMLElement>('[role="alert"]')!;
+    const receipt = dialog.querySelector('section')!;
+    let fetching = false;
+    let categoriesLoaded = false;
+
+    // The dialog is fixed, but the page grid moves with the document.
+    function alignDialog() {
+      if (!dialog?.open) return;
+      const style = getComputedStyle(document.documentElement);
+      const unit = parseFloat(style.getPropertyValue('--u'));
+      const cols = parseInt(style.getPropertyValue('--cols'), 10);
+      const span = Math.min(cols, 8 + cols % 2);
+      dialog.style.setProperty('--span', String(span));
+      dialog.style.setProperty('--split', String(Math.ceil(span / 2)));
+
+      const first = Math.ceil(window.scrollY / unit) * unit - window.scrollY;
+      const rows = Math.floor((window.innerHeight - first - 1) / unit);
+      dialog.style.maxHeight = Math.max(1, rows) * unit + 1 + 'px';
+      const center = (window.innerHeight - dialog.offsetHeight) / 2;
+      const offset = Math.round((center - first) / unit);
+      dialog.style.top = first + offset * unit + 'px';
+    }
+    const size = new ResizeObserver(alignDialog);
+
+    async function loadCategories() {
+      if (fetching || categoriesLoaded) return;
+      fetching = true;
+      retry.hidden = true;
+      try {
+        const response = await fetch(api + '/categories', { cache: 'no-store', signal: AbortSignal.timeout?.(12000) });
+        const result = await response.json();
+        if (!response.ok || result.code !== 0 || !Array.isArray(result.data) || !result.data.length) {
+          throw new Error();
+        }
+        const options = result.data.map((item: { name: string; slug: string }) => {
+          if (typeof item.name !== 'string' || !item.name.trim() || typeof item.slug !== 'string' || !item.slug.trim()) {
+            throw new Error('分类格式不正确');
+          }
+          return new Option(item.name, item.slug);
+        });
+        // Keep an open picker and an in-progress selection intact on a slow connection.
+        const selected = category.value;
+        const unchanged = options.length === category.length - 1 && options.every((option: HTMLOptionElement, index: number) => {
+          const current = category.options[index + 1];
+          return current.value === option.value && current.text === option.text;
+        });
+        if (!unchanged) {
+          category.replaceChildren(category.options[0], ...options);
+          category.value = selected;
+          if (category.selectedIndex < 0) category.selectedIndex = 0;
+        }
+        categoriesLoaded = true;
+      } catch {
+        // The six built-in options remain usable when the read-only endpoint is unavailable.
+        retry.hidden = false;
+      } finally {
+        fetching = false;
+      }
+    }
+
+    open.onclick = () => {
+      dialog.showModal();
+      alignDialog();
+      size.observe(dialog);
+      window.addEventListener('resize', alignDialog);
+      void loadCategories();
+    };
+    retry.onclick = loadCategories;
+    dialog.querySelectorAll<HTMLButtonElement>('[data-close]').forEach(button => {
+      button.onclick = () => dialog.close();
+    });
+    function stopAlignment() {
+      size.disconnect();
+      window.removeEventListener('resize', alignDialog);
+    }
+    document.addEventListener('astro:before-swap', stopAlignment, { once: true });
+    dialog.onclose = () => {
+      stopAlignment();
+      receipt.hidden = true;
+      form.hidden = false;
+    };
+
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      if (send.disabled) return;
+      const data = new FormData(form);
+      const title = String(data.get('title')).trim();
+      const url = String(data.get('url')).trim();
+      error.hidden = false;
+      if (!title || !/^https?:\/\//i.test(url)) {
+        error.textContent = !title ? '请填写标题。' : '请填写以 http:// 或 https:// 开头的活动链接。';
+        return;
+      }
+      error.hidden = true;
+      fields.disabled = send.disabled = true;
+      sendLabel.textContent = '提交中…';
+      try {
+        const response = await fetch(api + '/submissions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...Object.fromEntries(data), title, url, hasReferral: data.has('hasReferral') }),
+          signal: AbortSignal.timeout?.(20000),
+        });
+        const result = await response.json();
+        if (!response.ok || result.code !== 0 || result.data?.status !== 'pending') {
+          error.textContent = result.error || '提交失败，请稍后重试。';
+          error.hidden = false;
+          return;
+        }
+        form.reset();
+        form.hidden = true;
+        receipt.querySelector('span')!.textContent = '#' + result.data.id;
+        receipt.hidden = false;
+        receipt.querySelector('button')!.focus();
+      } catch {
+        error.textContent = '未收到提交结果，请检查网络后重试。';
+        error.hidden = false;
+      } finally {
+        fields.disabled = send.disabled = false;
+        sendLabel.textContent = '提交审核';
+      }
+    };
+  }
+
+  document.addEventListener('astro:page-load', setupSubmission);
+  setupSubmission();
+</script>
+
+<style>
+  :global(html:has(#gf-submit-dialog[open])) { overflow: hidden; }
+  dialog {
+    --pad: clamp(12px, 3vw, 20px);
+    --span: min(8, var(--cols));
+    position: fixed;
+    inset: 0 auto auto calc(var(--gut) + (var(--cols) - var(--span)) * var(--u) / 2);
+    width: calc(var(--span) * var(--u) + 1px);
+    max-width: none;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--line);
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: var(--u) var(--u);
+    background-position: -1px -1px;
+    background-attachment: local;
+    color: var(--soft);
+    font-size: 13px;
+    line-height: 1.5;
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop { background: rgb(0 0 0 / .48); }
+  header, footer, button { display: flex; align-items: center; }
+  header, footer { justify-content: space-between; padding-left: var(--pad); height: var(--u); }
+  header { height: calc(var(--u) - 1px); }
+  footer, label, [data-retry], [role=alert], section { border-top: 1px solid var(--line); }
+  h2, h3 { font-size: 19px; font-weight: var(--fw-light); }
+  button { justify-content: center; gap: 8px; }
+  header button { width: var(--u); height: 100%; border-left: 1px solid var(--line); }
+  button:hover, section :global(svg) { color: var(--accent); }
+  fieldset { display: grid; padding: 0; margin: 0; min-width: 0; border: 0; }
+  .pair { display: grid; grid-template-columns: calc(var(--split) * var(--u) - 1px) 1fr; }
+  .pair label { position: relative; padding-bottom: 28px; }
+  .pair label + label { border-left: 1px solid var(--line); }
+  .pair label::after {
+    content: '';
+    position: absolute;
+    right: var(--pad);
+    top: calc(50% - 5px);
+    width: 7px;
+    height: 7px;
+    border-right: 1px solid currentColor;
+    border-bottom: 1px solid currentColor;
+    transform: rotate(45deg);
+    pointer-events: none;
+  }
+  label {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    height: var(--u);
+    padding: 0 var(--pad);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  label:focus-within { color: var(--accent); background: var(--tint-3); }
+  .description { height: calc(2 * var(--u)); }
+  small { font-size: 11px; color: var(--dim); }
+  input:not([type=checkbox]), select, textarea {
+    display: block;
+    width: 100%;
+    height: 24px;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+  }
+  .pair select {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    padding: 22px calc(var(--pad) + 16px) 0 var(--pad);
+    appearance: none;
+    cursor: pointer;
+  }
+  .pair select:disabled { color: var(--dim); cursor: wait; }
+  select :global(option) { background: var(--bg); color: var(--text); }
+  textarea { height: calc(var(--u) + 24px); resize: none; }
+  label :focus { outline: none; }
+  label:focus-within, button:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+  .referral { flex-direction: row; align-items: center; justify-content: flex-start; gap: 7px; cursor: pointer; }
+  .referral input { margin: 0; accent-color: var(--accent); }
+  [data-retry], [role=alert] { display: flex; align-items: center; min-height: var(--u); padding: 0 var(--pad); color: var(--rose); }
+  footer button { height: 100%; min-width: calc(2 * var(--u)); border-left: 1px solid var(--line); color: var(--accent); }
+  button:disabled { color: var(--dim); cursor: wait; }
+  section { display: grid; justify-items: center; align-content: center; gap: 12px; min-height: calc(4 * var(--u)); }
+  section p { color: var(--muted); }
+  section button { height: 44px; color: var(--accent); }
+  [hidden] { display: none; }
+  @media (max-width: 700px) {
+    input:not([type=checkbox]), textarea { font-size: 16px; }
+  }
+</style>

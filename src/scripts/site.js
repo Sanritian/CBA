@@ -1,4 +1,5 @@
 import { t, applyI18n, setLang, catLabel } from './i18n.js';
+import { projectsFor } from '../lib/projects';
 
 /* ============================================================
    CBA 博客 — 交互
@@ -1029,13 +1030,6 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     }
   }
 
-  var PROJECTS = [
-    { a: 'home.projects.biliurl.a', b: 'home.projects.biliurl.b', d: 'projects.biliurl.desc', href: '/apps/biliurl' },
-    { a: 'home.projects.lzapi.a', b: 'home.projects.lzapi.b', d: 'projects.lzapi.desc', href: '/apps/lzapi' },
-    { a: 'home.projects.iboxapi.a', b: 'home.projects.iboxapi.b', d: 'projects.iboxapi.desc', href: '/apps/iboxapi' },
-    { a: 'home.projects.ascify.a', b: 'home.projects.ascify.b', d: 'projects.ascify.desc', href: '/apps/ascify' },
-    { a: 'home.projects.status.a', b: 'home.projects.status.b', d: 'projects.status.desc', href: '/status' }
-  ];
   function initHome() {
     // 精选轮播
     work = $('.posts'); shot = $('.p-shot'); thumbs = $('[data-p-thumbs]');
@@ -1059,27 +1053,26 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
     sIdx = 0;
     if (rot && squares) {
       var rotLink = $('[data-rot-link]');
-      var isEn = location.pathname === '/en' || location.pathname.startsWith('/en/');
+      var projects = projectsFor(root.dataset.locale);
       var setI18nText = function (el, key) {
         if (!el) return;
         el.setAttribute('data-i18n', key);
         el.textContent = t(key);
       };
       var showProject = function (i) {
-        sIdx = (i + PROJECTS.length) % PROJECTS.length;
-        var sv = PROJECTS[sIdx];
-        var name = t(sv.b);
-        setI18nText($('[data-rot-a]'), sv.a);
-        setI18nText($('[data-rot-b]'), sv.b);
-        setI18nText($('[data-rot-d]'), sv.d);
+        sIdx = (i + projects.length) % projects.length;
+        var project = projects[sIdx];
+        var name = t(project.nameKey);
+        setI18nText($('[data-rot-a]'), project.titleKey);
+        setI18nText($('[data-rot-b]'), project.nameKey);
+        setI18nText($('[data-rot-d]'), project.descKey);
         if (rotLink) {
-          rotLink.setAttribute('href', isEn ? '/en' + sv.href : sv.href);
+          rotLink.setAttribute('href', project.href);
           rotLink.setAttribute('data-i18n-vars', JSON.stringify({ name: name }));
           rotLink.setAttribute('aria-label', t('home.projects.view', { name: name }));
         }
         $$('button', squares).forEach(function (b, j) {
           b.setAttribute('aria-current', String(j === sIdx));
-          b.setAttribute('aria-label', t('home.projects.view', { name: t(PROJECTS[j].b) }));
         });
         if (!RM) replay(rot, 'go');
       };
@@ -1087,10 +1080,10 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
         clearInterval(rotTimer);
         if (!RM) rotTimer = setInterval(function () { showProject(sIdx + 1); }, 3600);
       };
-      PROJECTS.forEach(function (sv, i) {
+      projects.forEach(function (project, i) {
         var b = document.createElement('button');
         b.type = 'button';
-        b.setAttribute('aria-label', t('home.projects.view', { name: t(sv.b) }));
+        b.setAttribute('aria-label', t('home.projects.view', { name: t(project.nameKey) }));
         b.addEventListener('click', function () { showProject(i); restart(); });
         squares.appendChild(b);
       });
@@ -2367,122 +2360,42 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       if (!n || isNaN(n)) return 0;
       return n < 1e12 ? n * 1000 : n;
     }
-    function serverOnline(sv) {
-      return sv && typeof sv.ram_total === 'number' && sv.ram_total > 0 &&
-        (typeof sv.cpu === 'number' || typeof sv.ram_used === 'number');
-    }
-    function fmtClock(ts) {
-      if (!ts) return '—';
-      try {
-        return new Intl.DateTimeFormat('en-GB', {
-          timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', hour12: false
-        }).format(new Date(ts));
-      } catch (e) {
-        var d = new Date(ts);
-        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-      }
-    }
-    function summaryStats() {
-      var vals = [], up = 0, down = 0, total = 0, latest = 0;
-      var monitorTotal = 0, monitorUp = 0;
-      if (sitesData && Array.isArray(sitesData.monitors)) {
-        monitorTotal = sitesData.monitors.length;
-        monitorUp = sitesData.summary && sitesData.summary.up != null
-          ? Number(sitesData.summary.up)
-          : sitesData.monitors.filter(function (m) { return m && m.status === 'up'; }).length;
-        var beats = [];
-        var fallbackUptimes = [];
-        sitesData.monitors.forEach(function (m) {
-          if (m && m.uptime_30d && typeof m.uptime_30d.uptime_pct === 'number') {
-            fallbackUptimes.push(m.uptime_30d.uptime_pct);
-          }
-          (m && m.heartbeats || []).forEach(function (h) {
-            if (!h) return;
-            var st = String(h.status || '');
-            var t = toMs(h.checked_at);
-            if (t > latest) latest = t;
-            if (st === 'down') down++;
-            else if (st === 'up') up++;
-            if (st === 'down') return;
-            var v = Number(h.latency_ms);
-            if (!isFinite(v) || v < 0) return;
-            beats.push({ t: t, v: v });
-          });
-        });
-        beats.sort(function (a, b) { return a.t - b.t; });
-        beats.slice(-24).forEach(function (b) { vals.push(b.v); });
-        total = up + down;
-        if (!total && fallbackUptimes.length) {
-          var sumU = fallbackUptimes.reduce(function (a, b) { return a + b; }, 0);
-          up = sumU / fallbackUptimes.length;
-          total = 100;
-        }
-      }
-      if (!vals.length && serversData && Array.isArray(serversData.servers)) {
-        serversData.servers.forEach(function (sv) {
-          if (!sv || String(sv.is_hidden) === '1' || sv.ping_ct == null) return;
-          var v = Number(sv.ping_ct);
-          if (isFinite(v) && v >= 0) vals.push(v);
-        });
-      }
-      var avg = vals.length ? vals.reduce(function (a, b) { return a + b; }, 0) / vals.length : null;
-      var uptime = total > 0 ? (up / total) * 100 : null;
-      var online = null, serversTotal = 0, cpuSum = 0, cpuN = 0, ramSum = 0, ramN = 0;
-      if (serversData) {
-        var list = Array.isArray(serversData.servers) ? serversData.servers : [];
-        var stats = serversData.stats || {};
-        serversTotal = stats.total != null ? Number(stats.total) : list.filter(function (s) { return String(s.is_hidden) !== '1'; }).length;
-        online = stats.online != null ? Number(stats.online) : list.filter(serverOnline).length;
-        list.forEach(function (sv) {
-          if (!sv || String(sv.is_hidden) === '1') return;
-          if (sv.last_updated) {
-            var lt = toMs(sv.last_updated);
-            if (lt > latest) latest = lt;
-          }
-          if (!serverOnline(sv)) return;
-          if (typeof sv.cpu === 'number' && isFinite(sv.cpu)) { cpuSum += sv.cpu; cpuN++; }
-          if (typeof sv.ram_used === 'number' && typeof sv.ram_total === 'number' && sv.ram_total > 0) {
-            ramSum += (sv.ram_used / sv.ram_total) * 100; ramN++;
-          }
-        });
-      }
-      if (sitesData && sitesData.generated_at) {
-        var gt = toMs(sitesData.generated_at);
-        if (gt > latest) latest = gt;
-      }
-      return {
-        vals: vals,
-        avg: avg,
-        uptime: uptime,
-        monitorUp: monitorUp,
-        monitorTotal: monitorTotal,
-        serversOnline: online,
-        serversTotal: serversTotal,
-        cpu: cpuN ? cpuSum / cpuN : null,
-        memory: ramN ? ramSum / ramN : null,
-        latest: latest
-      };
-    }
-    function drawPulse() {
-      var st = summaryStats();
-      if (uptimeEl) uptimeEl.textContent = st.uptime == null ? '—' : st.uptime.toFixed(1) + '%';
-      if (avgEl) avgEl.textContent = st.avg == null ? '—' : Math.round(st.avg) + ' ms';
-    }
     function renderSummary() {
-      if (!sitesData && !serversData) return;
-      var down = false, maintenance = false;
-      if (sitesData) {
-        if (sitesData.overall_status === 'down') down = true;
-        if (sitesData.overall_status === 'maintenance') maintenance = true;
-        if (sitesData.summary && sitesData.summary.down > 0) down = true;
-      }
-      if (serversData) {
-        var st = serversData.stats || {};
-        if (st.offline > 0) down = true;
-      }
+      var sites = sitesData || {}, servers = serversData || {};
+      var down = sites.overall_status === 'down' || (sites.summary && sites.summary.down > 0)
+        || (servers.stats && servers.stats.offline > 0);
       if (down) setStatus('home.about.status.down', 'down');
-      else if (maintenance) setStatus('home.about.status.maintenance', 'maintenance');
+      else if (sites.overall_status === 'maintenance') setStatus('home.about.status.maintenance', 'maintenance');
       else setStatus('home.about.status.up', 'up');
+
+      var up = 0, total = 0, fallback = [], beats = [];
+      var monitors = Array.isArray(sites.monitors) ? sites.monitors : [];
+      monitors.forEach(function (m) {
+        if (m.uptime_30d && typeof m.uptime_30d.uptime_pct === 'number') fallback.push(m.uptime_30d.uptime_pct);
+        (m.heartbeats || []).forEach(function (h) {
+          if (h.status === 'up') up++;
+          if (h.status === 'up' || h.status === 'down') total++;
+          if (h.latency_ms != null && isFinite(h.latency_ms) && h.latency_ms >= 0) {
+            beats.push({ t: toMs(h.checked_at), v: Number(h.latency_ms) });
+          }
+        });
+      });
+      // 平均响应取最近 24 次有效探测；没有站点数据时用服务器延迟。
+      beats.sort(function (a, b) { return a.t - b.t; });
+      var vals = beats.slice(-24).map(function (b) { return b.v; });
+      if (!vals.length && Array.isArray(servers.servers)) {
+        servers.servers.forEach(function (sv) {
+          if (String(sv.is_hidden) !== '1' && sv.ping_ct != null && isFinite(sv.ping_ct) && sv.ping_ct >= 0) {
+            vals.push(Number(sv.ping_ct));
+          }
+        });
+      }
+      function mean(values) {
+        return values.length ? values.reduce(function (a, b) { return a + b; }, 0) / values.length : null;
+      }
+      var uptime = total ? 100 * up / total : mean(fallback);
+      if (uptimeEl) uptimeEl.textContent = uptime == null ? '—' : uptime.toFixed(1) + '%';
+      if (avgEl) avgEl.textContent = vals.length ? Math.round(mean(vals)) + ' ms' : '—';
     }
     function loadAboutStatus() {
       if (!statusUrl && !serversUrl) return;
@@ -2514,7 +2427,6 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
         }
         if (ok) {
           renderSummary();
-          drawPulse();
         } else if (!sitesData && !serversData) {
           setStatus('home.about.status.error', 'error');
           if (uptimeEl) uptimeEl.textContent = '—';
@@ -2537,10 +2449,7 @@ import { t, applyI18n, setLang, catLabel } from './i18n.js';
       if (c1) sitesData = c1;
       if (c2) serversData = c2;
     } catch (e) {}
-    if (sitesData || serversData) {
-      renderSummary();
-      drawPulse();
-    }
+    if (sitesData || serversData) renderSummary();
     loadAboutStatus();
     if (aboutStatusTimer) clearInterval(aboutStatusTimer);
     aboutStatusTimer = setInterval(function () {

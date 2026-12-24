@@ -11,6 +11,8 @@ import {
   type Post,
 } from '../lib/posts';
 import { localePath, type Locale } from '../lib/locale';
+import { projectsFor } from '../lib/projects';
+import { MESSAGES } from '../scripts/i18n';
 
 interface Props {
   locale?: Locale;
@@ -21,47 +23,8 @@ interface Props {
 }
 const { locale = 'zh', posts, tags, categories, overlay = false } = Astro.props;
 
-const projects = [
-  {
-    name: 'BiliURL',
-    desc: 'B 站视频直链解析服务：一个 GET 请求，返回 302 直链。',
-    href: '/apps/biliurl',
-    kind: '接口',
-    descKey: 'projects.biliurl.desc',
-  },
-  {
-    name: 'LZAPI',
-    desc: '蓝奏云文件直链解析服务：支持提取码与 JSON / 302 两种返回。',
-    href: '/apps/lzapi',
-    kind: '接口',
-    descKey: 'projects.lzapi.desc',
-  },
-  {
-    name: 'iBoxAPI',
-    desc: '自托管影视源管理：统一管理影视源、直播源、软件下载与 TVBox 订阅。',
-    href: '/apps/iboxapi',
-    kind: '接口',
-    descKey: 'projects.iboxapi.desc',
-  },
-  {
-    name: 'Ascify',
-    desc: '把照片与动图转换成字符画，支持 TXT、PNG、SVG、GIF 和 WebP。',
-    href: '/apps/ascify',
-    kind: '创作工具',
-    descKey: 'projects.ascify.desc',
-  },
-  {
-    name: '状态监控',
-    desc: '查看站点服务与服务器运行状态。',
-    href: '/status',
-    kind: '工具',
-    localized: true,
-    nameKey: 'nav.status',
-    descKey: 'projects.status.desc',
-  },
-];
-
-const KIND_KEY: Record<string, string> = { 接口: 'unit.api', 创作工具: 'unit.creative', 工具: 'unit.tool' };
+const projects = projectsFor(locale);
+const labels = MESSAGES[locale];
 const CAT_KEY: Record<string, string> = { 笔记: 'notes', 资源: 'resources', 作品: 'works' };
 
 const CAT_DESC: Record<string, string> = {
@@ -123,10 +86,10 @@ const CAT_DESC: Record<string, string> = {
           </div>
           <div class="disc-list">
             {projects.map((pr) => (
-              <a class="b disc-row disc-proj-row" href={pr.localized ? localePath(locale, pr.href) : pr.href}>
-                <span class="dr-name" data-i18n={pr.nameKey}>{pr.name}</span>
-                <span class="dr-desc" data-i18n={pr.descKey}>{pr.desc}</span>
-                <span class="dr-count" data-i18n={KIND_KEY[pr.kind] || 'unit.api'}>{pr.kind}</span>
+              <a class="b disc-row disc-proj-row" href={pr.href}>
+                <span class="dr-name" data-i18n={pr.slug === 'status' ? 'nav.status' : undefined}>{pr.slug === 'status' ? labels['nav.status'] : labels[pr.nameKey]}</span>
+                <span class="dr-desc" data-i18n={pr.descKey}>{labels[pr.descKey]}</span>
+                <span class="dr-count" data-i18n={pr.kind}>{labels[pr.kind]}</span>
                 <span class="dr-arrow" aria-hidden="true"><ArrowRight size={16} stroke-width={1.5} /></span>
               </a>
             ))}
