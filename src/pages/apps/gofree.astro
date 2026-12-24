@@ -105,8 +105,12 @@ const jsonLd = {
 
 <script>
   type GoFreePost = {
-    title: string; summary: string | null; content: string; url: string;
-    category: { name: string }; value: string | null; publishedAt: string; isExpired: boolean;
+    title: string;
+    url: string;
+    publishedAt: string;
+    category: { name: string };
+    value: string | null;
+    isExpired: boolean;
   };
 
   const clock = new Intl.DateTimeFormat('zh-CN', {
@@ -127,11 +131,10 @@ const jsonLd = {
     const time = element('time', 'mono', Number.isNaN(date) ? '' : clock.format(date).slice(0, 5));
     time.dateTime = post.publishedAt;
     meta.append(time, element('span', 'gf-category', post.category?.name || '线报'));
-    if (post.isExpired) meta.append(element('span', 'gf-ended', '已失效'));
 
     const details = element('div', 'gf-item-details');
     const link = element('a', 'gf-item-title', post.title);
-    link.title = post.title;
+    link.title = post.isExpired ? '已失效 · ' + post.title : post.title;
     try {
       const target = new URL(post.url);
       if (target.protocol === 'https:' || target.protocol === 'http:') {
@@ -141,16 +144,6 @@ const jsonLd = {
       }
     } catch { /* 无效地址只显示标题。 */ }
     details.append(link);
-    const summary = post.summary?.trim() || post.content?.trim() || '';
-    const lines = summary.split(/\r?\n/);
-    const quota = lines[0].match(/^额度[：:]\s*(.+)$/)?.[1].trim();
-    if (quota && post.value?.includes(quota)) lines.shift();
-    const text = lines.filter(Boolean).join(' · ');
-    if (text) {
-      const content = element('p', 'gf-item-content', text);
-      content.title = summary;
-      details.append(content);
-    }
     if (post.value) details.append(element('span', 'gf-value', post.value));
     item.append(meta, details);
     return item;

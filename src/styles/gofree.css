@@ -64,24 +64,21 @@
   border-bottom: 1px solid var(--line);
   overflow: hidden;
 }
-.gf-item-meta { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 0 4px; color: var(--muted); font-size: 10px; line-height: 1.4; }
+.gf-item-meta, .gf-item-details { display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+.gf-item-meta { align-items: center; padding: 0 4px; color: var(--muted); font-size: 10px; line-height: 1.4; }
 .gf-item-meta .mono { font-size: 12px; line-height: 1.5; }
 .gf-category { max-width: 100%; padding: 1px 4px; border: 1px solid var(--line); }
-.gf-ended { color: var(--rose); }
-.gf-item-details { display: flex; flex-direction: column; justify-content: center; gap: 3px; }
-.gf-item-title, .gf-item-content, .gf-value, .gf-category { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gf-item-title, .gf-value, .gf-category { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gf-item-title { color: var(--soft); font-size: 16px; font-weight: 500; line-height: 21px; text-decoration: none; }
 .gf-item-title[href]:hover { color: var(--accent); }
-.gf-item-content { margin: 0; color: var(--muted); font-size: 12px; line-height: 17px; }
 .gf-value { color: var(--accent); font: 11px/15px var(--mono); }
-.gf-item.is-ended .gf-item-title, .gf-item.is-ended .gf-item-content { opacity: .62; }
+.gf-item.is-ended .gf-item-title { opacity: .62; text-decoration: line-through; }
 .gf-message { grid-column: 1 / -1; display: flex; align-items: center; min-height: var(--u); margin: 0; padding: 12px 18px; color: var(--muted); font-size: 13px; }
 .gf-error { color: var(--rose); }
 .gf-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: var(--u); color: var(--dim); font-size: 10px; }
 .gf-foot a { text-decoration: none; }
 html.F .gf-item { grid-row: span 2; padding-right: 10px; }
-html.F .gf-item-meta { gap: 10px; }
-html.F .gf-item-details { gap: 5px; }
+html.F .gf-category { white-space: normal; text-align: center; overflow-wrap: anywhere; }
 html.F .gf-item-title, html.F .gf-value {
   display: -webkit-box;
   white-space: normal;
