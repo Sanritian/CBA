@@ -2694,7 +2694,15 @@ import { projectsFor } from '../lib/projects';
       );
     }
     function serverOnline(s) {
-      return typeof s.ram_total === 'number' && s.ram_total > 0 && (typeof s.cpu === 'number' || typeof s.ram_used === 'number');
+      if (!s || typeof s.ram_total !== 'number' || s.ram_total <= 0) return false;
+      if (typeof s.cpu !== 'number' && typeof s.ram_used !== 'number') return false;
+      var ts = Number(s.last_updated);
+      if (!isFinite(ts) || ts <= 0) return false;
+      if (ts < 1e12) ts *= 1000;
+      // 超过 5 个上报周期没有新数据就按离线处理（与监控端 stats.offline 保持一致）
+      var interval = Number(s.report_interval) || 60;
+      var staleMs = Math.max(120, interval * 5) * 1000;
+      return Date.now() - ts <= staleMs;
     }
     function serverDetailHTML(s) {
       var on = serverOnline(s);
@@ -2804,10 +2812,10 @@ import { projectsFor } from '../lib/projects';
             : '';
           var id = String(s.id || '');
           return (
-            '<article class="status-card" data-server-id="' + esc(id) + '" data-server-open role="button" tabindex="0" aria-label="' + esc(t('status.details') + ' ' + (s.name || 'Server')) + '">' +
+            '<article class="status-card' + (on ? '' : ' is-offline') + '" data-server-id="' + esc(id) + '" data-server-open role="button" tabindex="0" aria-label="' + esc(t('status.details') + ' ' + (s.name || 'Server')) + '">' +
               '<div class="status-card-head"><div><div class="status-name">' + esc(s.name || 'Server') + '</div>' +
               '<div class="status-sub">' + esc(meta || (s.server_group || '')) + '</div></div>' +
-              '<span class="status-state"><i class="status-dot ' + (on ? 'up' : 'down') + '"></i>' + esc(t(on ? 'status.online' : 'status.offline')) + '</span></div>' +
+              '<span class="status-state"><i class="status-dot ' + (on ? 'up' : 'offline') + '"></i>' + esc(t(on ? 'status.online' : 'status.offline')) + '</span></div>' +
               (on
                 ? '<div class="status-meta">' +
                     (s.ping_ct != null ? '<span>' + esc(t('status.latency')) + ' <b>' + esc(s.ping_ct + ' ms') + '</b></span>' : '') +

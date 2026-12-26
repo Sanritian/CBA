@@ -127,8 +127,19 @@
 .status-dot.down {
   background: var(--rose);
 }
+.status-dot.offline {
+  background: var(--dim);
+}
 .status-dot.maintenance {
   background: var(--amber);
+}
+.status-card.is-offline {
+  background: color-mix(in srgb, var(--dim) 7%, transparent);
+}
+.status-card.is-offline .status-name,
+.status-card.is-offline .status-state,
+.status-card.is-offline .status-meta b {
+  color: var(--dim);
 }
 .status-meta {
   display: flex;
