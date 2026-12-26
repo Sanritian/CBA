@@ -72,7 +72,7 @@ npm run dev
 | 评论 | 自建 Artalk，页面内渲染，样式对齐 Lattice |
 | 主题 | 深 / 浅双主题 + 4 套配色 + 中英界面 |
 | 部署 | 纯静态，适配 Cloudflare Workers Static Assets / Pages / Vercel / Netlify / 对象存储 |
-| 应用页 | `/apps/biliurl` 展示 BiliURL，支持在线解析与服务状态检测 |
+| 应用页 | `/apps/...` 展示各项目并提供在线能力：BiliURL、LZAPI、iBoxAPI、GoFree、Ascify、Reimg |
 | 视频 | MDX 中嵌入 B 站视频，自定义控制条与按需加载 |
 
 ### 音乐播放器
@@ -475,6 +475,14 @@ sudo cloudflared service install
 BiliURL 已支持 `Access-Control-Allow-Origin: *`，可以直接跨域检测；如果使用旧版本，请同步更新 BiliURL 或改用同源反代。
 
 宣传页的布局由 `site.js` 的 `layoutApp()` 按整站列数分配，交互由 `initApp()` 在 `astro:page-load` 后初始化，并跟随 `<ClientRouter />` 清理。
+
+### Reimg 图像工具
+
+`/apps/reimg` 是 Reimg 的独立宣传页，包含在线图片转换与压缩、项目特色和部署方式，入口已加入索引页「我的项目」、sitemap 与 OG 图 `/og/reimg.png`。
+
+在线转换通过 `cba-ai-proxy` Worker 的 `/reimg/*` 路由转发到 `https://reimg.cba.li/api/v1/*`：Worker 会把 `Origin` 重写为 `https://reimg.cba.li` 以满足 Reimg 的同源校验，并给 `cba.li` 来源补上 CORS 头；浏览器端用 `POST /jobs` 返回的 job token 通过 `Authorization: Bearer` 完成上传、轮询和一次性下载。代理地址可用 `PUBLIC_REIMG_API` 覆盖（模板见 `.env.example`）。
+
+Reimg 本身无持久存储，上传与结果只暂存在 tmpfs，下载、取消、重启或 15 分钟后自动删除，适合在博客中作为临时图像工具使用。完整工作台与批量能力见 `https://reimg.cba.li/`。
 
 ## 订阅表单
 

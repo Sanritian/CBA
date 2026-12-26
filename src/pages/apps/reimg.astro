@@ -1,0 +1,228 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/post.css';
+import '../../styles/app.css';
+import '../../styles/reimg.css';
+import {
+  ArrowDownToLine,
+  ArrowUpRight,
+  Boxes,
+  Code,
+  FileImage,
+  ImagePlus,
+  Lock,
+  RotateCcw,
+  Shield,
+  SlidersHorizontal,
+  Sparkles,
+  Terminal,
+} from '@lucide/astro';
+import { REIMG } from '../../lib/reimg';
+
+const siteUrl = Astro.site ?? new URL('https://cba.li');
+const appUrl = new URL(`/apps/${REIMG.slug}`, siteUrl).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: REIMG.name,
+  description: REIMG.description,
+  applicationCategory: 'MultimediaApplication',
+  operatingSystem: 'Docker, Web',
+  softwareVersion: REIMG.version,
+  url: appUrl,
+  sameAs: [REIMG.repo, REIMG.service],
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'CNY' },
+};
+---
+<Base
+  title="Reimg"
+  description={REIMG.description}
+  back={{ href: '/', label: '首页' }}
+  bodyClass="page-archive page-app"
+  image="/og/reimg.png"
+  jsonLd={jsonLd}
+  skipIndex={true}
+>
+  <main id="main" data-pagefind-ignore>
+    <div class="app-page rim-page" data-rim-api={REIMG.api}>
+      <header class="app-hero rim-hero">
+        <div class="app-top">
+          <p class="label"><b>IMAGE</b><span>项目 / REIMG</span></p>
+          <a class="a-crumb rim-service" href={REIMG.service} target="_blank" rel="noopener noreferrer">
+            REIMG.CBA.LI <ArrowUpRight size={14} stroke-width={1.5} />
+          </a>
+        </div>
+        <div class="g12 app-hero-grid">
+          <div class="app-hero-copy rim-hero-copy" data-app-span="hero-l">
+            <h1 class="app-title">Reimg</h1>
+            <p class="app-tagline">把图像压到刚好，再还给你。</p>
+            <p class="app-lead">自托管的图像转换与优化工具。上传图片，选择格式、尺寸与质量，在线处理并下载结果。</p>
+            <div class="app-actions">
+              <a class="b app-btn" href="#studio"><ImagePlus size={15} stroke-width={1.5} /><span>在线转换</span></a>
+              <a class="b app-btn" href={REIMG.service} target="_blank" rel="noopener noreferrer"><ArrowUpRight size={15} stroke-width={1.5} /><span>完整工作台</span></a>
+              <a class="b app-btn" href={REIMG.repo} target="_blank" rel="noopener noreferrer"><Code size={15} stroke-width={1.5} /><span>GitHub</span></a>
+            </div>
+          </div>
+          <div class="b app-hero-card rim-hero-card" data-app-span="hero-r" aria-label="处理管线示例">
+            <div class="app-card-bar"><span class="mono">PIPELINE / JSON</span><span class="mono">V1</span></div>
+            <div class="app-hero-code">
+              <p><span class="tok-dim">&#123;</span> <span class="tok-teal">"steps"</span>: <span class="tok-dim">[</span></p>
+              <p>&nbsp;&nbsp;<span class="tok-dim">&#123;</span> <span class="tok-teal">"op"</span>: <span class="tok-amber">"autoOrient"</span> <span class="tok-dim">&#125;,</span></p>
+              <p>&nbsp;&nbsp;<span class="tok-dim">&#123;</span> <span class="tok-teal">"op"</span>: <span class="tok-amber">"resize"</span>, <span class="tok-teal">"params"</span>: <span class="tok-dim">&#123;</span> <span class="tok-teal">"longestEdge"</span>: <span class="tok-rose">2048</span> <span class="tok-dim">&#125; &#125;,</span></p>
+              <p>&nbsp;&nbsp;<span class="tok-dim">&#123;</span> <span class="tok-teal">"op"</span>: <span class="tok-amber">"convert"</span>, <span class="tok-teal">"params"</span>: <span class="tok-dim">&#123;</span> <span class="tok-teal">"format"</span>: <span class="tok-amber">"webp"</span>, <span class="tok-teal">"quality"</span>: <span class="tok-rose">80</span> <span class="tok-dim">&#125; &#125;</span></p>
+              <p><span class="tok-dim">] &#125;</span></p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="app-body">
+        <section class="app-sec rim-work" id="studio" aria-labelledby="rim-studio-title">
+          <div class="app-sec-head">
+            <p class="label" id="rim-studio-title"><b>01</b><span>在线转换</span></p>
+            <p class="mono app-sec-meta" data-rim-cap>PIPELINE V1 · 最大 25 MB</p>
+          </div>
+          <div class="g12">
+            <div data-app-span="full">
+              <div class="rim-layout">
+                <section class="b rim-input" data-app-span="rim-controls" aria-label="图片与处理设置">
+                  <div class="rim-panel-head"><span class="mono">SOURCE / SETTINGS</span><span data-rim-source-state>等待图片</span></div>
+                  <label class="rim-drop" data-rim-drop for="rim-file">
+                    <input id="rim-file" type="file" accept="image/*,.heic,.heif,.hif,.jxl,.tif,.tiff,.avif" data-rim-file />
+                    <span class="rim-upload-icon"><ImagePlus size={22} stroke-width={1.4} /></span>
+                    <strong>拖入或选择一张图片</strong>
+                    <span>JPG · PNG · WebP · AVIF · HEIC · GIF · TIFF · JXL · 最大 25 MB</span>
+                    <span class="rim-file-name" data-rim-file-name>也可以直接粘贴图片</span>
+                  </label>
+                  <div class="rim-settings">
+                    <label class="rim-control"><span>输出格式</span><select data-rim-format><option value="keep">保持原格式</option><option value="webp">WebP</option><option value="jpeg">JPEG</option><option value="png">PNG</option><option value="avif">AVIF</option><option value="gif">GIF</option><option value="tiff">TIFF</option><option value="bmp">BMP</option><option value="jxl">JPEG XL</option><option value="pdf">PDF</option><option value="ico">ICO</option><option value="svg">SVG</option></select></label>
+                    <label class="rim-control" data-rim-edge-field><span>最长边</span><select data-rim-edge><option value="0">不缩放</option><option value="2048">2048 px</option><option value="1600">1600 px</option><option value="1280">1280 px</option><option value="800">800 px</option><option value="512">512 px</option></select></label>
+                    <label class="rim-control" data-rim-ico-field hidden><span>图标大小</span><select data-rim-ico-size><option value="0">自动</option><option value="16">16 px</option><option value="32">32 px</option><option value="48">48 px</option><option value="64">64 px</option><option value="128">128 px</option><option value="256">256 px</option></select></label>
+                    <label class="rim-control rim-span"><span>质量 <output data-rim-quality-out>82</output></span><input type="range" min="1" max="100" value="82" data-rim-quality /></label>
+                    <label class="rim-check rim-span"><input type="checkbox" data-rim-metadata /><span>保留元数据（默认移除 EXIF 与定位信息）</span></label>
+                    <button class="rim-render" type="button" data-rim-render><Sparkles size={16} stroke-width={1.5} /><span>开始处理</span></button>
+                    <p class="rim-status" data-rim-status role="status" aria-live="polite">选择图片后即可转换与压缩。</p>
+                  </div>
+                </section>
+
+                <section class="b rim-output" data-app-span="rim-preview" aria-label="处理结果">
+                  <div class="rim-panel-head"><span class="mono">OUTPUT / PREVIEW</span><span class="rim-output-meta" data-rim-meta>等待处理</span></div>
+                  <div class="rim-preview" data-rim-preview>
+                    <div class="rim-empty"><span class="rim-empty-art" aria-hidden="true">PNG → WEBP<br />2048 → 1600<br />100% → 38%</span><p>处理后的图片会出现在这里</p></div>
+                    <img data-rim-image alt="图片预览" hidden />
+                    <div class="rim-compare" data-rim-compare hidden>
+                      <img class="rim-cmp-after" data-rim-result-image alt="处理结果" />
+                      <div class="rim-cmp-before">
+                        <img data-rim-original-image alt="原图" />
+                      </div>
+                      <div class="rim-cmp-handle" aria-hidden="true"><span></span></div>
+                      <span class="rim-cmp-tag rim-cmp-tag-l" aria-hidden="true">原图</span>
+                      <span class="rim-cmp-tag rim-cmp-tag-r" aria-hidden="true">结果</span>
+                      <input class="rim-cmp-range" data-rim-cmp-range type="range" min="0" max="100" value="50" step="1" aria-label="拖动对比原图与处理结果" />
+                    </div>
+                    <div class="rim-fallback" data-rim-fallback hidden><strong>已生成，可直接下载</strong><p>当前浏览器无法预览该格式，请点击「下载结果」查看。</p></div>
+                    <div class="rim-progress" data-rim-progress hidden><span></span></div>
+                  </div>
+                  <div class="rim-result-bar">
+                    <span data-rim-result-note>支持预览与下载结果</span>
+                    <div>
+                      <a data-rim-download class="is-disabled" aria-disabled="true"><ArrowDownToLine size={14} stroke-width={1.5} />下载结果</a>
+                      <button type="button" data-rim-reset><RotateCcw size={14} stroke-width={1.5} />重置</button>
+                    </div>
+                  </div>
+                </section>
+              </div>
+              <p class="rim-privacy">图片仅用于本次处理，上传与结果只暂存在服务端内存，下载、取消或 15 分钟后自动删除。需要批量、文件夹或 ZIP 处理，请前往 <a href={REIMG.service} target="_blank" rel="noopener noreferrer">完整工作台</a>。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="app-sec" id="features" aria-labelledby="rim-features-title">
+          <div class="app-sec-head">
+            <p class="label" id="rim-features-title"><b>02</b><span>项目特色</span></p>
+            <p class="mono app-sec-meta">CONVERT / OPTIMIZE / BATCH</p>
+          </div>
+          <div class="g12">
+            <article class="b app-feat" data-app-span="feat">
+              <div class="feat-top"><span class="mono">01</span><FileImage size={16} stroke-width={1.5} /></div>
+              <h2 class="feat-title">多格式双向转换</h2>
+              <p class="feat-desc">JPEG、PNG、WebP、AVIF、GIF、TIFF、BMP、JPEG XL 读写；HEIC/HEIF 输入，PDF、ICO、SVG 输出。</p>
+            </article>
+            <article class="b app-feat" data-app-span="feat">
+              <div class="feat-top"><span class="mono">02</span><SlidersHorizontal size={16} stroke-width={1.5} /></div>
+              <h2 class="feat-title">声明式处理管线</h2>
+              <p class="feat-desc">格式转换、调整尺寸、裁剪、旋转翻转、按质量或目标大小压缩、去除元数据、文字或图片水印。</p>
+            </article>
+            <article class="b app-feat" data-app-span="feat">
+              <div class="feat-top"><span class="mono">03</span><Boxes size={16} stroke-width={1.5} /></div>
+              <h2 class="feat-title">批量处理</h2>
+              <p class="feat-desc">多文件、文件夹或 ZIP 一次处理，实时进度与重命名规则，可打包 ZIP（含处理报告）或逐文件下载。</p>
+            </article>
+            <article class="b app-feat" data-app-span="feat">
+              <div class="feat-top"><span class="mono">04</span><Lock size={16} stroke-width={1.5} /></div>
+              <h2 class="feat-title">隐私优先</h2>
+              <p class="feat-desc">无账号、无持久存储、无遥测、无外部字体或 CDN；上传与结果存放在私有 tmpfs，15 分钟后自动删除。</p>
+            </article>
+            <article class="b app-feat" data-app-span="feat">
+              <div class="feat-top"><span class="mono">05</span><Shield size={16} stroke-width={1.5} /></div>
+              <h2 class="feat-title">沙箱安全加固</h2>
+              <p class="feat-desc">每个上传都被视为不可信内容，在逐任务的 seccomp / Landlock / rlimits 沙箱中解码，API 与 worker 经私有 Unix socket 通信。</p>
+            </article>
+            <article class="b app-feat" data-app-span="feat">
+              <div class="feat-top"><span class="mono">06</span><Terminal size={16} stroke-width={1.5} /></div>
+              <h2 class="feat-title">完整 REST API</h2>
+              <p class="feat-desc">Web UI 与版本化接口 /api/v1 能力一致，支持 SSE 进度、一次性下载，界面提供中英德与深浅色主题。</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="app-sec" id="deploy" aria-labelledby="rim-deploy-title">
+          <div class="app-sec-head">
+            <p class="label" id="rim-deploy-title"><b>03</b><span>部署方式</span></p>
+            <p class="mono app-sec-meta">DOCKER / CADDY / REST API</p>
+          </div>
+          <div class="g12">
+            <div class="b app-doc-code" data-app-span="docs-l">
+              <div class="app-card-bar"><span class="mono">DOCKER COMPOSE + CADDY</span><span class="mono">PORT 8080</span></div>
+              <pre><code><span class="tok-dim">$</span> git clone https://github.com/Sanritian/Reimg.git
+<span class="tok-dim">$</span> cd Reimg
+<span class="tok-dim">$</span> docker compose up -d --build
+
+<span class="tok-dim"># Reimg 只监听 127.0.0.1:8080，前置 Caddy:</span>
+reimg.cba.li &#123;
+    header Strict-Transport-Security "max-age=63072000; includeSubDomains"
+    reverse_proxy 127.0.0.1:8080
+&#125;</code></pre>
+            </div>
+            <div class="b app-doc-info" data-app-span="docs-r">
+              <div class="app-card-bar"><span class="mono">RUN OPTIONS</span><span class="mono">SINGLE CONTAINER</span></div>
+              <div class="app-doc-row">
+                <p class="app-doc-path"><b>Docker Compose</b><span class="mono">PIXSHEAF</span></p>
+                <p>默认单容器部署，API 与 worker 共享网络命名空间并经私有 Unix socket 通信，用 <code>PIXSHEAF_MAX_CONCURRENCY</code> 控制并发。</p>
+              </div>
+              <div class="app-doc-row">
+                <p class="app-doc-path"><b>反向代理</b><span class="mono">HTTPS</span></p>
+                <p>必须经 HTTPS 访问；关闭 <code>/api/</code> 缓存与事件流缓冲，请求体上限不小于上传上限，并配置 <code>PIXSHEAF_TRUSTED_PROXIES</code>。</p>
+              </div>
+              <div class="app-doc-row">
+                <p class="app-doc-path"><b>环境变量</b><span class="mono">.env</span></p>
+                <p>上传大小、并发、内存、任务 TTL、队列、限流与受信任代理均由环境变量控制，全部带安全默认值。</p>
+              </div>
+              <div class="app-doc-row">
+                <p class="app-doc-path"><b>REST API</b><span class="mono">/api/v1</span></p>
+                <p><code>POST /jobs</code> 创建任务，上传文件后用轮询或 SSE 跟踪进度，<code>GET /jobs/&#123;id&#125;/download</code> 一次性下载。本页在线转换经同源 Worker 代理接入。</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="foot app-foot" style="padding-bottom: calc(var(--u) * 2)">
+          <p class="b" data-app-span="foot-copy"><span>© <span data-year>2026</span> CBA.LI</span></p>
+          <a class="b" href="/" data-app-span="foot-link" data-i18n="nav.home">首页</a>
+          <button class="b" type="button" data-open-discover data-app-span="foot-link" data-i18n="nav.discover">索引</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</Base>
+<script src="../../scripts/reimg.js"></script>

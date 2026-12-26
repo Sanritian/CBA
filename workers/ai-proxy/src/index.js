@@ -27,9 +27,9 @@ function getCorsHeaders(request, env) {
   const allowed = configured.length ? configured : DEFAULT_ORIGINS;
   const allowOrigin = allowed.includes(origin) ? origin : '';
   const headers = {
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'authorization, content-type, x-api-key',
-    'Access-Control-Expose-Headers': 'Content-Disposition, X-Ascify-Animated, X-Ascify-Cache, X-Ascify-Columns, X-Ascify-Frames, X-Ascify-Ms, X-Ascify-Rows',
+    'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'authorization, content-type, accept, x-api-key',
+    'Access-Control-Expose-Headers': 'Content-Disposition, Content-Type, Content-Length, X-Ascify-Animated, X-Ascify-Cache, X-Ascify-Columns, X-Ascify-Frames, X-Ascify-Ms, X-Ascify-Rows',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   };
@@ -145,6 +145,60 @@ async function proxyAscify(request, cors) {
   }
 }
 
+const REIMG_ORIGIN = 'https://reimg.cba.li';
+const REIMG_API_BASE = `${REIMG_ORIGIN}/api/v1`;
+
+async function proxyReimg(request, cors, url) {
+  const suffix = url.pathname.slice('/reimg'.length) || '/';
+  if (!suffix.startsWith('/')) {
+    return json({ error: 'Invalid Reimg path.' }, 400, { ...cors, 'Cache-Control': 'no-store' });
+  }
+
+  const target = new URL(REIMG_API_BASE + suffix);
+  target.search = url.search;
+
+  const headers = new Headers();
+  for (const name of ['Accept', 'Content-Type', 'Authorization']) {
+    const value = request.headers.get(name);
+    if (value) headers.set(name, value);
+  }
+  // Reimg rejects cross-site POST/DELETE requests unless Origin matches its own.
+  headers.set('Origin', REIMG_ORIGIN);
+  headers.set('Referer', `${REIMG_ORIGIN}/`);
+
+  const init = { method: request.method, headers, redirect: 'manual' };
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    init.body = request.body;
+  }
+
+  try {
+    const upstream = await fetch(target.toString(), init);
+    const outHeaders = new Headers();
+    for (const name of ['content-type', 'content-disposition', 'content-length', 'accept-ranges']) {
+      const value = upstream.headers.get(name);
+      if (value) outHeaders.set(name, value);
+    }
+    for (const [name, value] of Object.entries(cors)) outHeaders.set(name, value);
+    outHeaders.set('Cache-Control', 'no-store');
+    const responseBody = upstream.status === 204 || upstream.status === 304 ? null : upstream.body;
+    return new Response(responseBody, {
+      status: upstream.status,
+      statusText: upstream.statusText,
+      headers: outHeaders,
+    });
+  } catch (error) {
+    return json(
+      {
+        code: 'proxy_error',
+        title: 'Reimg upstream unavailable',
+        detail: error?.message || 'Reimg upstream request failed.',
+      },
+      502,
+      { ...cors, 'Cache-Control': 'no-store' }
+    );
+  }
+}
+
 function hasValidToken(request, env) {
   if (!env.PROXY_TOKEN) return true;
   const auth = request.headers.get('Authorization') || '';
@@ -162,6 +216,10 @@ export default {
     }
 
     const url = new URL(request.url);
+
+    if (url.pathname === '/reimg' || url.pathname.startsWith('/reimg/')) {
+      return proxyReimg(request, cors, url);
+    }
 
     if (request.method === 'POST' && url.pathname === '/ascify/render') {
       return proxyAscify(request, cors);

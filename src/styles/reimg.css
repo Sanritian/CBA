@@ -1,0 +1,108 @@
+/* Reimg uses the shared app page frame, grid spans, and section rhythm. */
+.rim-page {
+  --rim-accent: var(--accent);
+}
+.rim-hero { padding-top: var(--u); }
+.rim-hero-copy { min-height: calc(var(--u) * 4 + 1px); }
+.rim-hero-copy .app-title { letter-spacing: -.045em; }
+.rim-hero-copy .app-tagline { color: var(--soft); }
+.rim-hero-copy .app-lead { max-width: 54ch; }
+.rim-service { display: inline-flex; align-items: center; gap: 5px; color: var(--dim); font: 10px var(--mono); letter-spacing: .04em; }
+.rim-service:hover { color: var(--rim-accent); }
+.rim-hero-card { display: flex; flex-direction: column; min-width: 0; height: calc(var(--u) * 4 + 1px); }
+.rim-hero-card .app-hero-code { font-size: 11px; line-height: 1.7; }
+.rim-work { margin-top: 0; }
+.rim-work .app-sec-head { margin-left: var(--gut); width: calc(var(--cols) * var(--u)); }
+.rim-work > .g12 > [data-app-span="full"] { min-width: 0; }
+.rim-layout { display: grid; grid-template-columns: repeat(var(--cols), var(--u)); align-items: start; height: calc(var(--u) * 8 + 1px); margin: 0 -1px -1px 0; }
+.rim-input, .rim-output { min-width: 0; height: calc(var(--u) * 8 + 1px); border: 1px solid var(--line); margin: -1px -1px 0 0; overflow: hidden; }
+.rim-input { display: flex; flex-direction: column; }
+.rim-panel-head { flex: none; height: var(--u); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--line); color: var(--dim); font-size: 10px; }
+.rim-panel-head .mono { font-size: 9px; letter-spacing: .08em; }
+.rim-drop { position: relative; flex: none; height: calc(var(--u) * 2); margin: 0; padding: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; text-align: center; border: 0; border-bottom: 1px dashed var(--line); color: var(--muted); cursor: pointer; transition: background .2s, border-color .2s; }
+.rim-drop:hover, .rim-drop.is-over, .rim-drop.has-file { border-bottom-color: var(--rim-accent); background: color-mix(in srgb, var(--rim-accent) 6%, transparent); }
+.rim-drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.rim-upload-icon { color: var(--rim-accent); }
+.rim-drop strong { color: var(--soft); font-size: 13px; font-weight: 500; }
+.rim-drop > span:not(.rim-upload-icon) { font-size: 11px; }
+.rim-drop .rim-file-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dim); font: 10px var(--mono); }
+.rim-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, var(--u)) minmax(0, 1fr); height: calc(var(--u) * 5 - 1px); gap: 0; padding: 0; }
+.rim-span { grid-column: 1 / -1; }
+.rim-control { min-width: 0; height: auto; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 8px 14px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+.rim-control[hidden] { display: none; }
+.rim-control:first-child { border-right: 1px solid var(--line); }
+.rim-control > span { display: flex; justify-content: space-between; }
+.rim-control output { color: var(--rim-accent); font-family: var(--mono); }
+.rim-control select { width: 100%; height: 34px; padding: 0 8px; border: 1px solid var(--line); border-radius: 0; background: var(--bar-solid); color: var(--soft); font: 11px var(--sans); }
+.rim-control input[type="range"] { width: 100%; accent-color: var(--rim-accent); }
+.rim-control input[type="range"]:disabled { opacity: .4; cursor: not-allowed; }
+.rim-check { grid-column: 1 / -1; height: auto; display: flex; gap: 8px; align-items: center; padding: 0 14px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+.rim-check input { accent-color: var(--rim-accent); }
+.rim-render { grid-column: 1 / -1; height: auto; display: flex; justify-content: center; align-items: center; gap: 8px; border: 1px solid var(--rim-accent); background: var(--rim-accent); color: var(--bar-solid); font: 12px var(--sans); cursor: pointer; transition: opacity .2s; }
+.rim-render:hover { opacity: .84; }
+.rim-render:disabled { opacity: .55; cursor: wait; }
+.rim-status { grid-column: 1 / -1; height: auto; margin: 0; display: flex; align-items: center; padding: 0 14px; color: var(--dim); font-size: 10px; line-height: 1.5; }
+.rim-status.is-error { color: var(--rose); }
+.rim-output { display: flex; flex-direction: column; }
+.rim-output-meta { color: var(--dim); font: 10px var(--mono); }
+.rim-preview { position: relative; flex: none; height: calc(var(--u) * 6); min-height: 0; overflow: auto; display: grid; place-items: center; padding: 24px; background-color: color-mix(in srgb, var(--bar-solid) 75%, var(--line)); background-image: linear-gradient(45deg, var(--line) 25%, transparent 25%), linear-gradient(-45deg, var(--line) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--line) 75%), linear-gradient(-45deg, transparent 75%, var(--line) 75%); background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0; }
+.rim-empty { text-align: center; color: var(--dim); }
+.rim-empty-art { display: block; margin-bottom: 14px; color: var(--rim-accent); font: clamp(18px, 1.9vw, 26px)/1.2 var(--mono); text-align: left; letter-spacing: .02em; opacity: .76; }
+.rim-empty p { margin: 0; font-size: 12px; }
+.rim-preview > img { display: block; max-width: 100%; max-height: calc(var(--u) * 5 - 48px); object-fit: contain; box-shadow: 0 4px 22px #0002; }
+.rim-compare { position: relative; display: inline-flex; max-width: 100%; line-height: 0; --pos: 50%; box-shadow: 0 4px 22px #0002; }
+.rim-cmp-after { display: block; max-width: 100%; max-height: calc(var(--u) * 5 - 48px); object-fit: contain; }
+.rim-cmp-before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.rim-cmp-before img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.rim-cmp-handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; transform: translateX(-50%); background: var(--rim-accent); pointer-events: none; box-shadow: 0 0 0 1px #0003; }
+.rim-cmp-handle span { position: absolute; top: 50%; left: 50%; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--rim-accent); background: var(--bar-solid); transform: translate(-50%, -50%); box-shadow: 0 2px 10px #0004; }
+.rim-cmp-handle span::before, .rim-cmp-handle span::after { content: ""; position: absolute; top: 50%; width: 6px; height: 6px; border-top: 1px solid var(--rim-accent); border-left: 1px solid var(--rim-accent); }
+.rim-cmp-handle span::before { left: 6px; transform: translateY(-50%) rotate(-45deg); }
+.rim-cmp-handle span::after { right: 6px; transform: translateY(-50%) rotate(135deg); }
+.rim-cmp-tag { position: absolute; top: 8px; padding: 3px 6px; background: var(--bar-solid); color: var(--dim); font: 9px/1.4 var(--mono); letter-spacing: .04em; pointer-events: none; }
+.rim-cmp-tag-l { left: 8px; }
+.rim-cmp-tag-r { right: 8px; color: var(--rim-accent); }
+.rim-cmp-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: none; }
+.rim-compare:has(.rim-cmp-range:focus-visible) { outline: 2px solid var(--rim-accent); outline-offset: 3px; }
+.rim-fallback { text-align: center; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.rim-fallback strong { display: block; margin-bottom: 6px; color: var(--soft); font-size: 14px; font-weight: 500; }
+.rim-fallback p { margin: 0; }
+.rim-progress { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--bar-solid) 78%, transparent); }
+.rim-progress span { width: 34px; height: 34px; border: 2px solid var(--line); border-top-color: var(--rim-accent); border-radius: 50%; animation: rim-spin .8s linear infinite; }
+@keyframes rim-spin { to { transform: rotate(360deg); } }
+.rim-result-bar { flex: none; height: var(--u); min-height: 0; padding: 7px 12px 7px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--line); color: var(--dim); font-size: 10px; }
+.rim-result-bar > div { display: flex; align-items: center; gap: 4px; }
+.rim-result-bar button, .rim-result-bar a { min-height: 31px; padding: 0 8px; display: inline-flex; align-items: center; gap: 5px; border: 1px solid transparent; background: transparent; color: var(--muted); font: 10px var(--sans); text-decoration: none; cursor: pointer; }
+.rim-result-bar button:hover:not(:disabled), .rim-result-bar a:hover:not(.is-disabled) { color: var(--rim-accent); border-color: var(--line); }
+.rim-result-bar button:disabled, .rim-result-bar .is-disabled { opacity: .42; cursor: not-allowed; pointer-events: none; }
+.rim-privacy { display: flex; align-items: center; min-height: var(--u); margin: 0; color: var(--dim); font-size: 10px; line-height: 1.6; }
+.rim-page .app-doc-code,
+.rim-page .app-doc-info { height: calc(var(--u) * 5 + 1px); min-height: 0; align-self: start; }
+.rim-page .app-doc-info { display: flex; flex-direction: column; }
+.rim-page .app-doc-row { flex: 1 1 0; height: auto; min-height: 0; gap: 3px; padding: 6px 18px; }
+.rim-page .app-doc-path { font-size: 13px; line-height: 1.2; }
+.rim-page .app-doc-row p:last-child { font-size: 11px; line-height: 1.5; }
+.rim-privacy a { color: var(--rim-accent); text-decoration: none; }
+.rim-privacy a:hover { text-decoration: underline; }
+.rim-page :focus-visible { outline: 2px solid var(--rim-accent); outline-offset: 3px; }
+@media (max-width: 860px) {
+  .rim-hero-card { margin-top: var(--u); }
+  .rim-work .app-sec-head { height: auto; min-height: var(--u); }
+  .rim-layout { height: auto; }
+  .rim-input, .rim-output { height: auto; }
+  .rim-preview { height: calc(var(--u) * 5); }
+  .rim-privacy { padding: 10px 0; align-items: flex-start; }
+  .rim-page .app-doc-code { height: auto; min-height: calc(var(--u) * 5 + 1px); }
+  .rim-page .app-doc-info { height: auto; }
+  .rim-page .app-doc-row { flex: none; height: auto; min-height: calc(var(--u) * 2); gap: 6px; padding: 10px 14px; }
+  .rim-page .app-doc-path { font-size: 15px; line-height: 1.3; }
+  .rim-page .app-doc-row p:last-child { font-size: 12px; line-height: 1.65; }
+}
+@media (max-width: 430px) {
+  .rim-result-bar { align-items: flex-start; flex-direction: column; }
+  .rim-result-bar > div { width: 100%; justify-content: space-between; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rim-progress span { animation-duration: 2s; }
+  .rim-drop, .rim-render, .rim-result-bar button, .rim-result-bar a { transition: none; }
+}

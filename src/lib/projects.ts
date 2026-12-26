@@ -7,6 +7,7 @@ export const APPS = ([
   { slug: 'iboxapi', kind: 'unit.api' },
   { slug: 'gofree', kind: 'unit.tool' },
   { slug: 'ascify', kind: 'unit.creative' },
+  { slug: 'reimg', kind: 'unit.tool' },
 ] as const).map(app => ({ ...app, href: '/apps/' + app.slug }));
 
 export function projectsFor(locale: Locale) {
